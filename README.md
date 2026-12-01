@@ -93,6 +93,8 @@
 | [需求调研报告](docs/research-report.md) | 用户访谈、问卷统计、现状分析及需求归纳 |
 | [竞品分析](docs/competitive-analysis.md) | 校园及商业失物招领系统的功能与流程分析 |
 | `docs/interviews/` | 用户访谈及管理人员访谈纪要 |
+| [用户故事清单 v0.1](docs/user-stories-draft.md) | 用户故事历史初稿 |
+| [用户故事清单 v0.2](docs/user-stories-v0.2.md) | 包含25条候选用户故事及 Given/When/Then（GWT）验收标准 |
 
 后续将逐步补充用户故事、用例模型、软件需求规约（SRS）、系统设计文档和测试文档。
 
