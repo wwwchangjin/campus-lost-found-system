@@ -16,8 +16,8 @@
 | 版本 | v0.2（候选需求稿；依据仓库 `docs/` 原文重编并经团队修订；2026-12-01 完成编号对齐） |
 | 编制日期 | 2026-11-25 |
 | 编制阶段 | 第 11 周 · 项目需求讲解（二）· SRS 草稿准备 |
-| 代码基线 | `campus-lost-found-system` @ `ea95004`（main，2026-11-25 拉取） |
-| 主要输入 | `docs/research-report.md`（问卷 N=57、访谈 L01–L03、M01–M04）、`docs/competitive-analysis.md`、`docs/research-plan.md`、`docs/interviews/*.docx`、`docs/user-stories-v0.2.md`（25 条用户故事，PR #12 待合并）、课程《软件工程课程设计要求（版本 2）》《课堂形式、内容与要求（户现锋班）》 |
+| 代码基线 | `campus-lost-found-system` @ `2aa704b`（main，2026-12-01 拉取） |
+| 主要输入 | `docs/research-report.md`（问卷 N=57、访谈 L01–L03、M01–M04）、`docs/competitive-analysis.md`、`docs/research-plan.md`、`docs/interviews/*.docx`、`docs/user-stories-v0.2.md`（25 条用户故事，PR #12 已合并）、课程《软件工程课程设计要求（版本 2）》《课堂形式、内容与要求（户现锋班）》 |
 | 适用范围 | 三个可交付增量 M1～M3 的全部软件需求；不含线下实物物流与学校资产管理系统的对接 |
 | 编制/评审/批准 | 王长今（需求分析师）/ 组内评审 / 任课教师（待填日期与签字） |
 
@@ -78,7 +78,7 @@
 | REF-02 | 竞品分析（山东师范大学、黄山学院、Chargerback） | `docs/competitive-analysis.md` @ `ea95004` | 方案参照与差异化机会 |
 | REF-03 | 需求调研计划（方法、访谈提纲、对象与样本计划） | `docs/research-plan.md` @ `ea95004` | 调研方法与局限 |
 | REF-04 | 访谈纪要原文（L01–L03、M01–M04） | `docs/interviews/*.docx` | 流程细节与引语核对 |
-| REF-05 | 用户故事清单 v0.2（25 条，含 GWT 验收场景） | `docs/user-stories-v0.2.md`（PR #12 待合并；合并前为本地 v0.2 稿） | 需求条目来源 |
+| REF-05 | 用户故事清单 v0.2（25 条，含 GWT 验收场景） | `docs/user-stories-v0.2.md`（PR #12 已合并） | 需求条目来源 |
 | REF-06 | 《软件工程课程设计要求（版本 2）》（2026-11 定稿） | 课程下发 PDF | 规模下限、过程要求、AI 规范 |
 | REF-07 | 《课堂形式、内容与要求（户现锋班）》 | 课程下发 PDF | 八次课检查点、SRS v1.0 提交要求 |
 | REF-08 | 项目 README（角色分工、分支规范、PR 流程） | 仓库 `README.md` @ `ea95004` | 团队角色与协作约束 |
