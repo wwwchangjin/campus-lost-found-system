@@ -6,9 +6,9 @@
 
 ## 分析类图
 
-[查看 SVG 原图](class-diagram.svg) · [下载 draw.io 源文件](class-diagram.drawio)
+[查看 SVG 原图](../models/class-diagram.svg) · [下载 draw.io 源文件](../models/class-diagram.drawio)
 
-![校园失物招领与暂存认领系统 UML 分析类图](class-diagram.svg)
+![校园失物招领与暂存认领系统 UML 分析类图](../models/class-diagram.svg)
 
 ## 1. 分析类名称
 
