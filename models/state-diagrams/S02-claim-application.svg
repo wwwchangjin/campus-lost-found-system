@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-label="S02 ClaimApplication 认领申请审核状态图">
+  <title>S02 ClaimApplication 认领申请审核状态图</title>
+  <style>
+    .node{fill:#ffffff;stroke:#52647d;stroke-width:1.5}
+    .node-focus{fill:#f6f3fb;stroke:#6940a0;stroke-width:2}
+    .title{font:600 14px Helvetica,Arial,"Microsoft YaHei",sans-serif;fill:#172840;text-anchor:middle}
+    .sub{font:400 11px Helvetica,Arial,"Microsoft YaHei",sans-serif;fill:#6b7280;text-anchor:middle}
+    .edge{fill:none;stroke:#52647d;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+    .edge-focus{fill:none;stroke:#6940a0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .lbl{font:400 11px Helvetica,Arial,"Microsoft YaHei",sans-serif;fill:#52647d;text-anchor:middle}
+    .lblbg{fill:#ffffff}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52647d"/>
+    </marker>
+    <marker id="arrow-focus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6940a0"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="400" fill="#ffffff"/>
+
+  <circle cx="360" cy="26" r="6" fill="#172840"/>
+
+  <rect class="node-focus" x="270" y="56" width="180" height="64" rx="8"/>
+  <text class="title" x="360" y="84">待审核</text>
+  <text class="sub" x="360" y="103">等待工作人员处理</text>
+
+  <rect class="node" x="60" y="180" width="150" height="64" rx="8"/>
+  <text class="title" x="135" y="208">通过</text>
+  <text class="sub" x="135" y="227">本对象终态</text>
+
+  <rect class="node" x="510" y="180" width="150" height="64" rx="8"/>
+  <text class="title" x="585" y="208">不通过</text>
+  <text class="sub" x="585" y="227">理由必填</text>
+
+  <rect class="node" x="270" y="180" width="180" height="64" rx="8"/>
+  <text class="title" x="360" y="208">需补充</text>
+  <text class="sub" x="360" y="227">等待申请人补交</text>
+
+  <rect class="node" x="270" y="304" width="180" height="64" rx="8"/>
+  <text class="title" x="360" y="332">已失效</text>
+  <text class="sub" x="360" y="351">超期未补</text>
+
+  <path class="edge" d="M360,32 L360,56" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="368" y="33" width="64" height="18" rx="4"/>
+  <text class="lbl" x="400" y="46">提交申请</text>
+
+  <path class="edge" d="M345,120 L345,180" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="273" y="141" width="64" height="18" rx="4"/>
+  <text class="lbl" x="305" y="154">审核需补充</text>
+
+  <path class="edge" d="M375,180 L375,120" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="383" y="141" width="64" height="18" rx="4"/>
+  <text class="lbl" x="415" y="154">补交材料</text>
+
+  <path class="edge-focus" d="M277,120 Q230,150 212,180" marker-end="url(#arrow-focus)"/>
+  <rect class="lblbg" x="193" y="136" width="64" height="18" rx="4"/>
+  <text class="lbl" x="225" y="149">审核通过</text>
+
+  <path class="edge" d="M443,120 Q490,150 508,180" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="459" y="136" width="72" height="18" rx="4"/>
+  <text class="lbl" x="495" y="149">审核不通过</text>
+
+  <path class="edge" d="M360,244 L360,304" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="372" y="265" width="64" height="18" rx="4"/>
+  <text class="lbl" x="404" y="278">超期失效</text>
+</svg>
