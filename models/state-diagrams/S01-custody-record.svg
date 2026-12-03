@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-label="S01 CustodyRecord 物品生命周期状态图">
+  <title>S01 CustodyRecord 物品生命周期状态图</title>
+  <style>
+    .node{fill:#ffffff;stroke:#52647d;stroke-width:1.5}
+    .node-focus{fill:#f3f8f5;stroke:#1b776b;stroke-width:2}
+    .title{font:600 14px Helvetica,Arial,"Microsoft YaHei",sans-serif;fill:#172840;text-anchor:middle}
+    .sub{font:400 11px Helvetica,Arial,"Microsoft YaHei",sans-serif;fill:#6b7280;text-anchor:middle}
+    .edge{fill:none;stroke:#52647d;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+    .edge-focus{fill:none;stroke:#1b776b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .lbl{font:400 11px Helvetica,Arial,"Microsoft YaHei",sans-serif;fill:#52647d;text-anchor:middle}
+    .lblbg{fill:#ffffff}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52647d"/>
+    </marker>
+    <marker id="arrow-focus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b776b"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="400" fill="#ffffff"/>
+
+  <!-- 初始状态 -->
+  <circle cx="360" cy="26" r="6" fill="#172840"/>
+
+  <!-- 状态节点 -->
+  <rect class="node-focus" x="270" y="56" width="180" height="64" rx="8"/>
+  <text class="title" x="360" y="84">已入库</text>
+  <text class="sub" x="360" y="103">创建即入库 · 生成编号</text>
+
+  <rect class="node" x="60" y="180" width="150" height="64" rx="8"/>
+  <text class="title" x="135" y="208">已领取</text>
+  <text class="sub" x="135" y="227">终态</text>
+
+  <rect class="node" x="510" y="180" width="150" height="64" rx="8"/>
+  <text class="title" x="585" y="208">已处置</text>
+  <text class="sub" x="585" y="227">终态</text>
+
+  <rect class="node" x="270" y="300" width="180" height="64" rx="8"/>
+  <text class="title" x="360" y="328">争议待复核</text>
+  <text class="sub" x="360" y="347">交付冻结</text>
+
+  <!-- 转移 -->
+  <path class="edge" d="M360,32 L360,56" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="368" y="33" width="64" height="18" rx="4"/>
+  <text class="lbl" x="400" y="46">接收登记</text>
+
+  <path class="edge-focus" d="M285,120 Q230,150 172,180" marker-end="url(#arrow-focus)"/>
+  <rect class="lblbg" x="173" y="139" width="64" height="18" rx="4"/>
+  <text class="lbl" x="205" y="152">确认交付</text>
+
+  <path class="edge" d="M435,120 Q490,150 548,180" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="478" y="139" width="64" height="18" rx="4"/>
+  <text class="lbl" x="510" y="152">审批处置</text>
+
+  <path class="edge" d="M340,120 L340,300" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="268" y="201" width="64" height="18" rx="4"/>
+  <text class="lbl" x="300" y="214">发起争议</text>
+
+  <path class="edge" d="M380,300 L380,120" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="392" y="241" width="44" height="18" rx="4"/>
+  <text class="lbl" x="414" y="254">裁定</text>
+
+  <!-- 自环 -->
+  <path class="edge" d="M450,66 C496,62 496,102 450,108" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="486" y="75" width="64" height="18" rx="4"/>
+  <text class="lbl" x="518" y="88">延长保管</text>
+
+  <path class="edge" d="M85,244 C80,272 130,272 125,244" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="73" y="277" width="64" height="18" rx="4"/>
+  <text class="lbl" x="105" y="290">重复交付</text>
+
+  <path class="edge" d="M555,244 C550,272 600,272 595,244" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="543" y="277" width="64" height="18" rx="4"/>
+  <text class="lbl" x="575" y="290">重复处置</text>
+</svg>
