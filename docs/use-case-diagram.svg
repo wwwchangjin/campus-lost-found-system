@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1512 850.3333" width="1512" height="850.3333" role="img">
+<title>校园失物招领与暂存认领系统 UML 用例总览（25 个用例）</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<text x="30" y="43" text-anchor="start" dominant-baseline="central" fill="#172e46" font-size="40" font-weight="700">校园失物招领与暂存认领系统</text>
+<text x="32" y="81.5" text-anchor="start" dominant-baseline="central" fill="#4d6479" font-size="17.333333333333332" font-weight="400">UML 用例总览   25 个用例（22 个功能用例、3 个非功能用例）</text>
+<text x="1477" y="47.5" text-anchor="end" dominant-baseline="central" fill="#4d6479" font-size="16" font-weight="700">评审稿</text>
+<rect x="171" y="108" width="430" height="318" fill="none" stroke="#a9bbcd" stroke-width="1.35"/>
+<rect x="172" y="109" width="428" height="33" fill="#eaf1f8" stroke="none" stroke-width="1"/>
+<text x="386" y="125.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="17.333333333333332" font-weight="700">寻物与线索</text>
+<ellipse cx="386" cy="166.5" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="166.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-01  发布寻物信息</text>
+<ellipse cx="386" cy="205.8" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="205.8" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-02  分类检索招领信息</text>
+<ellipse cx="386" cy="245.1" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="245.1" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-03  查询暂存状态及领取指引</text>
+<ellipse cx="386" cy="284.4" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="284.4" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-09  了解归属证明方式</text>
+<ellipse cx="386" cy="323.7" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="323.7" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-16  更新寻物信息及处理状态</text>
+<ellipse cx="386" cy="363" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="363" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-17  向失主反馈物品线索</text>
+<ellipse cx="386" cy="402.29999999999995" rx="181" ry="16.5" fill="#f0edfa" stroke="#7566a1" stroke-width="1.25"/>
+<text x="386" y="402.29999999999995" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-24  公开信息检索响应与易用性</text>
+<rect x="30" y="249" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="93.5" y="259.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="93.5" y="280" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">失主</text>
+<line x1="157" y1="272" x2="205" y2="166.5" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="272" x2="205" y2="205.8" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="272" x2="205" y2="245.1" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="272" x2="205" y2="284.4" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="272" x2="205" y2="323.7" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="272" x2="205" y2="402.29999999999995" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="272" x2="205" y2="363" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="615" y="329" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="678.5" y="339.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="678.5" y="360" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">师生</text>
+<line x1="615" y1="352" x2="567" y2="363" stroke="#435d76" stroke-width="1.45"/>
+<rect x="914" y="108" width="430" height="318" fill="none" stroke="#a9bbcd" stroke-width="1.35"/>
+<rect x="915" y="109" width="428" height="33" fill="#eaf1f8" stroke="none" stroke-width="1"/>
+<text x="1129" y="125.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="17.333333333333332" font-weight="700">招领与暂存</text>
+<ellipse cx="1129" cy="182.5" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="182.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-04  发布拾物信息</text>
+<ellipse cx="1129" cy="221.8" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="221.8" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-05  查询物品移交渠道</text>
+<ellipse cx="1129" cy="261.1" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="261.1" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-06  查看移交接收结果</text>
+<ellipse cx="1129" cy="300.4" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="300.4" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-07  登记与编号暂存物品</text>
+<ellipse cx="1129" cy="339.7" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="339.7" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-08  按编号和类别查找库存</text>
+<ellipse cx="1129" cy="379" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="379" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-21  查询物品接收和经手记录</text>
+<rect x="773" y="230" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="836.5" y="240.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="836.5" y="261" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">拾得者</text>
+<line x1="900" y1="253" x2="948" y2="182.5" stroke="#435d76" stroke-width="1.45"/>
+<line x1="900" y1="253" x2="948" y2="221.8" stroke="#435d76" stroke-width="1.45"/>
+<line x1="900" y1="253" x2="948" y2="261.1" stroke="#435d76" stroke-width="1.45"/>
+<line x1="900" y1="253" x2="948" y2="300.4" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="1358" y="289" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="1421.5" y="299.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="1421.5" y="320" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">暂存点工作人员</text>
+<line x1="1358" y1="312" x2="1310" y2="300.4" stroke="#435d76" stroke-width="1.45"/>
+<line x1="1358" y1="312" x2="1310" y2="339.7" stroke="#435d76" stroke-width="1.45"/>
+<line x1="1358" y1="312" x2="1310" y2="379" stroke="#435d76" stroke-width="1.45"/>
+<line x1="1358" y1="312" x2="1310" y2="221.8" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="1358" y1="312" x2="1310" y2="261.1" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="171" y="454" width="430" height="318" fill="none" stroke="#a9bbcd" stroke-width="1.35"/>
+<rect x="172" y="455" width="428" height="33" fill="#eaf1f8" stroke="none" stroke-width="1"/>
+<text x="386" y="471.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="17.333333333333332" font-weight="700">认领、核验与交付</text>
+<ellipse cx="386" cy="528.5" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="386" y="528.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-18  提交在线认领申请</text>
+<ellipse cx="386" cy="567.8" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="386" y="567.8" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-19  按审核要求补充归属证明</text>
+<ellipse cx="386" cy="607.1" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="386" y="607.1" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-20  查看本人认领申请进度</text>
+<ellipse cx="386" cy="646.4" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="646.4" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-10  审核归属证据</text>
+<ellipse cx="386" cy="685.7" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="386" y="685.7" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-11  确认交付并阻止重复领取</text>
+<ellipse cx="386" cy="725" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="386" y="725" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-13  关键节点通知</text>
+<rect x="30" y="601" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="93.5" y="611.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="93.5" y="632" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">失主／认领申请人</text>
+<line x1="157" y1="624" x2="205" y2="528.5" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="624" x2="205" y2="567.8" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="624" x2="205" y2="607.1" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="624" x2="205" y2="725" stroke="#435d76" stroke-width="1.45"/>
+<line x1="157" y1="624" x2="205" y2="646.4" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="157" y1="624" x2="205" y2="685.7" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="615" y="635" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="678.5" y="645.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="678.5" y="666" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">暂存点工作人员</text>
+<line x1="615" y1="658" x2="567" y2="646.4" stroke="#435d76" stroke-width="1.45"/>
+<line x1="615" y1="658" x2="567" y2="685.7" stroke="#435d76" stroke-width="1.45"/>
+<line x1="615" y1="658" x2="567" y2="528.5" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="615" y1="658" x2="567" y2="567.8" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="914" y="454" width="430" height="318" fill="none" stroke="#a9bbcd" stroke-width="1.35"/>
+<rect x="915" y="455" width="428" height="33" fill="#eaf1f8" stroke="none" stroke-width="1"/>
+<text x="1129" y="471.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="17.333333333333332" font-weight="700">治理、隐私与外部通知</text>
+<ellipse cx="1129" cy="528.5" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="1129" y="528.5" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-14  多人认领争议复核</text>
+<ellipse cx="1129" cy="567.8" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="1129" y="567.8" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-15  长期无人认领物品处置留痕</text>
+<ellipse cx="1129" cy="607.1" rx="181" ry="16.5" fill="#f6faff" stroke="#82a2bd" stroke-width="1.25"/>
+<text x="1129" y="607.1" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-22  处理虚假或不合规的公开信息</text>
+<ellipse cx="1129" cy="646.4" rx="181" ry="16.5" fill="#f0edfa" stroke="#7566a1" stroke-width="1.25"/>
+<text x="1129" y="646.4" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-12  保护敏感信息及核验材料</text>
+<ellipse cx="1129" cy="685.7" rx="181" ry="16.5" fill="#f0edfa" stroke="#7566a1" stroke-width="1.25"/>
+<text x="1129" y="685.7" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-23  角色权限隔离</text>
+<ellipse cx="1129" cy="725" rx="181" ry="16.5" fill="#fff1dc" stroke="#ad7329" stroke-width="1.25"/>
+<text x="1129" y="725" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="15.333333333333334" font-weight="400">UC-25  接入经授权的外部通知渠道</text>
+<rect x="773" y="537" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="836.5" y="547.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="836.5" y="568" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">系统管理人员</text>
+<line x1="900" y1="560" x2="948" y2="528.5" stroke="#435d76" stroke-width="1.45"/>
+<line x1="900" y1="560" x2="948" y2="567.8" stroke="#435d76" stroke-width="1.45"/>
+<line x1="900" y1="560" x2="948" y2="607.1" stroke="#435d76" stroke-width="1.45"/>
+<rect x="773" y="648" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="836.5" y="658.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="836.5" y="679" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">暂存点工作人员</text>
+<line x1="900" y1="671" x2="948" y2="685.7" stroke="#435d76" stroke-width="1.45"/>
+<line x1="900" y1="671" x2="948" y2="528.5" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="900" y1="671" x2="948" y2="567.8" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="900" y1="671" x2="948" y2="646.4" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="1358" y="510" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="1421.5" y="520.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="1421.5" y="541" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">失主</text>
+<line x1="1358" y1="533" x2="1310" y2="725" stroke="#435d76" stroke-width="1.45"/>
+<line x1="1358" y1="533" x2="1310" y2="528.5" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="1358" y="608" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="1421.5" y="618.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="1421.5" y="639" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">师生／发布者</text>
+<line x1="1358" y1="631" x2="1310" y2="646.4" stroke="#435d76" stroke-width="1.45"/>
+<line x1="1358" y1="631" x2="1310" y2="685.7" stroke="#435d76" stroke-width="1.45"/>
+<line x1="1358" y1="631" x2="1310" y2="607.1" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="1358" y="697" width="127" height="46" fill="#ffffff" stroke="#8fa6bc" stroke-width="1.3"/>
+<text x="1421.5" y="707.5" text-anchor="middle" dominant-baseline="central" fill="#4d6479" font-size="10.666666666666666" font-weight="400">«actor»</text>
+<text x="1421.5" y="728" text-anchor="middle" dominant-baseline="central" fill="#172e46" font-size="13.333333333333334" font-weight="700">外部消息服务</text>
+<line x1="1358" y1="720" x2="1310" y2="725" stroke="#21908a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="33" y1="802" x2="65" y2="802" stroke="#435d76" stroke-width="1.7"/>
+<text x="75" y="802" text-anchor="start" dominant-baseline="central" fill="#4d6479" font-size="13.333333333333334" font-weight="400">主参与者</text>
+<line x1="148" y1="802" x2="180" y2="802" stroke="#21908a" stroke-width="1.7" stroke-dasharray="6 4"/>
+<text x="190" y="802" text-anchor="start" dominant-baseline="central" fill="#4d6479" font-size="13.333333333333334" font-weight="400">次参与者</text>
+<ellipse cx="290.5" cy="802" rx="15.5" ry="8" fill="#f0edfa" stroke="#7566a1" stroke-width="1.15"/>
+<text x="315" y="801.5" text-anchor="start" dominant-baseline="central" fill="#4d6479" font-size="13.333333333333334" font-weight="400">非功能用例</text>
+<ellipse cx="451.5" cy="802" rx="15.5" ry="8" fill="#fff1dc" stroke="#ad7329" stroke-width="1.15"/>
+<text x="475" y="801.5" text-anchor="start" dominant-baseline="central" fill="#4d6479" font-size="13.333333333333334" font-weight="400">待验证或待确认（P2）</text>
+<text x="32" y="829.5" text-anchor="start" dominant-baseline="central" fill="#4d6479" font-size="13.333333333333334" font-weight="400">同名参与者为跨区重复显示。用例编号与《用例场景描述 v0.2》一致。</text>
+</g>
+</svg>
