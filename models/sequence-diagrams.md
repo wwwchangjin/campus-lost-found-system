@@ -1,10 +1,11 @@
 # 校园失物招领与暂存认领系统——核心业务顺序图
 
 **课程阶段：** 第 12 周 · 项目分析建模
-**文档版本：** v0.1（顺序图初稿，待组内评审）
+**文档版本：** v0.2（2026-12-09 按第 12 周评审意见修订 D02、D04–D13；仍待组内评审）
+**源文件类型：** Mermaid（`sequenceDiagram`）源码，可直接渲染，满足提交的图片类型要求
 **编写日期：** 2026-12-03
 **负责角色：** C · 顺序图（核心业务交互 + 模型质量检查）
-**依据：** SRS v0.2（`docs/srs-v0.2.md`，FR-01～FR-25 = US = UC）、`docs/use-cases.md`（PR #14，UC-01～UC-25）、`docs/uml-modeling-conventions.md`（PR #46，命名与跨图规则）
+**依据：** SRS v3.0（`docs/srs-v3.0.md`，FR-01～FR-25 = US = UC，编号沿用 v0.2 对齐结果）、`docs/use-cases.md`（UC-01～UC-25）、`docs/uml-modeling-conventions.md`（main，命名与跨图规则）
 
 > **编号口径：** 本文件图题同时标注 `UC-xx` 与 `FR-xx`。由于 SRS 已统一为 `FR = US = UC` 同号，图中每个用例的编号与其需求条目编号一致。
 > **命名口径：** 生命线一律采用 `对象名:类名`，类名取约定文件 §1 的英文名（`CustodyRecord`、`ClaimApplication` 等）；参与者用中文角色名（失主、拾得者、暂存点工作人员、系统管理人员）。
@@ -73,18 +74,18 @@
 | 图号 | 图名 | 用例 | 需求 | 覆盖要点 |
 |---|---|---|---|---|
 | D01 | 发布寻物信息 | UC-01 | FR-01 | 必填校验、敏感串遮蔽、`LostItemPost` 状态初始化 |
-| D02 | 检索与查看暂存状态 | UC-02、UC-03 | FR-02、FR-03 | 公开字段白名单、`CustodyRecord` 三态展示、更新时间 |
+| D02 | 检索与查看暂存状态 | UC-02、UC-03 | FR-02、FR-03 | 公开字段白名单（UC-12 约束）、`CustodyRecord` 三态展示、更新时间 |
 | D03 | 发布拾物与查询移交渠道 | UC-04、UC-05 | FR-04、FR-05 | 公开/非公开分离、暂存点「已核实」过滤 |
-| D04 | 接收确认与移交回执 | UC-06、UC-07 | FR-06、FR-07 | 工作人员确认、编号唯一、`CustodyEvent`、回执通知 |
-| D05 | 现场登记与库存查询 | UC-07、UC-08、UC-21 | FR-07、FR-08、FR-21 | 无 `FoundItemPost` 的现场路径、库存过滤、经手时间线 |
-| D06 | 认领申请、补证与审核 | UC-09、UC-10、UC-18、UC-19、UC-20 | FR-09、FR-10、FR-18、FR-19、FR-20 | 申请开关、证据留痕、审核三分支、进度隔离 |
-| D07 | 交付确认与防重复领取 | UC-11 | FR-11 | 交付守卫、幂等/并发、`HandoverRecord` 唯一 |
-| D08 | 多人认领争议复核 | UC-14 | FR-14 | 争议锁定交付、管理员裁定、状态回退 |
-| D09 | 逾期物品处置 | UC-15 | FR-15 | 规则未配置不处置、未结申请/争议守卫、双人审批 |
+| D04 | 接收确认与移交回执 | UC-06、UC-07 | FR-06、FR-07 | 工作人员确认、编号冲突重试（不产生第二条记录）、`CustodyEvent`、回执通知、拾得者主动查询 |
+| D05 | 现场登记与库存查询 | UC-07、UC-08、UC-21 | FR-07、FR-08、FR-21 | 无 `FoundItemPost` 的现场路径、库存过滤、经手时间线、登记与查看审计 |
+| D06 | 认领申请、补证与审核 | UC-09、UC-10、UC-18、UC-19、UC-20 | FR-09、FR-10、FR-18、FR-19、FR-20 | 申请开关、证据留痕、自审拒绝、审核三分支、进度隔离 |
+| D07 | 交付确认与防重复领取 | UC-11 | FR-11 | 交付守卫、并发 409 且不覆盖原记录、`HandoverRecord` 唯一 |
+| D08 | 多人认领争议复核 | UC-14 | FR-14 | 争议锁定交付、管理员裁定、裁定后补记经手与通知 |
+| D09 | 逾期物品处置 | UC-15 | FR-15 | 规则未配置不处置、未结申请/争议守卫、双人审批（审批人 ≠ 发起人） |
 | D10 | 证据访问与字段过滤 | UC-12、UC-23 | FR-12、FR-23 | 角色判定、403 安全响应、材料访问审计 |
-| D11 | 通知与外部渠道 | UC-13、UC-25 | FR-13、FR-25 | 站内兜底、失败重试、不宣称送达 |
-| D12 | 举报与信息下架 | UC-22 | FR-22 | 举报合并、管理员核查、可见性变更与留痕 |
-| D13 | 寻物维护与线索反馈 | UC-16、UC-17 | FR-16、FR-17 | 仅本人可改、已结束不接受线索 |
+| D11 | 通知与外部渠道 | UC-13、UC-25 | FR-13、FR-25 | 站内与外部并行、多渠道逐条状态、失败重试、不宣称送达 |
+| D12 | 举报与信息下架 | UC-22 | FR-22 | 举报合并、已下架不可举报、误下架恢复、可见性变更与留痕 |
+| D13 | 寻物维护与线索反馈 | UC-16、UC-17 | FR-16、FR-17 | 仅本人可改、已下架只读、线索敏感信息拦截、已结束不接受线索 |
 
 ---
 
@@ -127,7 +128,7 @@ sequenceDiagram
 
 ### D02 检索与查看暂存状态
 
-**对应：** UC-02 / FR-02、UC-03 / FR-03、UC-12 / FR-12
+**对应：** UC-02 / FR-02、UC-03 / FR-03（UC-12 的公开字段约束在此体现，完整覆盖见 D10）
 **前置：** 存在可公开的招领/寻物记录
 **主成功：** 只返回白名单字段，详情页按 `CustodyRecord` 实际状态展示
 **异常：** 无匹配结果；发布但未接收时不得显示「已入库」
@@ -171,6 +172,7 @@ sequenceDiagram
 ```
 
 > 三个 `else` 分支对应 SRS AC-03-1～3；领取地点与时段只能来自 `StorageLocation`，不得由前端拼装。
+> 覆盖关系：检索段属 UC-02，详情与领取指引段属 UC-03；本图只体现 UC-12 的公开字段要求，UC-12 的非功能覆盖以 D10 为准，避免同一用例被算两次。
 
 ### D03 发布拾物与查询移交渠道
 
@@ -216,6 +218,7 @@ sequenceDiagram
 **前置：** 实物已交到暂存点；操作者具备工作人员权限
 **主成功：** 生成唯一登记编号，`CustodyRecord` 进入「已入库」，拾得者可见回执
 **异常：** 编号冲突重试；匿名移交无线上回执
+**备选：** 拾得者在「我的发布」主动查询接收结果，不依赖站内通知
 
 ```mermaid
 sequenceDiagram
@@ -228,25 +231,41 @@ sequenceDiagram
     participant E as event:CustodyEvent
     participant A as audit:AuditLog
     participant N as notifySvc:NotificationService
+    participant UI as ui:WebUI
     actor Fd as 拾得者
     S->>WB: 打开待接收记录并确认接收
     WB->>Z: checkPermission(角色=工作人员, 暂存点)
     Z-->>WB: 通过
     WB->>CS: register(foundId?, 接收时间, 保管地点)
-    CS->>C: create(编号, 状态=已入库)
-    alt 编号冲突
-        C-->>CS: 唯一约束冲突
-        CS->>C: 重新生成编号并写入
+    loop 编号冲突时重试（≤3 次，成功即结束）
+        CS->>C: create(编号, 状态=已入库)
+        alt 编号已被占用
+            C-->>CS: 唯一约束冲突（本次不落库）
+            CS->>CS: 重新生成编号
+        else 编号可用
+            C-->>CS: custodyId（同一条记录，仅换号）
+        end
     end
-    C-->>CS: custodyId
     CS->>E: append(接收, 经手人, 时间)
     CS->>A: append(登记, 操作人, 结果)
     CS->>N: notifyReceived(foundId, 暂存点)
     N->>Fd: 站内通知「已被暂存点接收」
     WB-->>S: 展示编号与可打印标签
+    Note over Fd,UI: 拾得者主动查阅，不依赖通知（UC-06 的「查看」）
+    Fd->>UI: 打开「我的发布」查看接收结果
+    UI->>CS: getReceiptByFoundPost(foundId)
+    CS->>C: read(状态, 接收时间, 暂存点)
+    alt 已接收
+        C-->>CS: 已入库
+        CS-->>UI: 已接收 + 暂存点 + 接收时间
+    else 尚未接收
+        C-->>CS: 无登记记录或待核实
+        CS-->>UI: 未确认接收
+    end
+    UI-->>Fd: 展示接收结果
 ```
 
-> 编号重试只改变编号，不产生第二条 `CustodyRecord`（AC-07-2）；`CustodyEvent` 与 `AuditLog` 各写一条，对应约定 §2.4「当前状态与历史分开」。
+> 编号重试只改变编号，不产生第二条 `CustodyRecord`（AC-07-2）；`CustodyEvent` 与 `AuditLog` 各写一条，对应约定 §2.4「当前状态与历史分开」。末段是拾得者主动查询（UC-06 的「查看」），与工作人员的写入路径分开：接收确认由工作人员触发，查询由拾得者触发，两者不共用一条消息。
 
 ### D05 现场登记与库存查询
 
@@ -263,12 +282,14 @@ sequenceDiagram
     participant CS as custodySvc:CustodyService
     participant C as custody:CustodyRecord
     participant E as event:CustodyEvent
+    participant A as audit:AuditLog
     participant Z as authz:AuthzService
     S->>WB: 新建登记（无招领信息）
     WB->>CS: register(foundId=null, 字段集)
     CS->>C: create(编号, 状态=已入库, 保管地点)
     C-->>CS: custodyId
     CS->>E: append(接收, foundItemPost=null)
+    CS->>A: append(现场登记, 操作人, 编号)
     WB-->>S: 登记完成
     S->>WB: 按编号/类别查询库存
     WB->>Z: checkPermission(库存查询)
@@ -284,11 +305,12 @@ sequenceDiagram
         WB->>CS: getCustodyTimeline(custodyId)
         CS->>E: listByCustody(只读)
         E-->>CS: 时间线
+        CS->>A: append(经手记录查看, 查看人, custodyId)
         CS-->>WB: 操作类型/经手人/时间/结果
     end
 ```
 
-> 现场登记允许 `foundItemPost=null`（约定 §3 第 2 条），这也是类图上 `CustodyRecord → FoundItemPost` 关联必须可空的依据（见 F-06）。
+> 现场登记允许 `foundItemPost=null`（约定 §3 第 2 条），这也是类图上 `CustodyRecord → FoundItemPost` 关联必须可空的依据（见 F-06）。登记与经手记录查看各写一条 `AuditLog`（对应 NFR-SEC-04 的 9 类关键操作）。
 
 ### D06 认领申请、补证与审核
 
@@ -327,20 +349,23 @@ sequenceDiagram
         WB->>CL: getEvidence(claimId)
         CL->>AU: append(材料访问, 审核人, 时间, 材料ID)
         CL-->>WB: 非公开证据
-        alt 证据不足
-            WB->>CL: review(决定=需补充, 理由)
-            CL->>A: update(状态=需补充)
-            U->>UI: 补交材料
-            UI->>CL: resubmit(claimId, 追加材料)
-            CL->>E: create(追加材料)
-            CL->>A: update(状态=待审核)
-        else 证据可疑
-            WB->>CL: review(决定=不通过, 理由)
-            CL->>A: update(状态=不通过)
-        else 证据充分
-            WB->>CL: review(决定=通过, 理由)
-            CL->>R: create(决定=通过, 审核人, 时间)
-            CL->>A: update(状态=通过)
+        WB->>CL: review(claimId, 决定, 理由)
+        CL->>A: checkReviewer(审核人 ≠ 申请人)
+        alt 审核人 = 申请人（自审）
+            CL-->>WB: 拒绝（BR-10-4 不得自审）
+        else 非本人
+            alt 决定=需补充
+                CL->>A: update(状态=需补充)
+                U->>UI: 补交材料
+                UI->>CL: resubmit(claimId, 追加材料)
+                CL->>E: create(追加材料)
+                CL->>A: update(状态=待审核)
+            else 决定=不通过
+                CL->>A: update(状态=不通过)
+            else 决定=通过
+                CL->>R: create(决定=通过, 审核人, 时间)
+                CL->>A: update(状态=通过)
+            end
         end
         U->>UI: 查看本人申请进度
         UI->>CL: listMyClaims(当前用户)
@@ -349,7 +374,7 @@ sequenceDiagram
     end
 ```
 
-> 两个质量点：① 证据访问先写 `AuditLog` 再返回内容（SRS BR-10-2，UC-10 原文未写）；② 审核人 = 申请人时由 `claimSvc` 拒绝（BR-10-4），该守卫在图中由 `checkPermission` 后的业务校验承担。
+> 三个质量点：① 证据访问先写 `AuditLog` 再返回内容（SRS BR-10-2，UC-10 原文未写）；② 审核人 = 申请人时由 `claimSvc` 拒绝（BR-10-4），已画成独立 `alt` 分支，不再只写在图注里；③ 补证后状态回到「待审核」并保留补充记录。
 
 ### D07 交付确认与防重复领取
 
@@ -388,17 +413,21 @@ sequenceDiagram
     else 可交付
         WB->>CS: confirmDelivery(custodyId, 核验方式)
         CS->>H: create(交付时间, 交付人, 核验方式)
-        CS->>C: update(状态=已领取)
-        CS->>E: append(交付)
-        CS->>AU: append(交付, 操作人)
-        CS->>N: notifyClaimable(claimId)
-        N->>U: 通知「已交付/可领取」
-        WB-->>S: 交付完成
+        alt 并发冲突（同一物品已被确认）
+            H-->>CS: 唯一约束冲突（409）
+            CS-->>WB: 提示已被他人确认，返回原交付记录
+        else 写入成功
+            CS->>C: update(状态=已领取)
+            CS->>E: append(交付)
+            CS->>AU: append(交付, 操作人)
+            CS->>N: notifyDelivered(claimId)
+            N->>U: 通知「交付已完成，物品已领取」
+            WB-->>S: 交付完成
+        end
     end
-    Note over CS,H: 并发交付由唯一约束/乐观锁拦截，仅一次成功（AC-11-3）
 ```
 
-> 现场领取（无 `ClaimApplication`）走同一分支的「现场核验已完成」判据，对应约定 §3 第 2 条；该路径需状态图同步守卫（见 F-03）。
+> 现场领取（无 `ClaimApplication`）走同一分支的「现场核验已完成」判据，对应约定 §3 第 2 条；该路径需状态图同步守卫（见 F-03）。交付后通知的内容是「交付已完成」，不是「可领取」——分属两个业务事件，不能混用；并发冲突显式返回 409 且不覆盖原交付记录。
 
 ### D08 多人认领争议复核
 
@@ -419,6 +448,9 @@ sequenceDiagram
     actor M as 系统管理人员
     participant AD as admin:AdminUI
     participant Z as authz:AuthzService
+    participant E as event:CustodyEvent
+    participant N as notifySvc:NotificationService
+    actor U as 认领申请人
     S->>WB: 发起争议（原因=多人认领/疑冒领）
     WB->>CL: openDispute(custodyId, 原因, 涉及申请)
     CL->>D: create(状态=待复核)
@@ -430,7 +462,8 @@ sequenceDiagram
         Z-->>AD: 403
     else 有权裁定
         AD->>CL: resolveDispute(disputeId, 结论)
-        CL->>D: update(结论, 复核人, 时间)
+        CL->>D: update(结论, 复核人, 时间, 状态=已裁定)
+        CL->>E: append(争议裁定, 复核人, 结论)
         alt 驳回全部申请
             CL->>A: update(状态=不通过)
             CL->>C: update(状态=已入库，可重新受理)
@@ -438,10 +471,12 @@ sequenceDiagram
             CL->>A: update(状态=通过)
             CL->>C: update(状态=已入库，可交付)
         end
+        CL->>N: notifyResolved(涉及申请人, 结论)
+        N->>U: 通知裁定结果（不含他人隐私）
     end
 ```
 
-> 争议期间 `CustodyRecord` 的「争议待复核」是交付守卫的判据（AC-14-1）；`ClaimApplication` 本身不改状态，避免出现 SRS 状态机未定义的「冻结」值（见 F-07）。
+> 争议期间 `CustodyRecord` 的「争议待复核」是交付守卫的判据（AC-14-1）；`ClaimApplication` 本身不改状态，避免出现 SRS 状态机未定义的「冻结」值（见 F-07）。裁定后必须补齐三件事：争议记录置「已裁定」、写一条 `CustodyEvent`、通知相关申请人；缺任一环节，追溯链就断在裁定这一步。
 
 ### D09 逾期物品处置
 
@@ -480,13 +515,18 @@ sequenceDiagram
             DS->>R: create(规则版本, 发起人, 处理方式)
             M->>AD: 审批处置
             AD->>DS: approve(dispositionId)
-            DS->>R: update(审批人, 时间, 结果=已处置)
-            DS->>C: update(状态=已处置)
+            DS->>R: checkApprover(审批人 ≠ 发起人)
+            alt 发起人 = 审批人
+                DS-->>AD: 拒绝（须由他人审批）
+            else 不同人
+                DS->>R: update(审批人, 时间, 结果=已处置)
+                DS->>C: update(状态=已处置)
+            end
         end
     end
 ```
 
-> 三条守卫与 AC-15-2/3 一致；「未配置规则不处置」必须是图上的显式分支，评审时应能看到系统在制度缺失下的安全行为。
+> 三条守卫与 AC-15-2/3 一致；「未配置规则不处置」必须是图上的显式分支，评审时应能看到系统在制度缺失下的安全行为。双人审批不是「两个角色各点一次」，图上显式校验「审批人 ≠ 发起人」，同一人代批必须被拒（BR-15-1）。
 
 ### D10 证据访问与字段过滤
 
@@ -522,14 +562,15 @@ sequenceDiagram
     else 有权
         Z-->>WB: 授权
         WB->>E: getEvidence(claimId)
-        E-->>WB: 材料引用
-        WB->>AU: append(材料访问, 访问人, 时间, 材料ID)
+        E->>AU: append(材料访问, 访问人, 时间, 材料ID)
+        AU-->>E: 记录ID（先留痕）
+        E-->>WB: 材料引用（记录成功后才返回）
         WB->>E: 申请短时下载链接（≤5 分钟）
         E-->>WB: 签名 URL
     end
 ```
 
-> 这是 FR-12 的「模型质量基准图」：任何涉及非公开字段的图，都应能对应到本图的权限判定与审计写入。
+> 这是 FR-12 的「模型质量基准图」：任何涉及非公开字段的图，都应能对应到本图的权限判定与审计写入。审计顺序必须是「先写审计、再返回材料」；审计写入失败时材料不得返回（失败关闭，而不是失败放行）。
 
 ### D11 通知与外部渠道
 
@@ -549,17 +590,16 @@ sequenceDiagram
     participant UI as ui:WebUI
     CL->>N: onEvent(需补充/审核结果/可领取)
     N->>NT: create(站内通知, 事件类型, 模板)
-    alt 外部渠道未配置或用户未同意
-        NT-->>N: 仅站内
-    else 已配置且已同意
-        N->>MS: send(脱敏消息体, 幂等键=通知ID)
-        alt 成功
+    Note over N,NT: 站内与外部并行，不是二选一；外部按用户偏好顺序尝试
+    loop 按偏好渠道依次尝试（微信→短信→邮件）
+        N->>MS: send(脱敏消息体, 渠道=当前, 幂等键=通知ID+渠道)
+        alt 发送成功
             MS-->>N: messageId + 状态码
-            N->>NT: update(渠道=外部, 状态=成功, 回执)
-        else 超时/鉴权失败
+            N->>NT: update(渠道, 状态=成功, 回执)
+        else 超时/鉴权失败/未授权
             N->>MS: 重试（≤3 次，指数退避）
             MS-->>N: 仍失败
-            N->>NT: update(状态=失败, 重试次数)
+            N->>NT: update(渠道, 状态=失败, 重试次数)
         end
     end
     U->>UI: 打开通知中心
@@ -567,7 +607,7 @@ sequenceDiagram
     N-->>UI: 站内通知列表（失败状态可见）
 ```
 
-> 外部失败不影响业务结论（AC-25-2）；`Notification` 同时承载渠道与投递状态，是否拆分见 F-05。
+> 外部失败不影响业务结论（AC-25-2）；多渠道是逐渠道记录状态，不是「一个通知一个状态」，因此 `Notification` 必须能表达「站内成功 + 微信成功 + 短信失败」这类组合（F-05 需据此调整字段）。全部外部渠道失败时站内通知仍可查，且不得宣称已送达。
 
 ### D12 举报与信息下架
 
@@ -590,12 +630,17 @@ sequenceDiagram
     participant AU as audit:AuditLog
     U->>UI: 举报（类型 + 说明）
     UI->>CS: submitReport(foundId, 类型, 说明)
-    CS->>R: create(待核查)
-    alt 同一用户重复举报
-        R-->>CS: 已存在待核查记录
-        CS->>R: 计数 +1（不重复建单）
+    CS->>F: read(可见性)
+    alt 信息已下架或不存在
+        CS-->>UI: 提示「该信息当前不可举报」
+    else 可举报
+        CS->>R: create(待核查)
+        alt 同一用户重复举报
+            R-->>CS: 已存在待核查记录
+            CS->>R: 计数 +1（不重复建单）
+        end
+        CS-->>UI: 举报已受理（发布者不可见）
     end
-    CS-->>UI: 举报已受理（发布者不可见）
     M->>AD: 打开待核查信息
     AD->>Z: checkPermission(管理员)
     alt 无权限
@@ -605,6 +650,10 @@ sequenceDiagram
         CS->>R: update(处理结果, 处理人, 时间)
         opt 下架
             CS->>F: update(可见性=已下架)
+        end
+        opt 误下架需恢复
+            AD->>CS: restoreReport(reportId, 恢复理由)
+            CS->>F: update(可见性=恢复)
         end
         CS->>AU: append(处置, 处理人, 理由)
     end
@@ -630,25 +679,34 @@ sequenceDiagram
     participant TP as tip:ItemTip
     participant N as notifySvc:NotificationService
     U->>UI: 修改描述或标记「已找回」
-    UI->>S: updateLostPost(postId, 变更)
-    S->>P: checkOwner(当前用户)
-    alt 非本人
-        P-->>S: 403
-        S-->>UI: 拒绝修改（记录不变）
-    else 本人
-        P->>P: update(内容, 状态, 更新时间)
-        S-->>UI: 保存成功
+    alt 信息已被下架
+        UI-->>U: 只读，需联系管理员（不提交修改）
+    else 未下架
+        UI->>S: updateLostPost(postId, 变更)
+        S->>P: checkOwner(当前用户)
+        alt 非本人
+            P-->>S: 403
+            S-->>UI: 拒绝修改（记录不变）
+        else 本人
+            P->>P: update(内容, 状态, 更新时间)
+            S-->>UI: 保存成功
+        end
     end
     T->>UI: 对某条寻物信息提供线索（时间/地点/描述）
-    UI->>S: submitTip(postId, tip)
-    S->>P: read(状态)
-    alt 状态非「寻找中」
-        S-->>UI: 提示「当前不接受反馈」
-    else 寻找中
-        S->>TP: create(线索, 提供人, 时间)
-        S->>N: notifyOwner(postId, 新线索)
-        TP-->>S: tipId
-        S-->>UI: 提交成功
+    UI->>UI: 检测联系方式与证件号
+    alt 含敏感信息
+        UI-->>T: 要求遮蔽后再提交（拒绝原样提交）
+    else 无敏感信息
+        UI->>S: submitTip(postId, tip)
+        S->>P: read(状态)
+        alt 状态非「寻找中」
+            S-->>UI: 提示「当前不接受反馈」
+        else 寻找中
+            S->>TP: create(线索, 提供人, 时间)
+            S->>N: notifyOwner(postId, 新线索)
+            TP-->>S: tipId
+            S-->>UI: 提交成功
+        end
     end
 ```
 
@@ -673,7 +731,7 @@ sequenceDiagram
 | UC-09 | D06 | 覆盖（指引页） | UC-22 | D12 | 覆盖 |
 | UC-10 | D06、D10 | 覆盖 | UC-23 | D10 | 覆盖（越权与 403） |
 | UC-11 | D07 | 覆盖 | UC-24 | — | **不适用**（性能/易用性，由 SRS §9.2 验证矩阵覆盖） |
-| UC-12 | D02、D10 | 覆盖 | UC-25 | D11 | 覆盖 |
+| UC-12 | D10 | 覆盖（D02 仅体现公开字段约束） | UC-25 | D11 | 覆盖 |
 | UC-13 | D11 | 覆盖 | — | — | — |
 
 **结论：** 24 个业务用例均有交互视图；UC-24 属非功能用例，不产生顺序图，需在追溯矩阵中标注「不适用」，避免被误判为漏画。
@@ -683,7 +741,7 @@ sequenceDiagram
 | 检查项 | 判据 | 结论 | 说明 |
 |---|---|---|---|
 | 状态归属 | 每个状态都能指明所属对象 | ✅ | 实物状态全在 `CustodyRecord`；审核状态在 `ClaimApplication`；争议在 `ClaimDispute`；`FoundItemPost` 只管可见性 |
-| 交付守卫 | 无争议、无未结申请才可交付 | ✅ | D07 显式查询 `ClaimDispute` 与申请状态；D09 同法守卫处置 |
+| 交付守卫 | 无未结争议、无其他阻塞/冲突申请、核验通过才可交付 | ✅ | D07 显式查询 `ClaimDispute` 与申请状态；D09 同法守卫处置 |
 | 当前 vs 历史 | 一次操作同时产生经手与审计 | ✅ | D04、D07 同时写 `CustodyEvent` 与 `AuditLog`；D10 材料访问写 `AuditLog` |
 | 权限与字段 | 公开接口白名单；证据访问留痕 | ✅ | D02、D10 覆盖；403 分支均不返回字段 |
 | 待确认标注 | 未确认规则不画成既定流程 | ✅ | 认领开关（D06）、通知渠道（D11）、保管期限（D09）均标 TBC |
@@ -721,6 +779,23 @@ sequenceDiagram
 5. **与状态图对照：** 用登记编号、审核决定、交付结果三个业务键，核对顺序图的终态与状态图的目标状态是否一致（第 13 周建模评审时执行）。
 
 ---
+
+### 3.6 第 12 周评审意见落实情况
+
+| # | 评审意见 | 落实位置 | 改法 |
+|---|---|---|---|
+| 1 | 修正 D02 的 UC 编号和覆盖关系 | D02、§3.1 | 对应关系只保留 UC-02/UC-03；UC-12 覆盖归 D10，并注明 D02 只体现公开字段约束 |
+| 2 | 修正 D04 编号冲突与创建重试 | D04 | 改为 `loop` 重试 + `alt` 冲突/可用两分支，明确「同一条记录只换号、不产生第二条」；同时补拾得者主动查询 |
+| 3 | 补充 D06 审核人自审拒绝分支 | D06 | 新增 `alt 审核人 = 申请人 → 拒绝`，通过后才进入三分支 |
+| 4 | 修正 D07 通知内容及并发交付处理 | D07 | 通知改为「交付已完成」；新增 `alt 并发冲突（409）`，不覆盖原交付记录 |
+| 5 | 补充 D08 争议裁定后的处理 | D08 | 争议置「已裁定」+ 写 `CustodyEvent` + 通知相关申请人 |
+| 6 | 明确 D09 双人审批 | D09 | 显式校验「审批人 ≠ 发起人」，同一人代批被拒 |
+| 7 | 修正 D10 审计顺序 | D10 | 改为「先写审计 → 返回记录ID → 再返回材料」，审计失败不返回 |
+| 8 | 修正 D11 多渠道通知 | D11 | 站内与外部并行；`loop` 按偏好渠道依次尝试，逐渠道记录成功/失败 |
+| 9 | 完善 D12、D13 的异常处理 | D12、D13 | 已下架不可举报、误下架恢复；寻物已下架只读、线索敏感信息拦截 |
+| 10 | 补充 D05 操作审计 | D05 | 登记、经手记录查看各写一条 `AuditLog` |
+
+> 以上 10 项均已落在图上，不只是改图注。渲染校验仍需在导出 PNG 时重新跑一遍（13 张逐张确认 200），本轮改动后尚未重新渲染。
 
 ## 附录 渲染校验记录
 
