@@ -67,4 +67,6 @@
   <path class="edge" d="M360,244 L360,304" marker-end="url(#arrow)"/>
   <rect class="lblbg" x="372" y="265" width="64" height="18" rx="4"/>
   <text class="lbl" x="404" y="278">超期失效</text>
+
+  <text class="sub" x="360" y="392">补证期限 7 个自然日（规则获批并配置后才自动失效）；状态变更后异步通知（FR-13，P2）</text>
 </svg>

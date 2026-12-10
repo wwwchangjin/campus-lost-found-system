@@ -75,4 +75,11 @@
   <path class="edge" d="M555,244 C550,272 600,272 595,244" marker-end="url(#arrow)"/>
   <rect class="lblbg" x="543" y="277" width="64" height="18" rx="4"/>
   <text class="lbl" x="575" y="290">重复处置</text>
+
+  <!-- 复核维持自环 -->
+  <path class="edge" d="M270,316 C232,308 232,356 270,348" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="190" y="292" width="64" height="18" rx="4"/>
+  <text class="lbl" x="222" y="305">复核维持</text>
+
+  <text class="sub" x="360" y="392">交付守卫：核验通过 ∧ 无未结争议 ∧ 无阻塞申请；复核可维持争议；终态不可回退</text>
 </svg>

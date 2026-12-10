@@ -53,10 +53,17 @@
   <text class="lbl" x="300" y="219">下架</text>
 
   <path class="edge" d="M380,304 L380,120" marker-end="url(#arrow)"/>
-  <rect class="lblbg" x="392" y="241" width="44" height="18" rx="4"/>
-  <text class="lbl" x="414" y="254">恢复</text>
+  <rect class="lblbg" x="386" y="241" width="72" height="18" rx="4"/>
+  <text class="lbl" x="422" y="254">恢复→已发布</text>
+
+  <!-- 恢复回「待核实」 -->
+  <path class="edge" d="M270,352 L44,352 L44,212 L62,212" marker-end="url(#arrow)"/>
+  <rect class="lblbg" x="120" y="343" width="72" height="18" rx="4"/>
+  <text class="lbl" x="156" y="356">恢复→待核实</text>
 
   <path class="edge" d="M240,240 Q262,280 298,304" marker-end="url(#arrow)"/>
   <rect class="lblbg" x="232" y="267" width="44" height="18" rx="4"/>
   <text class="lbl" x="254" y="280">下架</text>
+
+  <text class="sub" x="360" y="392">恢复回到下架前状态（previousStatus：已发布 / 待核实）；下架与恢复均不影响实物与审计事实</text>
 </svg>
