@@ -1,0 +1,13 @@
+stateDiagram-v2
+    state "待审核" as Pending
+    state "需补充" as NeedMore
+    state "通过" as Approved
+    state "不通过" as Rejected
+    state "已失效" as Expired
+
+    [*] --> Pending: 提交申请 [物品可认领 ∧ 在线认领已开启（TBC-06）] / 生成申请编号，通知工作人员
+    Pending --> NeedMore: 审核需补充 [理由必填] / 创建 ClaimReview，通知申请人
+    NeedMore --> Pending: 补交材料 [未满 7 个自然日 ∧ 未超次数] / 追加 OwnershipEvidence，通知审核人
+    NeedMore --> Expired: 超期未补 [期限规则已配置 ∧ 已满 7 个自然日] / 记录失效，通知申请人
+    Pending --> Approved: 审核通过 [审核人 ≠ 申请人] / 创建 ClaimReview，通知申请人
+    Pending --> Rejected: 审核不通过 [理由必填] / 创建 ClaimReview，通知申请人

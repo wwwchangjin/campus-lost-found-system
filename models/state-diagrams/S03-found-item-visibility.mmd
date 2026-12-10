@@ -1,0 +1,12 @@
+stateDiagram-v2
+    state "已发布" as Published
+    state "待核实" as PendingCheck
+    state "已下架" as TakenDown
+
+    [*] --> Published: 发布招领信息 [通过发布校验] / 记录 previousStatus=已发布
+    Published --> PendingCheck: 被举报或巡查标记 [审核流程 TBC-11] / 记录 previousStatus
+    PendingCheck --> Published: 核查通过 / 恢复可见
+    Published --> TakenDown: 管理员下架 / 记录原因与 previousStatus
+    PendingCheck --> TakenDown: 管理员下架 / 记录原因与 previousStatus
+    TakenDown --> Published: 恢复 [previousStatus=已发布] / 保留原记录
+    TakenDown --> PendingCheck: 恢复 [previousStatus=待核实] / 保留原记录
