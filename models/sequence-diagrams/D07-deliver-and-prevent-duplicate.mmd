@@ -1,0 +1,42 @@
+sequenceDiagram
+    %% D07 交付确认与防重复领取 | UC-11 / FR-11 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor S as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    participant CS as custodySvc:CustodyService
+    participant C as custody:CustodyRecord
+    participant CL as claimSvc:ClaimService
+    participant D as dispute:ClaimDispute
+    participant H as handover:HandoverRecord
+    participant E as event:CustodyEvent
+    participant AU as audit:AuditLog
+    participant N as notifySvc:NotificationService
+    actor U as 失主
+    S->>WB: 按编号打开物品并核验领取人
+    WB->>CS: getCustody(custodyId)
+    CS->>C: read(状态, 申请, 争议)
+    C-->>CS: 状态=已入库
+    WB->>CL: canDeliver(custodyId)
+    CL->>D: findOpenDispute(custodyId)
+    CL->>C: 校验状态=已入库 且 申请=通过（或现场核验）
+    alt 已领取
+        C-->>WB: 状态=已领取（保留原交付记录）
+        WB-->>S: 拒绝并提示原交付时间
+    else 存在未结争议
+        D-->>WB: 存在争议记录
+        WB-->>S: 拒绝交付（转 D08）
+    else 可交付
+        WB->>CS: confirmDelivery(custodyId, 核验方式)
+        CS->>H: create(交付时间, 交付人, 核验方式)
+        alt 并发冲突（同一物品已被确认）
+            H-->>CS: 唯一约束冲突（409）
+            CS-->>WB: 提示已被他人确认，返回原交付记录
+        else 写入成功
+            CS->>C: update(状态=已领取)
+            CS->>E: append(交付)
+            CS->>AU: append(交付, 操作人)
+            CS->>N: notifyDelivered(claimId)
+            N->>U: 通知「交付已完成，物品已领取」
+            WB-->>S: 交付完成
+        end
+    end

@@ -1,0 +1,40 @@
+sequenceDiagram
+    %% D13 寻物维护与线索反馈 | UC-16 / FR-16、UC-17 / FR-17 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor U as 失主
+    participant UI as ui:WebUI
+    participant S as postSvc:PostService
+    participant P as post:LostItemPost
+    actor T as 师生
+    participant TP as tip:ItemTip
+    participant N as notifySvc:NotificationService
+    U->>UI: 修改描述或标记「已找回」
+    alt 信息已被下架
+        UI-->>U: 只读，需联系管理员（不提交修改）
+    else 未下架
+        UI->>S: updateLostPost(postId, 变更)
+        S->>P: checkOwner(当前用户)
+        alt 非本人
+            P-->>S: 403
+            S-->>UI: 拒绝修改（记录不变）
+        else 本人
+            P->>P: update(内容, 状态, 更新时间)
+            S-->>UI: 保存成功
+        end
+    end
+    T->>UI: 对某条寻物信息提供线索（时间/地点/描述）
+    UI->>UI: 检测联系方式与证件号
+    alt 含敏感信息
+        UI-->>T: 要求遮蔽后再提交（拒绝原样提交）
+    else 无敏感信息
+        UI->>S: submitTip(postId, tip)
+        S->>P: read(状态)
+        alt 状态非「寻找中」
+            S-->>UI: 提示「当前不接受反馈」
+        else 寻找中
+            S->>TP: create(线索, 提供人, 时间)
+            S->>N: notifyOwner(postId, 新线索)
+            TP-->>S: tipId
+            S-->>UI: 提交成功
+        end
+    end

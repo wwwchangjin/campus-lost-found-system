@@ -1,0 +1,38 @@
+sequenceDiagram
+    %% D08 多人认领争议复核 | UC-14 / FR-14 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor S as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    participant CL as claimSvc:ClaimService
+    participant D as dispute:ClaimDispute
+    participant C as custody:CustodyRecord
+    participant A as claim:ClaimApplication
+    actor M as 系统管理人员
+    participant AD as admin:AdminUI
+    participant Z as authz:AuthzService
+    participant E as event:CustodyEvent
+    participant N as notifySvc:NotificationService
+    actor U as 认领申请人
+    S->>WB: 发起争议（原因=多人认领/疑冒领）
+    WB->>CL: openDispute(custodyId, 原因, 涉及申请)
+    CL->>D: create(状态=待复核)
+    CL->>C: update(状态=争议待复核)
+    CL-->>WB: 争议编号 + 已锁定交付
+    M->>AD: 打开待复核争议
+    AD->>Z: checkPermission(管理员 + 非本人申请)
+    alt 存在利益冲突
+        Z-->>AD: 403
+    else 有权裁定
+        AD->>CL: resolveDispute(disputeId, 结论)
+        CL->>D: update(结论, 复核人, 时间, 状态=已裁定)
+        CL->>E: append(争议裁定, 复核人, 结论)
+        alt 驳回全部申请
+            CL->>A: update(状态=不通过)
+            CL->>C: update(状态=已入库，可重新受理)
+        else 确认某一申请
+            CL->>A: update(状态=通过)
+            CL->>C: update(状态=已入库，可交付)
+        end
+        CL->>N: notifyResolved(涉及申请人, 结论)
+        N->>U: 通知裁定结果（不含他人隐私）
+    end
