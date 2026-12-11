@@ -1,0 +1,15 @@
+stateDiagram-v2
+    state "已入库" as InStock
+    state "争议待复核" as Disputed
+    state "已领取" as Claimed
+    state "已处置" as Disposed
+
+    [*] --> InStock: 接收登记 [具登记权限 ∧ 实物在库] / 生成 registrationNo
+    InStock --> Disputed: 发起争议 [存在冲突申请或冒领迹象] / 创建 ClaimDispute，冻结交付
+    Disputed --> InStock: 复核裁定 [裁定成立且可继续保管] / 记录结论、复核人
+    Disputed --> Disputed: 复核维持 [证据不足或需补充调查] / 记录维持原因，继续冻结
+    InStock --> Claimed: 确认交付 [（获准申请 ∨ 现场核验完成）∧ 无未结争议 ∧ 无阻塞申请] / 创建 HandoverRecord，通知申请人
+    InStock --> Disposed: 处置审批通过 [规则已确认 ∧ 无未结争议 ∧ 无进行中申请 ∧ 两人参与] / 创建 ItemDispositionRecord
+    InStock --> InStock: 审批延长保管 [规则已配置（TBC-03）] / 更新到期时间
+    Claimed --> Claimed: 再次请求交付 / 拒绝并追加说明，原记录不变
+    Disposed --> Disposed: 再次请求处置 / 拒绝并追加说明，原记录不变
