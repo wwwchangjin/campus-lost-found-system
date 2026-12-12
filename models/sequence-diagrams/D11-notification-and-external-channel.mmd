@@ -1,0 +1,26 @@
+sequenceDiagram
+    %% D11 通知与外部渠道 | UC-13 / FR-13、UC-25 / FR-25 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    participant CL as claimSvc:ClaimService
+    participant N as notifySvc:NotificationService
+    participant NT as notification:Notification
+    participant MS as 外部消息服务
+    actor U as 认领申请人
+    participant UI as ui:WebUI
+    CL->>N: onEvent(需补充/审核结果/可领取)
+    N->>NT: create(站内通知, 事件类型, 模板)
+    Note over N,NT: 站内与外部并行，不是二选一；外部按用户偏好顺序尝试
+    loop 按偏好渠道依次尝试（微信→短信→邮件）
+        N->>MS: send(脱敏消息体, 渠道=当前, 幂等键=通知ID+渠道)
+        alt 发送成功
+            MS-->>N: messageId + 状态码
+            N->>NT: update(渠道, 状态=成功, 回执)
+        else 超时/鉴权失败/未授权
+            N->>MS: 重试（≤3 次，指数退避）
+            MS-->>N: 仍失败
+            N->>NT: update(渠道, 状态=失败, 重试次数)
+        end
+    end
+    U->>UI: 打开通知中心
+    UI->>N: listMyNotifications()
+    N-->>UI: 站内通知列表（失败状态可见）

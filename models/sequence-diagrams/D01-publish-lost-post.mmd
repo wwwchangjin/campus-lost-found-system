@@ -1,0 +1,25 @@
+sequenceDiagram
+    %% D01 发布寻物信息 | UC-01 / FR-01 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor U as 失主
+    participant UI as ui:WebUI
+    participant S as postSvc:PostService
+    participant P as post:LostItemPost
+    participant A as audit:AuditLog
+    U->>UI: 填写类别/时间/地点/描述
+    UI->>UI: 校验必填项
+    alt 必填缺失
+        UI-->>U: 提示具体缺失字段（不提交）
+    else 校验通过
+        UI->>S: submitLostPost(draft)
+        S->>S: 检测敏感信息（证件号/完整学号）
+        opt 命中敏感串
+            S-->>UI: 要求遮蔽并返回提示
+            UI-->>U: 提示修改后再提交
+        end
+        S->>P: create(状态=寻找中, 联系方式可见范围)
+        P-->>S: postId
+        S->>A: append(发布寻物, 操作人, 时间)
+        S-->>UI: 发布成功 + 公开预览
+        UI-->>U: 展示「寻找中」
+    end

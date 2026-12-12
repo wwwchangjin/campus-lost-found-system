@@ -1,0 +1,43 @@
+sequenceDiagram
+    %% D04 接收确认与移交回执 | UC-06 / FR-06、UC-07 / FR-07 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor S as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    participant Z as authz:AuthzService
+    participant CS as custodySvc:CustodyService
+    participant C as custody:CustodyRecord
+    participant E as event:CustodyEvent
+    participant A as audit:AuditLog
+    participant N as notifySvc:NotificationService
+    participant UI as ui:WebUI
+    actor Fd as 拾得者
+    S->>WB: 打开待接收记录并确认接收
+    WB->>Z: checkPermission(角色=工作人员, 暂存点)
+    Z-->>WB: 通过
+    WB->>CS: register(foundId?, 接收时间, 保管地点)
+    loop 编号冲突时重试（≤3 次，成功即结束）
+        CS->>C: create(编号, 状态=已入库)
+        alt 编号已被占用
+            C-->>CS: 唯一约束冲突（本次不落库）
+            CS->>CS: 重新生成编号
+        else 编号可用
+            C-->>CS: custodyId（同一条记录，仅换号）
+        end
+    end
+    CS->>E: append(接收, 经手人, 时间)
+    CS->>A: append(登记, 操作人, 结果)
+    CS->>N: notifyReceived(foundId, 暂存点)
+    N->>Fd: 站内通知「已被暂存点接收」
+    WB-->>S: 展示编号与可打印标签
+    Note over Fd,UI: 拾得者主动查阅，不依赖通知（UC-06 的「查看」）
+    Fd->>UI: 打开「我的发布」查看接收结果
+    UI->>CS: getReceiptByFoundPost(foundId)
+    CS->>C: read(状态, 接收时间, 暂存点)
+    alt 已接收
+        C-->>CS: 已入库
+        CS-->>UI: 已接收 + 暂存点 + 接收时间
+    else 尚未接收
+        C-->>CS: 无登记记录或待核实
+        CS-->>UI: 未确认接收
+    end
+    UI-->>Fd: 展示接收结果

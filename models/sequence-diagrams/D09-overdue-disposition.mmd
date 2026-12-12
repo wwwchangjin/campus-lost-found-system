@@ -1,0 +1,39 @@
+sequenceDiagram
+    %% D09 逾期物品处置 | UC-15 / FR-15 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    participant SCH as 系统调度
+    participant DS as dispositionSvc:DispositionService
+    participant C as custody:CustodyRecord
+    participant D as dispute:ClaimDispute
+    participant A as claim:ClaimApplication
+    actor S as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    actor M as 系统管理人员
+    participant AD as admin:AdminUI
+    participant R as disposition:ItemDispositionRecord
+    SCH->>DS: 扫描到期候选
+    DS->>DS: 读取保管期限规则
+    alt 规则未配置/未确认
+        DS-->>SCH: 不产生候选（处置入口保持不可用）
+    else 规则已确认
+        DS->>C: query(已入库且超期)
+        C-->>DS: 候选清单（仅提示）
+        S->>WB: 发起处置申请
+        WB->>DS: requestDisposition(custodyId, 处理方式)
+        DS->>D: findOpenDispute(custodyId)
+        DS->>A: findActiveClaim(custodyId)
+        alt 存在未结争议或进行中申请
+            DS-->>WB: 拒绝并提示先处理
+        else 无阻塞项
+            DS->>R: create(规则版本, 发起人, 处理方式)
+            M->>AD: 审批处置
+            AD->>DS: approve(dispositionId)
+            DS->>R: checkApprover(审批人 ≠ 发起人)
+            alt 发起人 = 审批人
+                DS-->>AD: 拒绝（须由他人审批）
+            else 不同人
+                DS->>R: update(审批人, 时间, 结果=已处置)
+                DS->>C: update(状态=已处置)
+            end
+        end
+    end

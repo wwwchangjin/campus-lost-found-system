@@ -1,0 +1,41 @@
+sequenceDiagram
+    %% D12 举报与信息下架 | UC-22 / FR-22 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor U as 师生
+    participant UI as ui:WebUI
+    participant CS as contentSvc:ContentService
+    participant R as report:ContentReport
+    actor M as 系统管理人员
+    participant AD as admin:AdminUI
+    participant Z as authz:AuthzService
+    participant F as found:FoundItemPost
+    participant AU as audit:AuditLog
+    U->>UI: 举报（类型 + 说明）
+    UI->>CS: submitReport(foundId, 类型, 说明)
+    CS->>F: read(可见性)
+    alt 信息已下架或不存在
+        CS-->>UI: 提示「该信息当前不可举报」
+    else 可举报
+        CS->>R: create(待核查)
+        alt 同一用户重复举报
+            R-->>CS: 已存在待核查记录
+            CS->>R: 计数 +1（不重复建单）
+        end
+        CS-->>UI: 举报已受理（发布者不可见）
+    end
+    M->>AD: 打开待核查信息
+    AD->>Z: checkPermission(管理员)
+    alt 无权限
+        Z-->>AD: 403
+    else 有权
+        AD->>CS: handleReport(reportId, 决定=下架/驳回, 理由)
+        CS->>R: update(处理结果, 处理人, 时间)
+        opt 下架
+            CS->>F: update(可见性=已下架)
+        end
+        opt 误下架需恢复
+            AD->>CS: restoreReport(reportId, 恢复理由)
+            CS->>F: update(可见性=恢复)
+        end
+        CS->>AU: append(处置, 处理人, 理由)
+    end
