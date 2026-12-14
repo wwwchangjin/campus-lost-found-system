@@ -1,6 +1,6 @@
 # 校园失物招领与暂存认领系统概要设计输入与约束说明
 
-v0.1 · 2026-12-15 · 王长今（项目经理、需求分析师） · 第14周草图用，待评审
+v0.1 · 2026-12-15 · 王长今（项目经理、需求分析师） · 已完成输入一致性检查，可用于第14周草图 · [复核记录](requirements-analysis-specification.md#6-评审记录)
 
 **可并行开始架构图、ER 图和接口文档草稿。** 先走通“关闭在线认领和通知，工作人员接收一件无招领帖的物品，失主现场核验领取”。三份草图都要说明如何拒绝第二次交付。现场审核关联、交付阻塞条件和裁定改写终态暂不定稿。
 
@@ -10,13 +10,13 @@ v0.1 · 2026-12-15 · 王长今（项目经理、需求分析师） · 第14周�
 
 | 输入 | 版本及来源 | 评审边界 |
 |---|---|---|
-| [SRS v3.0](srs-v3.0.md)、[矩阵 v0](traceability-matrix-v0.md) | #52，后经 [#60](https://github.com/wwwchangjin/campus-lost-found-system/pull/60) 合并至 97538b1 | 有批准记录，[#59](https://github.com/wwwchangjin/campus-lost-found-system/issues/59) 仍开放。当前 SRS 来源修订随 #62 待审 |
+| [SRS v3.0](srs-v3.0.md)、[矩阵 v0](traceability-matrix-v0.md) | #52，后经 [#60](https://github.com/wwwchangjin/campus-lost-found-system/pull/60) 合并至 97538b1 | 有批准记录，[#59](https://github.com/wwwchangjin/campus-lost-found-system/issues/59) 仍开放。当前 SRS 来源修订见 #63 |
 | [故事](user-stories-v0.2.md)、[用例](use-cases.md)、[用例图](use-case-diagram.md) | #12、#14、#18，分别见 2aa704b、8d6439e、2cd8b52 | 均有批准记录，已合并，范围仍按 SRS 标记 |
 | [类图](../models/class-diagram.drawio)、[术语与多重性](uml-modeling-conventions.md) | [#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56)，f711b0e → 10fb06b | 已获批合并。E-01～17 是分析类 |
 | [状态说明及源文件](../models/state-diagrams.md) | [#54](https://github.com/wwwchangjin/campus-lost-found-system/pull/54)，28ce790 | 已获批合并。固定期限、次数和审批制度尚未确认 |
 | [顺序图内嵌版](../models/sequence-diagrams.md) | #48，3379b5b | 已获批合并。不可据修订稿反推此版已有新分支 |
 | [顺序图独立源](https://github.com/wwwchangjin/campus-lost-found-system/tree/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams) | [#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58)，604e81d | 开放，最近评审要求修改。下文 D 编号均为此版 |
-| [分析规约](requirements-analysis-specification.md)、矩阵 v1、[技术选型](technical-options.md) | [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)，同一交接版本 | 待非作者核对、人工签字。正式设计规约、契约及 ADR 由设计负责人另提 |
+| [分析规约](requirements-analysis-specification.md)、矩阵 v1、[技术选型](technical-options.md) | [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)，同一交接版本 | 内容已复核，#63 非作者评审与人工签署另行记录。正式设计规约、契约及 ADR 由设计负责人另提 |
 
 ## 2. 范围和架构职责
 

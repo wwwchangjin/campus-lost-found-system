@@ -1,8 +1,8 @@
 # 分析模型一致性与待决事项
 
-维护人 王长今 · 2026-12-15 · 待复核 · [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
+维护人 王长今 · 2026-12-15 · 19 项已核对，处理进度见各行 · [复核记录](requirements-analysis-specification.md#6-评审记录) · [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
 
-[需求](srs-v3.0.md)、[故事](user-stories-v0.2.md)、[用例](use-cases.md)与[类图 E](../models/class-diagram.drawio)、[状态源和转换表 S/L](../models/state-diagrams.md)取 main@30ac9bc。D 专指 [#58 修订源](https://github.com/wwwchangjin/campus-lost-found-system/tree/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams)，逐图链接见[矩阵](traceability-matrix-v1.md)。继承 [v0](traceability-matrix-v0.md) §4.2，按受影响操作重新分组。#58 中的修复尚未进入 main。
+[需求](srs-v3.0.md)按 #63 复核，业务条文沿用 main。[故事](user-stories-v0.2.md)、[用例](use-cases.md)与[类图 E](../models/class-diagram.drawio)、[状态源和转换表 S/L](../models/state-diagrams.md)取 main@30ac9bc。D 专指 [#58 修订源](https://github.com/wwwchangjin/campus-lost-found-system/tree/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams)，逐图链接见[矩阵](traceability-matrix-v1.md)。继承 [v0](traceability-matrix-v0.md) §4.2，按受影响操作重新分组。#58 中的修复尚未进入 main。
 
 下列分工均为建议。孟圣雨负责交互复查，宋新悦核对用例与状态，类图由 #56 作者 74tutututu 核对，王长今协调需求裁决。交互问题关联 [#57](https://github.com/wwwchangjin/campus-lost-found-system/issues/57) 和 [#58 评审](https://github.com/wwwchangjin/campus-lost-found-system/pull/58)，其余由 #62 跟踪。阻塞仅指所列设计不能定稿，其余草图可继续。
 

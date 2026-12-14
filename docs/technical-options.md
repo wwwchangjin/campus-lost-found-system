@@ -1,6 +1,6 @@
 # 第14周技术选型与架构依据
 
-维护人 王长今 · 2026-12-15 · [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
+维护人 王长今 · 2026-12-15 · 已核对需求约束，见[复核记录](requirements-analysis-specification.md#6-评审记录) · [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
 
 **草图统一采用 Vue 3 + TypeScript、Java 21 + Spring Boot、PostgreSQL 的模块化单体。** 本轮直接采用这套组合开展设计。依据为 [SRS](srs-v3.0.md) 的 CON-01～06、CON-12、IF-01～04 和 [设计输入](design-input-v0.1.md)。仓库未见已签署的技术 ADR，正式架构决策保留课程要求的人工签字环节。
 

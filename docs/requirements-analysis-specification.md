@@ -1,6 +1,6 @@
 # 校园失物招领与暂存认领系统需求分析规约
 
-编制与维护 王长今（项目经理、需求分析师） · 2026-12-15 · 第13周评审候选稿
+编制与维护 王长今（项目经理、需求分析师） · 2026-12-15 · 第13周内容复核完成 · 基线未签署
 
 ## 1. 目的与边界
 
@@ -57,8 +57,30 @@
 
 ## 6. 评审记录
 
-| 对象 | 可核查记录 | 结论或下一步 |
+### 6.1 已核验的组内文档评审
+
+下表按已合并 PR 的批准记录登记。评审人对应原提交，本轮状态说明的修订另见 [#63](https://github.com/wwwchangjin/campus-lost-found-system/pull/63)。
+
+| 交付物 | 已合并 PR | 批准账户 |
 |---|---|---|
-| 历史文档和模型 | [#54](https://github.com/wwwchangjin/campus-lost-found-system/pull/54)、[#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56)、[#60](https://github.com/wwwchangjin/campus-lost-found-system/pull/60) 均有批准记录并已合并 | 仅覆盖对应提交 |
-| 顺序图 | #58 当前有 Request changes | 待作者修改、非作者复审 |
-| 本规约、矩阵 v1、需求范围 | [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62) | 评审人、日期、意见、签字与批准范围均待填。缺件和未决条目须逐项记录处理依据 |
+| 调研计划、竞品分析、调研报告 | [#3](https://github.com/wwwchangjin/campus-lost-found-system/pull/3)、[#5](https://github.com/wwwchangjin/campus-lost-found-system/pull/5)、[#7](https://github.com/wwwchangjin/campus-lost-found-system/pull/7) | 依次为 Ventiwine、sxy0616、wwwchangjin |
+| 故事、用例场景、用例图 | [#12](https://github.com/wwwchangjin/campus-lost-found-system/pull/12)、[#14](https://github.com/wwwchangjin/campus-lost-found-system/pull/14)、[#18](https://github.com/wwwchangjin/campus-lost-found-system/pull/18) | 依次为 Ventiwine、wwwchangjin、sxy0616 |
+| 顺序图初版、状态图修订、类图及建模约定修订 | [#48](https://github.com/wwwchangjin/campus-lost-found-system/pull/48)、[#54](https://github.com/wwwchangjin/campus-lost-found-system/pull/54)、[#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56) | 依次为 74tutututu、wwwchangjin、sxy0616。[#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58) 是另一次修订，仍有修改请求 |
+| SRS 升级与模型同步、矩阵 v0 | [#52](https://github.com/wwwchangjin/campus-lost-found-system/pull/52)、[#60](https://github.com/wwwchangjin/campus-lost-found-system/pull/60) | Ventiwine。v0 页首记录的是提交前阶段，当前追溯使用 v1 |
+
+### 6.2 本轮内容复核
+
+2026-12-15，按 [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62) 检查 [25ec504](https://github.com/wwwchangjin/campus-lost-found-system/commit/25ec5046a81467371910e6c77d5b59657f2a7e0d) 的文档及引用。执行方式见[台账](ai-usage-log.md)。结论仅适用于文档一致性和设计准备。
+
+| 对象 | 核对结果 | 处理结论 |
+|---|---|---|
+| 调研与证据 | 两份问卷 32 + 25 = 57。报告中 95 处“人数（比例）”按 57 为分母复算，与一位小数展示相符。审核倾向 55/57 包含 8 人主张按价值或类型决定 | 可引用汇总，不能推导为全校统一审核制度。未核验原始问卷或访谈 |
+| SRS、故事、用例、矩阵 v1 | 25 组同号映射，78 条 AC，90 个 BR，12 条 NFR。FR-24 为 P0，US-24 为 P1 | 保留差异 X19。检索验证补回成功率 100% 的拟议判据，不能只记录 95 次达标 |
+| 规约与 19 项一致性问题 | 按关闭在线申请、并发交付、争议维持三条路径核查。证据与审核依赖申请，交付复查及终态处理仍有缺口 | X06、X08、X09 限制相应设计定稿。其余问题随模型修改、业务授权或详细设计逐项处理 |
+| 设计输入、技术选型 | 三个设计方向可共用已入库、已领取与已处置含义。邮件适配器已有设计方向，真实服务授权尚无证据 | 可画草图。外发默认关闭，核心流程独立运行。架构决定和正式契约由负责人签署 |
+
+### 6.3 复核后的处置
+
+- 可继续使用现有编号和模型来源编制草图。已合并的历史版本按原记录保存，不追改历史检查报告和 v0 矩阵正文。
+- 正式规约仍缺 CRC 卡、三张活动图的可核查来源和 #58 修订结论。由负责人补齐后对照 §5 核验。
+- 本轮非作者文档评审取 #63 实际记录。需求范围、组内签字和课堂意见集中登记在 [SRS §12.4](srs-v3.0.md#124-评审与签署记录)，不重复设置签字栏。
