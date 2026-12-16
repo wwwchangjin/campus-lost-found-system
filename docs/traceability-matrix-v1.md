@@ -1,8 +1,8 @@
 # 需求追溯矩阵 v1（已完成追溯复核）
 
-维护人 王长今 · [复核记录](requirements-analysis-specification.md#6-评审记录) · 2026-12-15 · [任务 #62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
+维护人 王长今 · [复核记录](requirements-analysis-specification.md#6-评审记录) · 2026-12-16 · [任务 #62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
 
-沿用[历史矩阵 v0](traceability-matrix-v0.md)的同号映射，按 [SRS v3.0](srs-v3.0.md) §§3～5、9 和[故事](user-stories-v0.2.md)、[用例](use-cases.md)交叉核对。每行来源按列固定，见[设计输入](design-input-v0.1.md)首表。E 对应 main 的[类图约定](uml-modeling-conventions.md)，S、L、争议表对应 main 的[状态说明](../models/state-diagrams.md)，D 只指 #58@604e81d 候选图，不能据此认定 main 已修复。X 见[冲突表](model-consistency.md)。斜线后的两位数字沿用前一 TBC 前缀。
+沿用[历史矩阵 v0](traceability-matrix-v0.md)的同号映射，按 [SRS v3.0](srs-v3.0.md) §§3～5、9 和[故事](user-stories-v0.2.md)、[用例](use-cases.md)交叉核对。每行来源按列固定，见[设计输入](design-input-v0.1.md)首表。E 对应 main 的[类图约定](uml-modeling-conventions.md)，S、L、争议表对应 main 的[状态说明](../models/state-diagrams.md)，D 对应已合入 main 的 [#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58)（394b004），遗留分支单列在最后一栏。X 见[冲突表](model-consistency.md)。斜线后的两位数字沿用前一 TBC 前缀。
 
 ## 1. 业务及非功能型故事
 
@@ -13,8 +13,8 @@
 | FR-01 发布寻物信息 | US-01 / UC-01 | P0 草稿 | 失主（R2） · 寻物 | 候选，BR-01-1～BR-01-3 | E-01、E-03、E-17 | LostItemPost L1（原表错标FR-05，按发布语义关联，见X17） | D01 | AC-01-1～AC-01-3 | 敏感命中未明确中止；TBC-04/12；X01、X17 |
 | FR-02 分类检索招领信息 | US-02 / UC-02 | P0 草稿 | 访客、师生 · 检索 | 候选，BR-02-1～BR-02-3 | E-02、E-04 | 不适用：只读检索，不新增状态转换 | D02 | AC-02-1～AC-02-3 | 仅查询路径；TBC-12；X02 |
 | FR-03 查询暂存状态及领取指引 | US-03 / UC-03 | P0 待确认（TBC-03） | 访客、失主 · 指引 | 候选，BR-03-1～BR-03-4 | E-04、E-05、E-06、E-02 | S01 当前保管状态（派生展示，非独立转换） | D02 | AC-03-1～AC-03-5 | 缺冻结和终态；TBC-03/12；X02 |
-| FR-04 发布拾物信息 | US-04 / UC-04 | P0 草稿；发布审核策略待确认（TBC-11） | 拾得者（R2） · 招领 | 候选，BR-04-1～BR-04-4 | E-01、E-04 | S03 P1 | D03 | AC-04-1～AC-04-2 | 未画隐私失败退出；TBC-11/12；X01、X03、X14 |
-| FR-05 查询物品移交渠道 | US-05 / UC-05 | P1 待确认（TBC-03） | 拾得者、工作人员 · 暂存点 | 候选，BR-05-1～BR-05-4 | E-05 | 不适用：暂无StorageLocation状态机；LostItemPost L1～L4误标FR-05不得混入 | D03 | AC-05-1～AC-05-3 | 点位核实维护缺图；TBC-03；X17 |
+| FR-04 发布拾物信息 | US-04 / UC-04 | P0 草稿；发布审核策略待确认（TBC-11） | 拾得者（R2） · 招领 | 候选，BR-04-1～BR-04-4 | E-01、E-04 | S03 P1 | D03 | AC-04-1～AC-04-2 | 自动校验后公开，是否增加人工预审待定，未画隐私失败退出；TBC-11/12；X01、X03、X14 |
+| FR-05 查询物品移交渠道 | US-05 / UC-05 | P1 待确认（TBC-03） | 拾得者、工作人员 · 暂存点 | 候选，BR-05-1～BR-05-4 | E-05 | 不适用：暂无StorageLocation状态机；LostItemPost L1～L4误标FR-05不得混入 | D03 | AC-05-1～AC-05-3 | D03 仅画查询，R3/R4 维护、仅 R4 核实待补图；TBC-03；X17 |
 | FR-06 查看移交接收结果 | US-06 / UC-06 | P1 待验证（TBC-04） | 拾得者、工作人员 · 回执 | 候选，BR-06-1～BR-06-3 | E-04、E-05、E-06、E-11、E-17、E-14 | S01 T1（接收事实，回执为派生查询） | D04 | AC-06-1～AC-06-3 | 本人鉴权未画；TBC-04；X04 |
 | FR-07 登记与编号暂存物品 | US-07 / UC-07 | P0 待确认（TBC-07） | 暂存点工作人员 · 登记 | 候选，BR-07-1～BR-07-3 | E-04、E-05、E-06、E-11、E-17 | S01 T1 | D04、D05 | AC-07-1～AC-07-3 | 耗尽退出缺失；TBC-07；X04、X13、X18 |
 | FR-08 按编号和类别查找库存 | US-08 / UC-08 | P1 草稿 | 暂存点工作人员 · 库存 | 候选，BR-08-1～BR-08-3 | E-02、E-05、E-06 | S01 当前库存状态（只读筛选，非独立转换） | D05 | AC-08-1～AC-08-2 | 时间线授权另查；TBC-02；X05 |
@@ -47,7 +47,7 @@
 | NFR-SEC-01 字段级最小披露 | P0 权限细则待确认 | FR-12 · US-12 / UC-12 | 全角色/披露 | E-02、E-04、E-08 | 不适用：字段隔离为跨状态约束 | D02、D03、D10 | AC-12-1～AC-12-4；公开列表/详情/检索逐字段白名单检查，非公开字段泄露为0；授权者只见范围内字段 | 02 字段 |
 | NFR-SEC-02 凭据与敏感数据存储 | P0 5分钟拟议；待审 | FR-12 · US-12 / UC-12 | 全角色/存储 | E-01、E-08、E-17 | 不适用：未建存储安全状态机 | D10 | AC-12-1～AC-12-4；检查口令哈希、敏感字段存储、私有材料、日志脱敏及密钥；下载过期/越权访问失败 | 02/12 时效 |
 | NFR-SEC-03 角色权限隔离 | P0 矩阵待确认 | FR-23 · US-23 / UC-23 | 全角色/授权 | E-01、E-02 | 不适用：Role是权限集合，无独立状态图 | D04、D05、D06、D08、D10、D12 | AC-23-1～AC-23-6；访客+三类角色×14功能域，纵向及水平越权全拒；正向授权成功，响应无越权字段 | 01/02 权限 |
-| NFR-SEC-04 关键操作审计 | P0 未启用候选操作列不适用 | FR-21（相关FR-10/23） · US-21 / UC-21；相关UC-10/23 | 工作人员及管理员/审计 | E-11、E-17 | S01 T1/T4/T5，审计另核 | D04、D05、D06、D07、D10、D12 | AC-21-1～AC-21-4；核对9类已启用关键操作日志，字段完整率100%，材料访问逐次留痕；D10 失败拒返仅见图注，仍待PR评审与实际验证；拒绝改删历史 | 02 审计缺口 X07 |
+| NFR-SEC-04 关键操作审计 | P0 未启用候选操作列不适用 | FR-21（相关FR-10/23） · US-21 / UC-21；相关UC-10/23 | 工作人员及管理员/审计 | E-11、E-17 | S01 T1/T4/T5，审计另核 | D04、D05、D06、D07、D10、D12 | AC-21-1～AC-21-4；核对9类已启用关键操作日志，字段完整率100%，材料访问逐次留痕；D10 失败拒返仅见图注，仍需补图与实际验证；拒绝改删历史 | 02 审计缺口 X07 |
 | NFR-PRIV-01 最小必要与告知 | P0 7工作日仅拟议 | FR-12 · US-12 / UC-12 | 全角色/隐私 | E-01、E-04、E-08、E-15 | 不适用：未建个人信息删除状态图 | D01、D03、D10、D13 | AC-12-1～AC-12-4；每收集字段有用途，无禁止号码/口令，说明与删除申请入口可用；响应期限另行评审 | 10 期限 |
 | NFR-USE-01 核心任务可自助完成 | P1 拟议，待审 | FR-24 · US-24 / UC-24 | 首次用户/界面 | 不适用：质量/过程指标无独立实体模型 | 不适用：任务用时/步数不是实体状态 | D01、D02、D03 | AC-24-1～AC-24-4；5名首次使用者任务走查；≥4人5分钟完成发布，3步到检索且≥4人区分接收状态 | 12 用户走查 |
 | NFR-REL-01 一致性与重复操作防护 | P0 规模拟议；待执行 | FR-11（相关FR-06/10） · US-11 / UC-11；相关UC-06/10 | 工作人员/交付 | E-06、E-10、E-11、E-17 | S01 T4/T7 | D07 | AC-11-1～AC-11-4；2～10并发与重复请求、事务故障注入；仅一次有效交付，状态/交付/经手/审计一致 | 06 阻塞 X08 |
@@ -57,7 +57,7 @@
 
 ## 3. 反查模型
 
-按上表实际引用汇总，含只读、触发点和测量场景。L 与争议表为文字转换表。查看 D 链接时须同时核对 #58 的修改请求。
+按上表实际引用汇总，含只读、触发点和测量场景。L 与争议表为文字转换表。D 链接固定到合并提交，未画出的异常分支仍按冲突表跟进。
 
 | 元素 | 需求 |
 |---|---|
@@ -83,16 +83,16 @@
 | S03 | FR-04、FR-22 |
 | LostItemPost | FR-01、FR-16、FR-17、FR-22 |
 | ClaimDispute | FR-14、FR-21 |
-| [D01](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D01-publish-lost-post.mmd) | FR-01、NFR-PERF-02、NFR-PRIV-01、NFR-USE-01、NFR-COMP-01 |
-| [D02](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D02-search-and-custody-status.mmd) | FR-02、FR-03、FR-12、NFR-PERF-01、NFR-PERF-02、NFR-SEC-01、NFR-USE-01、NFR-COMP-01 |
-| [D03](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D03-publish-found-and-handover-channel.mmd) | FR-04、FR-05、NFR-PERF-02、NFR-SEC-01、NFR-PRIV-01、NFR-USE-01、NFR-COMP-01 |
-| [D04](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D04-receive-confirm-and-receipt.mmd) | FR-06、FR-07、FR-13、FR-21、FR-23、NFR-SEC-03、NFR-SEC-04 |
-| [D05](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D05-on-site-register-and-inventory.mmd) | FR-07、FR-08、FR-21、FR-23、NFR-SEC-03、NFR-SEC-04 |
-| [D06](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D06-claim-apply-and-review.mmd) | FR-09、FR-10、FR-18、FR-19、FR-20、FR-23、NFR-SEC-03、NFR-SEC-04 |
-| [D07](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D07-deliver-and-prevent-duplicate.mmd) | FR-11、FR-13、FR-21、NFR-SEC-04、NFR-REL-01 |
-| [D08](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D08-claim-dispute-review.mmd) | FR-13、FR-14、FR-21、FR-23、NFR-SEC-03 |
-| [D09](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D09-overdue-disposition.mmd) | FR-15 |
-| [D10](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D10-evidence-access-and-field-filter.mmd) | FR-10、FR-12、FR-23、NFR-SEC-01、NFR-SEC-02、NFR-SEC-03、NFR-SEC-04、NFR-PRIV-01 |
-| [D11](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D11-notification-and-external-channel.mmd) | FR-13、FR-25、NFR-INT-01 |
-| [D12](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D12-report-and-takedown.mmd) | FR-22、FR-23、NFR-SEC-03、NFR-SEC-04 |
-| [D13](https://github.com/wwwchangjin/campus-lost-found-system/blob/604e81d483b0eba6482854361b56e4b939e2567a/models/sequence-diagrams/D13-lost-post-update-and-tip.mmd) | FR-13、FR-16、FR-17、NFR-PRIV-01、NFR-COMP-01 |
+| [D01](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D01-publish-lost-post.mmd) | FR-01、NFR-PERF-02、NFR-PRIV-01、NFR-USE-01、NFR-COMP-01 |
+| [D02](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D02-search-and-custody-status.mmd) | FR-02、FR-03、FR-12、NFR-PERF-01、NFR-PERF-02、NFR-SEC-01、NFR-USE-01、NFR-COMP-01 |
+| [D03](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D03-publish-found-and-handover-channel.mmd) | FR-04、FR-05、NFR-PERF-02、NFR-SEC-01、NFR-PRIV-01、NFR-USE-01、NFR-COMP-01 |
+| [D04](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D04-receive-confirm-and-receipt.mmd) | FR-06、FR-07、FR-13、FR-21、FR-23、NFR-SEC-03、NFR-SEC-04 |
+| [D05](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D05-on-site-register-and-inventory.mmd) | FR-07、FR-08、FR-21、FR-23、NFR-SEC-03、NFR-SEC-04 |
+| [D06](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D06-claim-apply-and-review.mmd) | FR-09、FR-10、FR-18、FR-19、FR-20、FR-23、NFR-SEC-03、NFR-SEC-04 |
+| [D07](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D07-deliver-and-prevent-duplicate.mmd) | FR-11、FR-13、FR-21、NFR-SEC-04、NFR-REL-01 |
+| [D08](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D08-claim-dispute-review.mmd) | FR-13、FR-14、FR-21、FR-23、NFR-SEC-03 |
+| [D09](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D09-overdue-disposition.mmd) | FR-15 |
+| [D10](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D10-evidence-access-and-field-filter.mmd) | FR-10、FR-12、FR-23、NFR-SEC-01、NFR-SEC-02、NFR-SEC-03、NFR-SEC-04、NFR-PRIV-01 |
+| [D11](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D11-notification-and-external-channel.mmd) | FR-13、FR-25、NFR-INT-01 |
+| [D12](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D12-report-and-takedown.mmd) | FR-22、FR-23、NFR-SEC-03、NFR-SEC-04 |
+| [D13](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D13-lost-post-update-and-tip.mmd) | FR-13、FR-16、FR-17、NFR-PRIV-01、NFR-COMP-01 |

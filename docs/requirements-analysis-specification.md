@@ -1,6 +1,6 @@
 # 校园失物招领与暂存认领系统需求分析规约
 
-编制与维护 王长今（项目经理、需求分析师） · 2026-12-15 · 第13周内容复核完成 · 基线未签署
+编制与维护 王长今（项目经理、需求分析师） · 2026-12-16 · 第13周内容复核完成 · 基线未签署
 
 ## 1. 目的与边界
 
@@ -18,7 +18,7 @@
 | UC-06、07、08、21 | R3 实际收物后登记，R2 查本人回执，R3 按编号查库存及经手链 | 无招领帖也能登记。并发换号只产生一笔接收，失败不显示成功。D04/05、S01 T1 |
 | UC-09、10、12、23 | 先给证明指引，按本点权限查看材料，人工决定并记理由 | 无在线申请仍可办理。自审、越权及审计失败分别拒绝。D06/10、AC-10-1～4 |
 | UC-11 | 核验后现场交付，留下唯一有效交付和经手事实 | 与争议发起或另一交付并发时重新检查，失败者不得覆盖。D07、S01 T4/T7 |
-| UC-14、15、18～20 | 经批准才受理在线申请、追加补证、展示进度或启动争议复核和处置 | 不启用扩展仍须阻止争议中的交付。裁定、补证或处置申请本身不等于已领取。D06/08/09、S01/02 |
+| UC-14、15、18～20 | 经批准才受理在线申请、追加补证、展示进度或启动争议复核和处置 | 存在未结争议时阻断交付，解除冻结后复查其余守卫。裁定、补证或处置申请本身不等于已领取。D06/08/09、S01/02 |
 | UC-13、22、25 | 管理员可直接核查。获批通知只反映事实 | 举报入口另审，恢复需核原状态。外发失败不改变核验和交付。D11/12 |
 | UC-24 | 以发布、检索、详情任务测量响应与易用性 | 按 SRS §9.2 记录环境、样本、分位数和完成率，尚无测试结论 |
 
@@ -34,7 +34,7 @@
 | E-07 申请、E-08 证据、E-09 审核、E-10 交付 | 允许历次补证和决定，一物至多一次有效交付。现场无申请的审核关联待解决 |
 | E-12 争议、E-13 逾期处置、E-14 通知 | 争议冻结交付，处置保留依据，投递按接收人、事件、渠道区分 |
 
-顺序图中的 WebUI、WorkbenchUI 是边界对象，业务服务协调权限和状态，外部消息服务属于系统外部。上述对象不计入 17 个实体。D 编号以[候选修订](https://github.com/wwwchangjin/campus-lost-found-system/pull/58)为准，[main 顺序图](../models/sequence-diagrams.md)仍为内嵌版。
+顺序图中的 WebUI、WorkbenchUI 是边界对象，业务服务协调权限和状态，外部消息服务属于系统外部。上述对象不计入 17 个实体。[#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58) 已合入 main（[394b004](https://github.com/wwwchangjin/campus-lost-found-system/commit/394b0041f675a269db69cb3a3fdd94cd68084b76)）。D01～D13 分别维护独立 Mermaid 源文件，见[顺序图索引](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams.md)。
 
 ## 4. 状态与约束
 
@@ -53,9 +53,11 @@
 | 至少 15 类、2 个关键类状态图 | 已找到 17 类、3 个独立状态源。仍需复核多重性及守卫 |
 | 至少 3 个细化用例及相应活动图 | UC-07、10、11 有主流程、备选和异常描述。main 未找到对应活动图源，需核实接收确认覆盖 UC-06 与 UC-07 的范围 |
 | CRC 卡 | 个人第13周作业提及 17 张卡及 3 张活动图，main 未检出可核验的规约附件。建议孟圣雨先提供原稿路径或提交号，宋新悦核对活动分支，类图作者核对职责协作。缺件分别按课程流程提 PR，避免重复绘制 |
-| 模型入库和签字 | 类图、状态源已合并。顺序图修订待复审，矩阵和规约待签字。王长今在 #62 核对证据后更新记录 |
+| 模型入库和签字 | 类图、状态源已合并。顺序图修订已合并，遗留分支另行补图，矩阵和规约待签字。王长今在 #62 核对证据后更新记录 |
 
 ## 6. 评审记录
+
+2026-12-16 按 [#63 评审意见](https://github.com/wwwchangjin/campus-lost-found-system/pull/63#pullrequestreview-6363783457) 复核顺序图来源与设计输入。材料访问采用逐次鉴权和审计，点位维护与核实分权，通知粒度按 X12 跟进。
 
 ### 6.1 已核验的组内文档评审
 
@@ -65,7 +67,7 @@
 |---|---|---|
 | 调研计划、竞品分析、调研报告 | [#3](https://github.com/wwwchangjin/campus-lost-found-system/pull/3)、[#5](https://github.com/wwwchangjin/campus-lost-found-system/pull/5)、[#7](https://github.com/wwwchangjin/campus-lost-found-system/pull/7) | 依次为 Ventiwine、sxy0616、wwwchangjin |
 | 故事、用例场景、用例图 | [#12](https://github.com/wwwchangjin/campus-lost-found-system/pull/12)、[#14](https://github.com/wwwchangjin/campus-lost-found-system/pull/14)、[#18](https://github.com/wwwchangjin/campus-lost-found-system/pull/18) | 依次为 Ventiwine、wwwchangjin、sxy0616 |
-| 顺序图初版、状态图修订、类图及建模约定修订 | [#48](https://github.com/wwwchangjin/campus-lost-found-system/pull/48)、[#54](https://github.com/wwwchangjin/campus-lost-found-system/pull/54)、[#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56) | 依次为 74tutututu、wwwchangjin、sxy0616。[#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58) 是另一次修订，仍有修改请求 |
+| 顺序图初版、状态图修订、类图及建模约定修订 | [#48](https://github.com/wwwchangjin/campus-lost-found-system/pull/48)、[#54](https://github.com/wwwchangjin/campus-lost-found-system/pull/54)、[#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56) | 依次为 74tutututu、wwwchangjin、sxy0616。[#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58) 由 74tutututu 批准后合并，仍需跟进评审中保留的业务分支 |
 | SRS 升级与模型同步、矩阵 v0 | [#52](https://github.com/wwwchangjin/campus-lost-found-system/pull/52)、[#60](https://github.com/wwwchangjin/campus-lost-found-system/pull/60) | Ventiwine。v0 页首记录的是提交前阶段，当前追溯使用 v1 |
 
 ### 6.2 本轮内容复核
@@ -82,5 +84,5 @@
 ### 6.3 复核后的处置
 
 - 可继续使用现有编号和模型来源编制草图。已合并的历史版本按原记录保存，不追改历史检查报告和 v0 矩阵正文。
-- 正式规约仍缺 CRC 卡、三张活动图的可核查来源和 #58 修订结论。由负责人补齐后对照 §5 核验。
+- 正式规约仍缺 CRC 卡、三张活动图的可核查来源。#58 已合并，遗留交互须按[冲突表](model-consistency.md)逐项复核。由负责人补齐后对照 §5 核验。
 - 本轮非作者文档评审取 #63 实际记录。需求范围、组内签字和课堂意见集中登记在 [SRS §12.4](srs-v3.0.md#124-评审与签署记录)，不重复设置签字栏。

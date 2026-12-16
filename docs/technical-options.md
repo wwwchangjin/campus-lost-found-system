@@ -1,6 +1,6 @@
 # 第14周技术选型与架构依据
 
-维护人 王长今 · 2026-12-15 · 已核对需求约束，见[复核记录](requirements-analysis-specification.md#6-评审记录) · [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
+维护人 王长今 · 2026-12-16 · 已核对需求约束，见[复核记录](requirements-analysis-specification.md#6-评审记录) · [#62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62)
 
 **草图统一采用 Vue 3 + TypeScript、Java 21 + Spring Boot、PostgreSQL 的模块化单体。** 本轮直接采用这套组合开展设计。依据为 [SRS](srs-v3.0.md) 的 CON-01～06、CON-12、IF-01～04 和 [设计输入](design-input-v0.1.md)。仓库未见已签署的技术 ADR，正式架构决策保留课程要求的人工签字环节。
 
@@ -22,7 +22,7 @@
 | 后端 | Java 21、Spring Boot、Maven、Spring MVC、Spring JDBC | 明确事务与 SQL，避免并发守卫散落到页面。代价是需维护查询和映射 |
 | 关系库 | PostgreSQL、Flyway | 编号唯一约束、条件更新及行锁保护同一登记。迁移前验证样例数据和恢复，集成测试使用同类数据库 |
 | 身份与权限 | Spring Security、同源服务端会话、CSRF 防护、角色加数据范围 | IF-01 适配校园身份，未授权不可接入。演示认证须另获批准，独立验证，口令采用强哈希。单实例会话重启后需重新登录 |
-| 图片与材料 | S3 兼容对象存储，演示用 MinIO 私有桶 | 原件与公开脱敏副本分开，数据库保存引用。短时签名仅在审计成功后签发，需管理过期、孤立文件和备份 |
+| 图片与材料 | S3 兼容对象存储，演示用 MinIO 私有桶 | 原件与公开脱敏副本分开，数据库保存引用。证明材料由 Spring Boot 代理读取。每次预览、下载、重试均按当前会话核验访问者、材料归属和授权范围，审计写入成功后才返回内容。鉴权或审计失败不返回材料或链接。禁止下发可绕过复查的对象存储直链 |
 | 外部通知 | IF-02 走 HTTPS 邮件服务适配器，业务提交后由数据库待投递记录驱动 | 只预留 FR-25。先核实发信资质、条款、成本、同意和测试收件证据。重试查授权与当前状态，模拟结果不能计作实际接入 |
 | 部署 | 单机 Docker Compose、Nginx 同源 HTTPS，数据库与存储卷持久化 | 演示成本低，主机故障会中断服务。环境密钥单独注入，验证备份及恢复 |
 | 接口说明 | OpenAPI 3、springdoc、Swagger UI | 契约由负责人按用例起草，后续比对生成结果。示例只用合成数据，文档页面限制访问 |
