@@ -1,0 +1,27 @@
+sequenceDiagram
+    %% D03 发布拾物与查询移交渠道 | UC-04 / FR-04、UC-05 / FR-05 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor Fd as 拾得者
+    participant UI as ui:WebUI
+    participant S as postSvc:PostService
+    participant P as found:FoundItemPost
+    participant CS as custodySvc:CustodyService
+    participant L as storage:StorageLocation
+    Fd->>UI: 填写公开描述 + 独有特征（非公开）
+    UI->>UI: 提示隐去证件信息与独有标记
+    UI->>S: publishFoundPost(publicDesc, privateFeatures)
+    S->>P: create(公开状态=已发布, 私有字段=受限)
+    P-->>S: foundId
+    S-->>UI: 发布成功
+    Fd->>UI: 查看移交渠道
+    UI->>CS: listStorageLocations()
+    CS->>L: list(核实状态=已核实, 排除不接收暂存)
+    alt 无已核实暂存点
+        L-->>CS: 空
+        CS-->>UI: 提示「相关信息待核实」
+        UI-->>Fd: 不展示可移交地点
+    else 存在已核实点
+        L-->>CS: 暂存点列表
+        CS-->>UI: 名称/地点/服务时段
+        UI-->>Fd: 可移交清单
+    end

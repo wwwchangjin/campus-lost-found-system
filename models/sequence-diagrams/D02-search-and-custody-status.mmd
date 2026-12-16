@@ -1,0 +1,36 @@
+sequenceDiagram
+    %% D02 检索与查看暂存状态 | UC-02 / FR-02、UC-03 / FR-03 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor V as 访客
+    participant UI as ui:WebUI
+    participant S as postSvc:PostService
+    participant F as found:FoundItemPost
+    participant Z as authz:AuthzService
+    participant C as custody:CustodyRecord
+    participant L as storage:StorageLocation
+    V->>UI: 选择类别/时间/地点/关键词
+    UI->>S: search(条件)
+    S->>Z: 解析角色（匿名）
+    Z-->>S: 字段白名单（公开字段）
+    S->>F: query(可公开, 条件)
+    F-->>S: 记录集
+    S-->>UI: 结果（不含独有特征/联系方式）
+    alt 无匹配
+        UI-->>V: 显示「暂无符合条件的招领信息」
+    else 有结果
+        V->>UI: 打开某条详情
+        UI->>S: getDetail(foundId)
+        S->>C: findByFoundPost(foundId)
+        alt 无暂存登记
+            C-->>S: 空
+            S-->>UI: 状态=未确认接收（不展示地点/时段）
+        else 已登记未核实
+            C-->>S: 状态=待核实
+            S-->>UI: 状态=已登记，待核实
+        else 已接收
+            C-->>S: 状态=已入库
+            S->>L: getStoragePoint(暂存点, 服务时段)
+            L-->>S: 地点/时段/材料清单
+            S-->>UI: 已入库 + 领取指引 + 状态更新时间
+        end
+    end

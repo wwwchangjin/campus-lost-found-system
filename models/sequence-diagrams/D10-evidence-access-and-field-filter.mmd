@@ -1,0 +1,33 @@
+sequenceDiagram
+    %% D10 证据访问与字段过滤 | UC-12 / FR-12、UC-23 / FR-23 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor V as 访客
+    participant UI as ui:WebUI
+    participant S as postSvc:PostService
+    participant Z as authz:AuthzService
+    participant F as found:FoundItemPost
+    actor S2 as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    participant E as evidence:OwnershipEvidence
+    participant AU as audit:AuditLog
+    V->>UI: 请求详情
+    UI->>S: getPublicDetail(foundId)
+    S->>Z: resolveRole(匿名)
+    Z-->>S: 公开字段白名单
+    S->>F: read(公开字段)
+    F-->>S: 公开描述
+    S-->>UI: 仅白名单字段
+    S2->>WB: 查看归属证据
+    WB->>Z: checkPermission(审核权限)
+    alt 越权
+        Z-->>WB: 403（不返回字段名与值）
+        WB-->>S2: 拒绝访问
+    else 有权
+        Z-->>WB: 授权
+        WB->>E: getEvidence(claimId)
+        E->>AU: append(材料访问, 访问人, 时间, 材料ID)
+        AU-->>E: 记录ID（先留痕）
+        E-->>WB: 材料引用（记录成功后才返回）
+        WB->>E: 申请短时下载链接（≤5 分钟）
+        E-->>WB: 签名 URL
+    end

@@ -1,0 +1,53 @@
+sequenceDiagram
+    %% D06 认领申请、补证与审核 | UC-09 / FR-09、UC-10 / FR-10、UC-18 / FR-18、UC-19 / FR-19、UC-20 / FR-20 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor U as 失主
+    participant UI as ui:WebUI
+    participant CL as claimSvc:ClaimService
+    participant A as claim:ClaimApplication
+    participant E as evidence:OwnershipEvidence
+    actor S as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    participant Z as authz:AuthzService
+    participant R as review:ClaimReview
+    participant AU as audit:AuditLog
+    U->>UI: 查看归属证明指引
+    UI-->>U: 证明类型清单 + 隐私提示（不收集证件号）
+    alt 在线认领未开启（TBC-06 默认）
+        UI-->>U: 提示「请到暂存点现场办理」
+    else 已开启
+        U->>UI: 提交认领申请 + 最小必要材料
+        UI->>CL: submitClaim(custodyId, 特征描述, 材料)
+        CL->>A: create(状态=待审核)
+        CL->>E: create(私有存储, 可见范围=审核人)
+        A-->>CL: claimId
+        CL-->>UI: 申请编号 + 待审核
+        S->>WB: 打开待审列表
+        WB->>Z: checkPermission(审核权限)
+        Z-->>WB: 通过
+        WB->>CL: getEvidence(claimId)
+        CL->>AU: append(材料访问, 审核人, 时间, 材料ID)
+        CL-->>WB: 非公开证据
+        WB->>CL: review(claimId, 决定, 理由)
+        CL->>A: checkReviewer(审核人 ≠ 申请人)
+        alt 审核人 = 申请人（自审）
+            CL-->>WB: 拒绝（BR-10-4 不得自审）
+        else 非本人
+            alt 决定=需补充
+                CL->>A: update(状态=需补充)
+                U->>UI: 补交材料
+                UI->>CL: resubmit(claimId, 追加材料)
+                CL->>E: create(追加材料)
+                CL->>A: update(状态=待审核)
+            else 决定=不通过
+                CL->>A: update(状态=不通过)
+            else 决定=通过
+                CL->>R: create(决定=通过, 审核人, 时间)
+                CL->>A: update(状态=通过)
+            end
+        end
+        U->>UI: 查看本人申请进度
+        UI->>CL: listMyClaims(当前用户)
+        CL->>A: query(申请人=当前用户)
+        CL-->>UI: 仅本人状态 + 下一步指引
+    end

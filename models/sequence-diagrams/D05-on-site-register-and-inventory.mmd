@@ -1,0 +1,34 @@
+sequenceDiagram
+    %% D05 现场登记与库存查询 | UC-07 / FR-07、UC-08 / FR-08、UC-21 / FR-21 | 依据 SRS v3.0 与 docs/use-cases.md；由 models/sequence-diagrams.md 拆分而来
+    autonumber
+    actor S as 暂存点工作人员
+    participant WB as wb:WorkbenchUI
+    participant CS as custodySvc:CustodyService
+    participant C as custody:CustodyRecord
+    participant E as event:CustodyEvent
+    participant A as audit:AuditLog
+    participant Z as authz:AuthzService
+    S->>WB: 新建登记（无招领信息）
+    WB->>CS: register(foundId=null, 字段集)
+    CS->>C: create(编号, 状态=已入库, 保管地点)
+    C-->>CS: custodyId
+    CS->>E: append(接收, foundItemPost=null)
+    CS->>A: append(现场登记, 操作人, 编号)
+    WB-->>S: 登记完成
+    S->>WB: 按编号/类别查询库存
+    WB->>Z: checkPermission(库存查询)
+    alt 无权限（普通用户）
+        Z-->>WB: 403
+        WB-->>S: 拒绝（不返回字段）
+    else 有权限
+        WB->>CS: find(编号或类别, 状态过滤)
+        CS->>C: query(本暂存点)
+        C-->>CS: 记录集（库位仅内部可见）
+        CS-->>WB: 列表
+        S->>WB: 查看经手时间线
+        WB->>CS: getCustodyTimeline(custodyId)
+        CS->>E: listByCustody(只读)
+        E-->>CS: 时间线
+        CS->>A: append(经手记录查看, 查看人, custodyId)
+        CS-->>WB: 操作类型/经手人/时间/结果
+    end
