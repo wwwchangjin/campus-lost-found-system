@@ -8,7 +8,7 @@
 
 适用于SRS的新增、修改、删除，包括范围、优先级、验收标准、业务规则、权限、NFR阈值和外部接口；文字纠错也通过Issue + PR保留记录。**所有正式需求变更必须通过GitHub Issue + Pull Request，不允许直接口头修改需求基线。** 口头意见、课堂讨论、聊天或AI建议只作为申请来源，须整理为可核对的书面记录。
 
-依据：[README协作规范](../README.md)、参考[团队SRS 2.0 §12（历史文件名v0.2）](https://github.com/wwwchangjin/campus-lost-found-system/blob/e2c1c52de7ea075036b4d4ad32da746adf2bae23/docs/srs-v0.2.md)、本地既有[GitHub工作流（README中的仓库规范）](../README.md)。github-workflow.md在本次开始前已为未跟踪本地文件，不能声称已入main。完整需求与关联见[SRS v3.0草稿](srs-v3.0.md)、[追溯矩阵](traceability-matrix-v0.md)。
+依据：[README协作规范](../README.md)、参考[团队SRS 2.0 §12（历史文件名v0.2）](https://github.com/wwwchangjin/campus-lost-found-system/blob/e2c1c52de7ea075036b4d4ad32da746adf2bae23/docs/srs-v0.2.md)、本地既有[GitHub工作流（README中的仓库规范）](../README.md)。github-workflow.md在本次开始前已为未跟踪本地文件，不能声称已入main。完整需求与关联见[SRS v3.0草稿](srs-v3.0.md)、[现行追溯矩阵 v1](traceability-matrix-v1.md)。[历史版本 v0](traceability-matrix-v0.md) 仅供回查，后续变更同步维护 v1。
 
 **本次版本关系与提交边界：** 团队SRS 2.0对应历史路径docs/srs-v0.2.md，已由当前[SRS 3.0草稿](srs-v3.0.md)继任，旧内容保留于[真实历史提交](https://github.com/wwwchangjin/campus-lost-found-system/blob/e2c1c52de7ea075036b4d4ad32da746adf2bae23/docs/srs-v0.2.md)。本次文档任务将SRS、矩阵、检查记录和[申请模板](../.github/ISSUE_TEMPLATE/requirement-change.md)通过独立Issue/分支/PR提交，停在非作者人工Review，不自动合并、关闭待验证变更单、打Tag或发布。CHG-003/004仍是历史本地草稿记录，CHG-005为本次来源复核及升级记录，均不冒充教师批准的需求基线。下列正式需求变更流程保持不变。
 
