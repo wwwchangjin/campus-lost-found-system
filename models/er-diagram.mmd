@@ -1,0 +1,300 @@
+erDiagram
+    %% 校园失物招领与暂存认领系统 ER 图（草稿 v0.1）
+    %% 依据：SRS v3.0 §7、docs/design-input-v0.1.md §3、models/class-diagram.drawio（E-01～E-17）、docs/api-design.md §1.8（英文枚举）
+    %% 主键 PK / 外键 FK / 唯一 UK；多态引用（type+id）不建外键，见 er-design.md §4.6
+
+    USER_ACCOUNT {
+        uuid account_id PK
+        varchar campus_identity_key UK
+        varchar display_name
+        account_status status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    ROLE {
+        uuid role_id PK
+        varchar name UK
+    }
+
+    USER_ACCOUNT_ROLE {
+        uuid account_id PK,FK
+        uuid role_id PK,FK
+        timestamptz granted_at
+        uuid granted_by FK
+    }
+
+    ROLE_PERMISSION {
+        uuid role_id PK,FK
+        varchar permission_code PK
+    }
+
+    STORAGE_LOCATION {
+        uuid location_id PK
+        varchar name
+        varchar address
+        text service_hours
+        boolean accepts_storage
+        varchar contacts
+        storage_verification_status verification_status
+    }
+
+    LOST_ITEM_POST {
+        uuid post_id PK
+        uuid publisher_id FK
+        item_category category
+        timestamptz lost_at
+        varchar lost_location
+        text description
+        search_status search_status
+        search_status previous_status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    FOUND_ITEM_POST {
+        uuid post_id PK
+        uuid publisher_id FK
+        timestamptz found_at
+        varchar found_location
+        text public_description
+        text private_features
+        publication_status publication_status
+        publication_status previous_status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CUSTODY_RECORD {
+        uuid record_id PK
+        varchar registration_no UK
+        uuid found_item_post_id FK,UK
+        uuid storage_location_id FK
+        varchar storage_place
+        item_category category
+        timestamptz received_at
+        uuid registrar_id FK
+        custody_status status
+        int version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CUSTODY_EVENT {
+        uuid event_id PK
+        uuid custody_record_id FK
+        custody_event_type type
+        uuid handled_by FK
+        timestamptz occurred_at
+        text result
+    }
+
+    CLAIM_APPLICATION {
+        uuid application_id PK
+        varchar application_no UK
+        uuid custody_record_id FK
+        uuid applicant_id FK
+        timestamptz submitted_at
+        claim_status status
+        int version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    OWNERSHIP_EVIDENCE {
+        uuid evidence_id PK
+        uuid claim_application_id FK
+        uuid custody_record_id FK
+        uuid file_id FK,UK
+        evidence_type type
+        text description
+        timestamptz submitted_at
+    }
+
+    FILE_OBJECT {
+        uuid file_id PK
+        uuid owner_id FK
+        file_purpose purpose
+        varchar storage_key
+        varchar mime_type
+        bigint size_bytes
+        file_status status
+        timestamptz created_at
+        timestamptz deleted_at
+    }
+
+    POST_IMAGE {
+        uuid image_id PK
+        uuid file_id FK,UK
+        varchar target_type
+        uuid target_id
+        int sort_order
+        timestamptz created_at
+    }
+
+    CLAIM_REVIEW {
+        uuid review_id PK
+        uuid claim_application_id FK
+        uuid reviewer_id FK
+        review_decision decision
+        text reason
+        timestamptz reviewed_at
+    }
+
+    HANDOVER_RECORD {
+        uuid handover_id PK
+        uuid custody_record_id FK,UK
+        uuid claim_application_id FK,UK
+        uuid handled_by FK
+        timestamptz handed_over_at
+        varchar verification_method
+    }
+
+    CLAIM_DISPUTE {
+        uuid dispute_id PK
+        uuid custody_record_id FK
+        uuid opened_by FK
+        dispute_status status
+        dispute_resolution resolution_code
+        uuid resolved_by FK
+        text resolution
+        timestamptz opened_at
+        timestamptz resolved_at
+    }
+
+    CLAIM_DISPUTE_CLAIM {
+        uuid dispute_id PK,FK
+        uuid claim_application_id PK,FK
+        timestamptz linked_at
+    }
+
+    ITEM_DISPOSITION_RECORD {
+        uuid disposition_id PK
+        uuid custody_record_id FK
+        varchar rule_version
+        uuid initiator_id FK
+        uuid approver_id FK
+        varchar method
+        disposition_status status
+        timestamptz processed_at
+    }
+
+    NOTIFICATION {
+        uuid notification_id PK
+        uuid recipient_id FK
+        uuid event_id
+        notification_event_type event_type
+        notification_channel channel
+        delivery_status delivery_status
+        varchar template_code
+        int attempt_count
+        varchar receipt_id
+        timestamptz read_at
+        timestamptz created_at
+        timestamptz sent_at
+    }
+
+    ITEM_TIP {
+        uuid tip_id PK
+        uuid lost_item_post_id FK
+        uuid submitted_by FK
+        timestamptz seen_at
+        varchar seen_location
+        text description
+        item_tip_status status
+        timestamptz created_at
+    }
+
+    CONTENT_REPORT {
+        uuid report_id PK
+        uuid reporter_id FK
+        varchar target_type
+        uuid target_id
+        report_type type
+        text reason
+        report_status status
+        report_resolution resolution
+        uuid resolved_by FK
+        timestamptz resolved_at
+        timestamptz created_at
+    }
+
+    MODERATION_RECORD {
+        uuid moderation_id PK
+        varchar target_type
+        uuid target_id
+        uuid report_id FK
+        varchar source
+        text reason
+        uuid operated_by FK
+        varchar previous_status
+        timestamptz taken_down_at
+        timestamptz restored_at
+        uuid restored_by FK
+    }
+
+    AUDIT_LOG {
+        uuid log_id PK
+        uuid actor_id FK
+        varchar action
+        varchar target_type
+        uuid target_id
+        text result
+        jsonb detail
+        timestamptz occurred_at
+    }
+
+    IDEMPOTENCY_KEY {
+        varchar idem_key PK
+        varchar endpoint PK
+        varchar request_hash
+        int response_status
+        jsonb response_body
+        timestamptz created_at
+        timestamptz expires_at
+    }
+
+    NOTIFICATION_OUTBOX {
+        uuid outbox_id PK
+        uuid notification_id FK
+        int attempts
+        timestamptz next_attempt_at
+        text last_error
+    }
+
+    USER_ACCOUNT ||--o{ USER_ACCOUNT_ROLE : "授予角色"
+    ROLE ||--o{ USER_ACCOUNT_ROLE : "被授予"
+    ROLE ||--o{ ROLE_PERMISSION : "包含权限"
+    USER_ACCOUNT ||--o{ LOST_ITEM_POST : "发布寻物"
+    USER_ACCOUNT ||--o{ FOUND_ITEM_POST : "发布招领"
+    USER_ACCOUNT ||--o{ CUSTODY_RECORD : "登记"
+    USER_ACCOUNT ||--o{ CUSTODY_EVENT : "经手"
+    USER_ACCOUNT ||--o{ CLAIM_APPLICATION : "申请"
+    USER_ACCOUNT ||--o{ CLAIM_REVIEW : "审核"
+    USER_ACCOUNT ||--o{ HANDOVER_RECORD : "交付"
+    USER_ACCOUNT ||--o{ CLAIM_DISPUTE : "发起或裁定"
+    USER_ACCOUNT ||--o{ ITEM_DISPOSITION_RECORD : "发起或审批"
+    USER_ACCOUNT ||--o{ NOTIFICATION : "接收"
+    USER_ACCOUNT ||--o{ ITEM_TIP : "提供"
+    USER_ACCOUNT ||--o{ CONTENT_REPORT : "举报或处理"
+    USER_ACCOUNT ||--o{ MODERATION_RECORD : "核查/下架/恢复"
+    USER_ACCOUNT ||--o{ FILE_OBJECT : "上传"
+    CONTENT_REPORT |o--o| MODERATION_RECORD : "对应核查"
+    USER_ACCOUNT |o--o{ AUDIT_LOG : "操作留痕"
+    STORAGE_LOCATION ||--o{ CUSTODY_RECORD : "保管"
+    FOUND_ITEM_POST |o--o| CUSTODY_RECORD : "对应"
+    CUSTODY_RECORD ||--o{ CUSTODY_EVENT : "经手历史"
+    CUSTODY_RECORD ||--o{ CLAIM_APPLICATION : "受理申请"
+    CUSTODY_RECORD ||--o| HANDOVER_RECORD : "有效交付"
+    CUSTODY_RECORD ||--o{ CLAIM_DISPUTE : "发起争议"
+    CUSTODY_RECORD ||--o{ ITEM_DISPOSITION_RECORD : "逾期处置"
+    CLAIM_DISPUTE ||--o{ CLAIM_DISPUTE_CLAIM : "涉及申请"
+    CLAIM_APPLICATION ||--o{ CLAIM_DISPUTE_CLAIM : "被争议"
+    CLAIM_APPLICATION ||--o{ OWNERSHIP_EVIDENCE : "提交证据"
+    CLAIM_APPLICATION ||--o{ CLAIM_REVIEW : "历次审核"
+    FILE_OBJECT |o--o| OWNERSHIP_EVIDENCE : "证明材料"
+    FILE_OBJECT |o--o| POST_IMAGE : "公开配图"
+    CLAIM_APPLICATION |o--o| HANDOVER_RECORD : "对应交付"
+    CLAIM_APPLICATION ||--o{ NOTIFICATION : "触发通知"
+    LOST_ITEM_POST ||--o{ ITEM_TIP : "收到线索"
+    NOTIFICATION ||--o| NOTIFICATION_OUTBOX : "待投递"
