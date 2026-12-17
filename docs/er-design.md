@@ -33,6 +33,12 @@
 | `ContentReport` 增加 `status` | 与 API §1.8 `ReportStatus` 对齐；`resolution` 保留细节说明 |
 | `AuditLog` 增加 `detail: jsonb` | API #40 返回 `detail?`，承载角色变更前后值、理由等（设计输入 §3） |
 | 新增 `moderation_record` | API #37「管理员直接核查/下架」的 `moderationId`；巡查不伪造举报单 |
+| `UserAccount` 增加 `display_name: varchar NULL` | API #1/#3/#38 返回 `name`；姓名是否必需见 SRS TBC-01（见 §8 TBD-01） |
+| `StorageLocation` 增加 `accepts_storage`、`contacts` | API #6/#42 返回/接收 `acceptsStorage`、`contacts`；设计输入 §4 要求排除不接收暂存的岗位（BR-05-1） |
+| `CustodyRecord` 增加 `storage_place: varchar NULL` | API #14/#16 的 `storagePlace`；设计输入 §3「库位仅内部」 |
+| `OwnershipEvidence.file_ref` 改为 `file_id FK UNIQUE NULL` | 对接 API #45 `POST /files` 返回的 `fileId`，`file_ref` 无法表达用途/属主/状态 |
+| `ClaimDispute` 增加 `resolution_code` | API #20 返回 `resolution: MAINTAIN / REJECT_ALL / APPROVE_ONE`，自由文本 `resolution` 之外落枚举值 |
+| 新增 `file_object`、`post_image`、`claim_dispute_claim` | 文件元数据（API #45～#47）、公开配图落点、争议涉及申请（API #18 `claimIds[]`） |
 
 ---
 
@@ -41,7 +47,7 @@
 本设计覆盖 SRS 中 P0/M1 与 P2 预留能力的持久化结构，不包含：
 
 - 认证凭据（IF-01 校园身份接入后另有账户映射，见 §8 TBD-01）
-- 材料二进制（存对象存储，库内只存 `file_ref`）
+- 材料二进制（存对象存储，库内只存 `file_object` 引用）
 - 归档与分区策略（TBC-10 保留期未定）
 
 ---
@@ -72,14 +78,17 @@
 | T-20 | `idempotency_key` | API §1.4 | 幂等记录（新增） |
 | T-21 | `notification_outbox` | 技术选型 §2 | 外部投递待办（新增，建议） |
 | T-22 | `moderation_record` | API #37 | 管理员核查/下架/恢复记录（新增，不伪造举报单） |
+| T-23 | `file_object` | API #45～#47 | 文件元数据（新增；公开图/证明材料统一，二进制在对象存储） |
+| T-24 | `post_image` | API #8/#12 | 寻物/招领公开配图关联（新增） |
+| T-25 | `claim_dispute_claim` | API #18/#20 | 争议涉及申请关联（新增，多对多） |
 
-E-01～E-17 全部有对应表；新增 5 张表（T-03、T-04、T-20、T-21、T-22）均无对应分析类，需在类图或约定中补记，避免追溯矩阵出现孤儿表。
+E-01～E-17 全部有对应表；新增 8 张表（T-03、T-04、T-20～T-25）均无对应分析类，需在类图或约定中补记，避免追溯矩阵出现孤儿表。
 
 ---
 
 ## 3 ER 图
 
-图源见 [`models/er-diagram.mmd`](../models/er-diagram.mmd)（Mermaid `erDiagram`，22 张表，主键/外键/唯一键直接标注在图上）。本文件不重复内嵌，避免出现两份图源。
+图源见 [`models/er-diagram.mmd`](../models/er-diagram.mmd)（Mermaid `erDiagram`，25 张表，主键/外键/唯一键直接标注在图上）。本文件不重复内嵌，避免出现两份图源。
 
 > 渲染方式：粘贴到 mermaid.live 预览，或使用 IDE 的 Mermaid 插件打开 `.mmd` 文件。
 
@@ -95,6 +104,7 @@ E-01～E-17 全部有对应表；新增 5 张表（T-03、T-04、T-20、T-21、T
 | registration_no | varchar(32) | NOT NULL, UNIQUE | 全局唯一，不可修改、不可复用（BR-07-1） |
 | found_item_post_id | uuid | FK → found_item_post, UNIQUE, NULL | 现场登记可无招领信息 |
 | storage_location_id | uuid | FK → storage_location, NOT NULL | |
+| storage_place | varchar(64) | NULL | 内部库位（仅 R3/R4 内部读取，不进入公开投影；API #5 不返回） |
 | category | item_category | NOT NULL | |
 | received_at | timestamptz | NOT NULL | 接收登记时刻，必然存在 |
 | registrar_id | uuid | FK → user_account, NOT NULL | |
@@ -165,13 +175,16 @@ CREATE UNIQUE INDEX ux_claim_in_progress
 | evidence_id | uuid | PK |
 | claim_application_id | uuid | FK, NULL |
 | custody_record_id | uuid | FK, NULL |
-| type / description / file_ref / submitted_at | — | NOT NULL / NULL / NULL / NOT NULL |
+| file_id | uuid | FK → file_object, **UNIQUE**, NULL | 文字证据可为空；对接 API #25 的 `fileId` |
+| type | evidence_type | NOT NULL |
+| description | text | NULL |
+| submitted_at | timestamptz | NOT NULL |
 
 ```sql
 CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 ```
 
-现场核验无申请时挂 `custody_record_id`；最终归属见 §8 TBD-02。
+现场核验无申请时挂 `custody_record_id`；最终归属见 §8 TBD-02。`file_ref` 已改为 `file_id` 外键（原字符串无法表达用途、属主和存储状态，见 §4.9）。
 
 ### 4.6 多态引用（无外键）
 
@@ -203,9 +216,56 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 
 `audit_log.detail`（jsonb）承载 API #40 的 `detail?` 字段：角色变更前后角色、理由、下架前后可见性等，供回查。
 
+### 4.8 `storage_location`（接收范围与联系方式）
+
+| 字段 | 类型 | 约束 | 说明 |
+|---|---|---|---|
+| location_id | uuid | PK | |
+| name | varchar(64) | NOT NULL | |
+| address | varchar(255) | NOT NULL | |
+| service_hours | text | NULL | 验收要求时段缺失时提示「服务时段待核实」（AC-03-5） |
+| accepts_storage | boolean | NOT NULL DEFAULT true | API #6 返回 `acceptsStorage`；`false` 不进入移交候选（BR-05-1、AC-05-3） |
+| contacts | varchar(255) | NULL | API #42 的 `contacts`；是否对外展示按 API 审核结果为准 |
+| verification_status | storage_verification_status | NOT NULL DEFAULT 'PENDING' | 仅 API #44（R4）可置 `VERIFIED` |
+
+### 4.9 `file_object` 与 `post_image`（文件与配图）
+
+| 表 | 字段 | 类型 | 约束 / 说明 |
+|---|---|---|---|
+| `file_object` | file_id | uuid | PK；`POST /files` 返回的 `fileId` |
+| `file_object` | owner_id | uuid | FK → user_account, NOT NULL |
+| `file_object` | purpose | file_purpose | NOT NULL；`PUBLIC_IMAGE` / `EVIDENCE`（对应 API #45） |
+| `file_object` | storage_key | varchar(255) | NOT NULL；对象存储 key，不对外返回 |
+| `file_object` | mime_type | varchar(64) | NOT NULL |
+| `file_object` | size_bytes | bigint | NOT NULL；≤10 MB 由服务端校验 |
+| `file_object` | status | file_status | NOT NULL；`ACTIVE` / `DELETED`（软删除，API #47 仅未关联文件可删） |
+| `file_object` | created_at / deleted_at | timestamptz | NOT NULL / NULL |
+| `post_image` | image_id | uuid | PK |
+| `post_image` | file_id | uuid | FK → file_object, **UNIQUE**, NOT NULL |
+| `post_image` | target_type | varchar(16) | NOT NULL；`LOST_POST` / `FOUND_POST`（CHECK；多态 target，无 FK） |
+| `post_image` | target_id | uuid | NOT NULL |
+| `post_image` | sort_order | int | NOT NULL DEFAULT 0 |
+| `post_image` | created_at | timestamptz | NOT NULL |
+
+- `PUBLIC_IMAGE` 与 `EVIDENCE` 仅由 `purpose` 区分，物理分桶按用途；证明材料访问经 API #46 服务端代理逐次审计。
+- 公开配图入公开投影前需关联信息已公开（API #46）；`ownership_evidence.file_id` 与 `post_image.file_id` 均引用 `file_object`。
+
+### 4.10 `claim_dispute` 涉及申请与裁定枚举
+
+| 表 | 字段 | 类型 | 约束 / 说明 |
+|---|---|---|---|
+| `claim_dispute_claim` | dispute_id | uuid | PK, FK → claim_dispute |
+| `claim_dispute_claim` | claim_application_id | uuid | PK, FK → claim_application |
+| `claim_dispute_claim` | linked_at | timestamptz | NOT NULL DEFAULT now() |
+| `claim_dispute` | resolution_code | dispute_resolution | NULL；`MAINTAIN` / `REJECT_ALL` / `APPROVE_ONE`（API #20） |
+| `claim_dispute` | resolution | text | NULL；裁定说明自由文本 |
+| `claim_dispute` | resolved_at | timestamptz | NULL；仅 `status='RESOLVED'` 时非空 |
+
+`CLAIM_DISPUTE_CLAIM` 联合主键 `(dispute_id, claim_application_id)`；`MAINTAIN` 时 `status` 仍为 `OPEN`、`resolved_at` 为空，`resolution_code='MAINTAIN'` 记录维持说明。
+
 ---
 
-## 5 关系与基数（对照类图 18 条关联 + API 新增 2 条）
+## 5 关系与基数（对照类图 18 条关联 + API 新增 7 条）
 
 | 类图 | 左 | 右 | 实现方式 |
 |---|---|---|---|
@@ -214,7 +274,7 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | E3 | UserAccount 1 | FoundItemPost 0..* | `found_item_post.publisher_id` |
 | E4 | LostItemPost 1 | ItemTip 0..* | `item_tip.lost_item_post_id` |
 | E5 | FoundItemPost 0..1 | CustodyRecord 0..1 | `custody_record.found_item_post_id` UNIQUE NULL |
-| E6 | StorageLocation 0..1 | CustodyRecord 0..* | `custody_record.storage_location_id` |
+| E6 | StorageLocation 1 | CustodyRecord 0..* | `custody_record.storage_location_id` NOT NULL（API #14 必填） |
 | E7 | CustodyRecord 1 | ClaimApplication 0..* | `claim_application.custody_record_id` |
 | E8 | ClaimApplication 1 | OwnershipEvidence 0..* | `ownership_evidence.claim_application_id` |
 | E9 | ClaimApplication 1 | ClaimReview 0..* | `claim_review.claim_application_id` |
@@ -229,6 +289,11 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | E18 | UserAccount 0..1 | AuditLog 0..* | `audit_log.actor_id` NULL |
 | 新增 | UserAccount 1 | ModerationRecord 0..* | `moderation_record.operated_by`（`restored_by` 同一关系） |
 | 新增 | ContentReport 0..1 | ModerationRecord 0..1 | `moderation_record.report_id` UNIQUE NULL |
+| 新增 | UserAccount 1 | FileObject 0..* | `file_object.owner_id` |
+| 新增 | FileObject 0..1 | OwnershipEvidence 0..1 | `ownership_evidence.file_id` UNIQUE NULL（文字证据可为空） |
+| 新增 | FileObject 0..1 | PostImage 0..1 | `post_image.file_id` UNIQUE（公开配图；`target_type + target_id` 多态指向信息，无 FK） |
+| 新增 | ClaimDispute 1 | ClaimDisputeClaim 0..* | `claim_dispute_claim.dispute_id` |
+| 新增 | ClaimApplication 1 | ClaimDisputeClaim 0..* | `claim_dispute_claim.claim_application_id` |
 
 > E17 的 `event_id` 指向「业务事件」而非 `claim_application`，因此不建外键；通知也服务于交付、争议等事件。
 
@@ -247,17 +312,52 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | `publication_status` | `PUBLISHED`、`PENDING_VERIFY`、`TAKEN_DOWN` | S03 已发布 / 待核实 / 已下架 |
 | `search_status` | `SEARCHING`、`FOUND`、`CLOSED`、`TAKEN_DOWN` | 状态说明 §3.4 L1～L6 |
 | `dispute_status` | `OPEN`、`RESOLVED` | §3.5 D1～D4；`MAINTAIN` 后仍为 `OPEN` |
-| `dispute_resolution` | `MAINTAIN`、`REJECT_ALL`、`APPROVE_ONE` | API #20（动作值，非存储状态） |
+| `dispute_resolution` | `MAINTAIN`、`REJECT_ALL`、`APPROVE_ONE` | API #20；落 `claim_dispute.resolution_code`，与 `status` 独立 |
 | `review_decision` | `APPROVE`、`REJECT`、`NEED_MORE` | API #26 审核决定 |
 | `delivery_status` | `PENDING`、`SENT`、`FAILED`、`RETRYING` | API §1.8；站内已读用 `read_at` 另记 |
 | `notification_channel` | `IN_APP`、`EMAIL`、`SMS`、`WECHAT` | API §1.8 |
 | `disposition_status` | `PENDING_APPROVAL`、`DISPOSED`、`REJECTED` | API #28/#29 处置申请状态 |
 | `report_status` | `PENDING`、`TAKEN_DOWN`、`REJECTED` | API §1.8 举报/核查状态 |
 | `storage_verification_status` | `PENDING`、`VERIFIED` | API §3.11 暂存点核实状态 |
+| `file_purpose` | `PUBLIC_IMAGE`、`EVIDENCE` | API #45 `purpose` |
+| `file_status` | `ACTIVE`、`DELETED` | API #47 删除（软删）；`DELETED` 不可再取内容 |
 | `item_tip_status` | `NEW`（API #10 返回）；其余取值待确认 | 类图未给取值 |
 | `account_status` | 待确认（API 未定义英文取值） | 类图未给取值 |
 
 状态值必须与状态图 S01/S02/S03 的 `CustodyStatus`、`ClaimStatus`、`PublicationStatus` 逐一对应；API 返回的 `custody.state` 另有展示派生值 `NOT_RECEIVED`（未确认接收），不落库。
+
+**CHECK 约束（由数据库层保证，不依赖应用先查后写）**
+
+```sql
+-- 多态引用目标类型
+CHECK (content_report.target_type IN ('LOST_POST', 'FOUND_POST'))
+CHECK (moderation_record.target_type IN ('LOST_POST', 'FOUND_POST'))
+CHECK (post_image.target_type IN ('LOST_POST', 'FOUND_POST'))
+CHECK (moderation_record.source IN ('PATROL', 'REPORT_REVIEW', 'OTHER'))
+
+-- 争议状态与裁定时间/动作
+CHECK ((claim_dispute.status = 'RESOLVED') = (claim_dispute.resolved_at IS NOT NULL))
+CHECK (claim_dispute.resolution_code IN ('MAINTAIN', 'REJECT_ALL', 'APPROVE_ONE'))
+
+-- 多对多 / 复合主键
+PRIMARY KEY (claim_dispute_claim.dispute_id, claim_dispute_claim.claim_application_id)
+
+-- 人工操作审计必须有操作人（系统事件 action 以 SYSTEM_ 开头）
+CHECK (audit_log.actor_id IS NOT NULL OR audit_log.action LIKE 'SYSTEM_%')
+
+-- 证据：归属对象（claim 或 custody）至少一个
+CHECK (ownership_evidence.claim_application_id IS NOT NULL OR ownership_evidence.custody_record_id IS NOT NULL)
+
+-- 文件/配图关联唯一
+UNIQUE (ownership_evidence.file_id)
+UNIQUE (post_image.file_id)
+UNIQUE (moderation_record.report_id)
+
+-- 其余枚举列统一 varchar + CHECK (col IN (...))
+-- custody_status / claim_status / publication_status / search_status / dispute_status /
+-- review_decision / delivery_status / notification_channel / disposition_status / report_status /
+-- storage_verification_status / file_purpose / file_status
+```
 
 ---
 
@@ -268,9 +368,10 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | 登记编号冲突 | 唯一约束 + 服务端重试 ≤3 次；失败整体回滚，不写成功回执与经手 |
 | 交付 | `UPDATE custody_record SET status='CLAIMED', version=version+1 WHERE record_id=? AND status='IN_STORAGE' AND version=?`；影响行数 0 即 409 |
 | 发起争议 / 处置 | 同法条件更新 + 行锁 `SELECT ... FOR UPDATE` |
-| 审核决定 | `claim_review` 追加 + 条件更新申请状态；重复决定返回 409 |
-| 幂等 | `idempotency_key` 主键 `(idem_key, endpoint)`，重复请求回放原响应 |
-| 审计 | 与业务写入同一事务；失败则整体回滚（API §1.3 的 503） |
+| 审核决定 | 先执行 `UPDATE claim_application SET status=?, version=version+1 WHERE application_id=? AND status IN ('PENDING','NEED_MORE')`，影响行数 0 即 409 `REVIEW_DECIDED`（并复查 `claim_review` 是否已有决定）；成功后再 `INSERT claim_review`，同一事务写审计。并发测试：两条审核并发提交，只允许一条成功，另一条返回 409 |
+| 幂等 | 主键 `(idem_key, endpoint)`；`endpoint` 用路由模板（如 `/claims/{id}/review`），不计查询参数；`request_hash` 为 SHA-256 十六进制（`varchar(64)`）；`response_status/response_body` 在业务事务成功提交后写入，重复请求回放原响应；`expires_at` 到期后清理，保留时长待定 |
+| 文件删除 | `DELETE /files/{id}`（API #47）仅当 `status='ACTIVE'` 且未被 `ownership_evidence.file_id`、`post_image.file_id` 引用时置 `DELETED` + `deleted_at`；已引用返回 409 |
+| 审计 | 与业务写入同一事务；失败则整体回滚（API §1.3 的 503）；人工操作类 `actor_id` 必填，系统事件 `action` 以 `SYSTEM_` 开头 |
 
 ---
 
@@ -278,7 +379,7 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 
 | 编号 | 问题 | 影响 | 临时处理 |
 |---|---|---|---|
-| TBD-01 | 校园身份映射字段与认证来源（TBC-01） | `user_account` 可能需加 `external_subject` | 先只留 `campus_identity_key` |
+| TBD-01 | 校园身份映射字段与认证来源（TBC-01） | `user_account` 可能需加 `external_subject`；`display_name` 是否必填与匿名规则待 TBC-01 确认（API 返回 `name`，已加可空 `display_name`；若确认不收集姓名，需同步删除 API 的 `name` 字段） | 先留 `campus_identity_key` + 可空 `display_name` |
 | TBD-02 | 现场核验无申请时证据/审核挂谁（X06） | `ownership_evidence`、`claim_review` 是否加 `custody_record_id` | 证据表先加可空 FK，审核表暂不加 |
 | TBD-03 | 权限存关联表还是数组 | `role_permission` 是否存在 | 暂按关联表设计 |
 | TBD-04 | 举报与审计的多态引用是否要强一致 | 可能改为多张关联表 | 暂用 `target_type + target_id` |
@@ -289,6 +390,8 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | TBD-09 | `moderation_record` 未在类图对应（E-16 只覆盖举报） | 类图/建模约定需补记，或改为写入 `audit_log.detail` | 先按独立表设计，对应 API #37 `moderationId` |
 | TBD-10 | 处置记录独立 `status` 与审批/执行拆分（设计输入「审批与执行拆分尚待确认」） | `item_disposition_record.status` 取值与迁移 | 暂按 API #28/#29 的 `PENDING_APPROVAL/DISPOSED/REJECTED` |
 | TBD-11 | `audit_log.action` 的九类操作枚举 | 追溯与审计查询 | 暂用 `varchar`，待安全/架构负责人给清单 |
+| TBD-12 | `storage_location.contacts` 是否对外展示、是否落库 | API #42 的 `contacts` 字段 | 先加可空列；若确认不需要则从 API 删除 |
+| TBD-13 | 对象存储 key 规则、孤立文件清理与保留期（TBC-10） | `file_object` 生命周期与磁盘清理 | 先按 `status/deleted_at` 软删，清理任务待定 |
 
 ---
 
@@ -309,5 +412,9 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | 通知按接收人及渠道分记录 | `UNIQUE(event_id, recipient_id, channel)` |
 | 九类操作逐类留痕 | `audit_log.action` 需枚举化，见 §8 TBD-11 |
 | 巡查不伪造举报单 | `moderation_record`（`report_id` 可空）记录直接核查/下架，不建 `content_report` |
+| 不接收暂存的岗位排除在移交候选外 | `storage_location.accepts_storage = false` 被筛选排除 |
+| 库位信息仅内部使用 | `custody_record.storage_place` 不进入公开投影（API #5） |
+| 材料二进制不入库，证明材料逐次审计 | `file_object` 仅存元数据与 `storage_key`（purpose 区分），访问走 API #46 服务端代理 |
+| 争议需说明涉及申请 | `claim_dispute_claim` 关联 `claim_application`（API #18/#20） |
 
 **已解决**：角色变更前后值改由 `audit_log.detail`（jsonb）承载，不再单开 `role_change_log`；若架构评审要求强类型，再拆表。

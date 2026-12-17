@@ -6,6 +6,7 @@ erDiagram
     USER_ACCOUNT {
         uuid account_id PK
         varchar campus_identity_key UK
+        varchar display_name
         account_status status
         timestamptz created_at
         timestamptz updated_at
@@ -33,6 +34,8 @@ erDiagram
         varchar name
         varchar address
         text service_hours
+        boolean accepts_storage
+        varchar contacts
         storage_verification_status verification_status
     }
 
@@ -67,6 +70,7 @@ erDiagram
         varchar registration_no UK
         uuid found_item_post_id FK,UK
         uuid storage_location_id FK
+        varchar storage_place
         item_category category
         timestamptz received_at
         uuid registrar_id FK
@@ -101,10 +105,31 @@ erDiagram
         uuid evidence_id PK
         uuid claim_application_id FK
         uuid custody_record_id FK
+        uuid file_id FK,UK
         evidence_type type
         text description
-        varchar file_ref
         timestamptz submitted_at
+    }
+
+    FILE_OBJECT {
+        uuid file_id PK
+        uuid owner_id FK
+        file_purpose purpose
+        varchar storage_key
+        varchar mime_type
+        bigint size_bytes
+        file_status status
+        timestamptz created_at
+        timestamptz deleted_at
+    }
+
+    POST_IMAGE {
+        uuid image_id PK
+        uuid file_id FK,UK
+        varchar target_type
+        uuid target_id
+        int sort_order
+        timestamptz created_at
     }
 
     CLAIM_REVIEW {
@@ -130,10 +155,17 @@ erDiagram
         uuid custody_record_id FK
         uuid opened_by FK
         dispute_status status
+        dispute_resolution resolution_code
         uuid resolved_by FK
         text resolution
         timestamptz opened_at
         timestamptz resolved_at
+    }
+
+    CLAIM_DISPUTE_CLAIM {
+        uuid dispute_id PK,FK
+        uuid claim_application_id PK,FK
+        timestamptz linked_at
     }
 
     ITEM_DISPOSITION_RECORD {
@@ -215,10 +247,11 @@ erDiagram
     IDEMPOTENCY_KEY {
         varchar idem_key PK
         varchar endpoint PK
-        char request_hash
+        varchar request_hash
         int response_status
         jsonb response_body
         timestamptz created_at
+        timestamptz expires_at
     }
 
     NOTIFICATION_OUTBOX {
@@ -245,6 +278,7 @@ erDiagram
     USER_ACCOUNT ||--o{ ITEM_TIP : "提供"
     USER_ACCOUNT ||--o{ CONTENT_REPORT : "举报或处理"
     USER_ACCOUNT ||--o{ MODERATION_RECORD : "核查/下架/恢复"
+    USER_ACCOUNT ||--o{ FILE_OBJECT : "上传"
     CONTENT_REPORT |o--o| MODERATION_RECORD : "对应核查"
     USER_ACCOUNT |o--o{ AUDIT_LOG : "操作留痕"
     STORAGE_LOCATION ||--o{ CUSTODY_RECORD : "保管"
@@ -254,8 +288,12 @@ erDiagram
     CUSTODY_RECORD ||--o| HANDOVER_RECORD : "有效交付"
     CUSTODY_RECORD ||--o{ CLAIM_DISPUTE : "发起争议"
     CUSTODY_RECORD ||--o{ ITEM_DISPOSITION_RECORD : "逾期处置"
+    CLAIM_DISPUTE ||--o{ CLAIM_DISPUTE_CLAIM : "涉及申请"
+    CLAIM_APPLICATION ||--o{ CLAIM_DISPUTE_CLAIM : "被争议"
     CLAIM_APPLICATION ||--o{ OWNERSHIP_EVIDENCE : "提交证据"
     CLAIM_APPLICATION ||--o{ CLAIM_REVIEW : "历次审核"
+    FILE_OBJECT |o--o| OWNERSHIP_EVIDENCE : "证明材料"
+    FILE_OBJECT |o--o| POST_IMAGE : "公开配图"
     CLAIM_APPLICATION |o--o| HANDOVER_RECORD : "对应交付"
     CLAIM_APPLICATION ||--o{ NOTIFICATION : "触发通知"
     LOST_ITEM_POST ||--o{ ITEM_TIP : "收到线索"
