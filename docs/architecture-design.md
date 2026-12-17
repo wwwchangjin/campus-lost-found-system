@@ -2,7 +2,11 @@
 
 第 14 周 · v0.1 · 编制 徐千顺 · 待团队评审
 
-以 [需求规约 v3.0](srs-v3.0.md)、[需求追溯矩阵 v1](traceability-matrix-v1.md)、[设计输入](design-input-v0.1.md)和 [main@ae3f376](https://github.com/wwwchangjin/campus-lost-found-system/tree/ae3f37633feb56dd97a6b7402eee2cdb7852fbc7) 为依据。接口交接参照孟圣雨的 [API 草稿 #65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65)。选型依据与审批状态见 [ADR-0001](adr/0001-modular-monolith.md)。
+以 [需求规约 v3.0](srs-v3.0.md)、[需求追溯矩阵 v1](traceability-matrix-v1.md)、[设计输入](design-input-v0.1.md)和 [main@ae3f376](https://github.com/wwwchangjin/campus-lost-found-system/tree/ae3f37633feb56dd97a6b7402eee2cdb7852fbc7) 为依据。接口交接参照孟圣雨的 [API 草稿 #65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65)。
+
+## 架构决策记录（ADR）
+
+[ADR-0001 · 采用同源部署的模块化单体](adr/0001-modular-monolith.md)逐项记录架构风格、技术栈、模块划分、交付事务、证明材料代理及部署的决定与理由，并列出备选方案、代价和评审状态。
 
 ## 1. 架构与技术栈
 
