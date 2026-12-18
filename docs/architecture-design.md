@@ -1,6 +1,6 @@
 # 校园失物招领与暂存认领系统 · 概要架构设计
 
-第 14 周 · v0.1 · 编制 徐千顺 · 待团队评审
+第 14 周 · v0.2 · 编制 徐千顺 · 待团队评审
 
 以 [需求规约 v3.0](srs-v3.0.md)、[需求追溯矩阵 v1](traceability-matrix-v1.md)、[设计输入](design-input-v0.1.md)和 [main@ae3f376](https://github.com/wwwchangjin/campus-lost-found-system/tree/ae3f37633feb56dd97a6b7402eee2cdb7852fbc7) 为依据。接口交接参照孟圣雨的 [API 草稿 #65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65)。
 
