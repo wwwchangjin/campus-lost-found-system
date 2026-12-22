@@ -1,7 +1,7 @@
 # 分析类 CRC 卡（17 个分析类）
 
 **课程阶段：** 需求分析（第 13 周补交，第 15 周核对入库）
-**版本：** v0.2
+**版本：** v0.3（2026-12-22 按二轮评审补 E-06 协作对象）
 **日期：** 2026-12-22
 **提供人：** 孟圣雨（原稿整理）；职责/协作待类图负责人徐千顺核对，活动分支待宋新悦核对
 **依据：** [类图源文件](class-diagram.drawio)、[类图 SVG](class-diagram.svg)、[建模约定](../../docs/process/uml-modeling-conventions.md)、[ER 设计](../../docs/design/er-design.md)、SRS v3.0
@@ -19,7 +19,7 @@
 | E-03 | `LostItemPost` 寻物信息 | 记录寻物启事与寻找进度 | `ItemTip`、`UserAccount`、`AuditLog` | `postId`、`category`、`lostAt`、`lostLocation`、`description`、`searchStatus`、`previousStatus` | FR-01、FR-16、FR-17、FR-22 |
 | E-04 | `FoundItemPost` 招领信息 | 维护公开描述与非公开特征，管公开可见性 | `CustodyRecord`(0..1)、`ContentReport`、`AuditLog` | `postId`、`foundAt`、`foundLocation`、`publicDescription`、`privateFeatures`、`publicationStatus`、`previousStatus` | FR-02、FR-03、FR-04、FR-06、FR-12、FR-22 |
 | E-05 | `StorageLocation` 暂存点 | 表示接收/保管/交付实物的地点、时段与接收范围 | `CustodyRecord` | `locationId`、`name`、`address`、`serviceHours`、`acceptsStorage`、`contacts`（TBD-12）、`verificationStatus` | FR-03、FR-05、FR-06、FR-07、FR-08 |
-| E-06 | `CustodyRecord` 暂存登记 | 记录一件实物的登记编号与当前保管状态 | `FoundItemPost`(0..1)、`StorageLocation`、`ClaimApplication`(0..*)、`HandoverRecord`(0..1)、`CustodyEvent`、`OwnershipEvidence`(X06 可空)、`AuditLog` | `registrationNo {unique}`、`category`、`receivedAt`、`storagePlace`、`registrar`、`status`、`version` | FR-03、06、07、08、10、11、14、15、18、20、21 |
+| E-06 | `CustodyRecord` 暂存登记 | 记录一件实物的登记编号与当前保管状态 | `FoundItemPost`(0..1)、`StorageLocation`、`ClaimApplication`(0..*)、`HandoverRecord`(0..1)、`CustodyEvent`、`OwnershipEvidence`(X06 可空)、`ClaimDispute`、`ItemDispositionRecord`、`AuditLog` | `registrationNo {unique}`、`category`、`receivedAt`、`storagePlace`、`registrar`、`status`、`version` | FR-03、06、07、08、10、11、14、15、18、20、21 |
 | E-07 | `ClaimApplication` 认领申请 | 记录一次认领请求及其审核进度 | `CustodyRecord`、`UserAccount`、`OwnershipEvidence`、`ClaimReview`、`HandoverRecord`(0..1)、`ClaimDispute`（经 `claim_dispute_claim`） | `applicationNo {unique}`、`applicant`、`submittedAt`、`status`、`version` | FR-10、11、13、14、15、18、19、20 |
 | E-08 | `OwnershipEvidence` 归属证据 | 保存归属特征描述与证明材料引用 | `ClaimApplication`、`FileObject`（EVIDENCE）、`CustodyRecord`（X06 可空） | `evidenceId`、`type`、`description`、`fileId`、`submittedAt` | FR-09、10、12、18、19 |
 | E-09 | `ClaimReview` 审核记录 | 记录审核决定、理由与时间 | `ClaimApplication`、`UserAccount` | `reviewId`、`reviewer`、`decision`、`reason`、`reviewedAt` | FR-10、FR-19 |

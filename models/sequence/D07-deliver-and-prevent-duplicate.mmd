@@ -1,5 +1,5 @@
 sequenceDiagram
-    %% D07 交付确认与防重复领取 | UC-11 / FR-11 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md
+    %% D07 交付确认与防重复领取 | UC-11 / FR-11 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md；v1.2 按第15周二轮评审补已处置/核验不成立/阻塞申请分支
     autonumber
     actor S as 暂存点工作人员
     participant WB as wb:WorkbenchUI
@@ -19,18 +19,28 @@ sequenceDiagram
     WB->>CL: canDeliver(custodyId)
     CL->>D: findOpenDispute(custodyId)
     CL->>C: 校验状态=已入库 且 申请=通过（或现场核验）
+    CL->>CL: findBlockingClaims(custodyId)（X08 待定）
     alt 已领取
         C-->>WB: 状态=已领取（保留原交付记录）
-        WB-->>S: 拒绝并提示原交付时间
+        WB-->>S: 409 ALREADY_CLAIMED，提示原交付时间
+    else 已处置
+        C-->>WB: 状态=已处置
+        WB-->>S: 409 ALREADY_DISPOSED，拒绝交付
     else 存在未结争议
         D-->>WB: 存在争议记录
-        WB-->>S: 拒绝交付（转 D08）
+        WB-->>S: 409 BLOCKED_BY_DISPUTE（转 D08）
+    else 核验不成立
+        CL-->>WB: 申请未通过且无现场核验通过
+        WB-->>S: 422 NOT_VERIFIED，先完成核验
+    else 存在其他阻塞/冲突申请（X08 待定）
+        CL-->>WB: 存在未完成申请（PENDING/NEED_MORE）
+        WB-->>S: 409 BLOCKED_BY_APPLICATION，先处理申请
     else 可交付
         WB->>CS: confirmDelivery(custodyId, 核验方式)
         CS->>H: create(交付时间, 交付人, 核验方式)
         alt 并发冲突（同一物品已被确认）
             H-->>CS: 唯一约束冲突（409）
-            CS-->>WB: 提示已被他人确认，返回原交付记录
+            CS-->>WB: 409 HANDOVER_CONFLICT，保留原交付记录
         else 写入成功
             CS->>C: update(状态=已领取)
             CS->>E: append(交付)

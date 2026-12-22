@@ -1,7 +1,7 @@
 # 校园失物招领与暂存认领系统——核心业务顺序图
 
 **课程阶段：** 第 12 周 · 项目分析建模
-**文档版本：** v0.2（2026-12-09 按第 12 周评审意见修订 D02、D04–D13；仍待组内评审）
+**文档版本：** v0.3（2026-12-22 按第 15 周二轮评审意见补 D04 编号重试耗尽、D06 三种决定留痕、D07 已处置/核验不成立/阻塞申请分支；仍待组内评审）
 **源文件类型：** Mermaid（`sequenceDiagram`）源码，可直接渲染，满足提交的图片类型要求
 **编写日期：** 2026-12-03
 **负责角色：** C · 顺序图（核心业务交互 + 模型质量检查）
@@ -140,7 +140,7 @@
 **对应：** UC-06 / FR-06、UC-07 / FR-07（前半段）
 **前置：** 实物已交到暂存点；操作者具备工作人员权限
 **主成功：** 生成唯一登记编号，`CustodyRecord` 进入「已入库」，拾得者可见回执
-**异常：** 编号冲突重试；匿名移交无线上回执
+**异常：** 编号冲突重试（≤3 次拟议）；重试耗尽返回 409 NUMBER_RETRY_EXHAUSTED、不落库、不发成功回执；匿名移交无线上回执
 **备选：** 拾得者在「我的发布」主动查询接收结果，不依赖站内通知
 
 **图源：** [`D04-receive-confirm-and-receipt.mmd`](D04-receive-confirm-and-receipt.mmd)（独立 Mermaid 源文件，可直接渲染或提交）
@@ -148,7 +148,7 @@
 > 渲染方式：`npx -p @mermaid-js/mermaid-cli mmdc -i sequence-diagrams/D04-receive-confirm-and-receipt.mmd -o D04-receive-confirm-and-receipt.png`，或粘贴到 mermaid.live 预览。
 
 
-> 编号重试只改变编号，不产生第二条 `CustodyRecord`（AC-07-2）；`CustodyEvent` 与 `AuditLog` 各写一条，对应约定 §2.4「当前状态与历史分开」。末段是拾得者主动查询（UC-06 的「查看」），与工作人员的写入路径分开：接收确认由工作人员触发，查询由拾得者触发，两者不共用一条消息。
+> 编号重试只改变编号，不产生第二条 `CustodyRecord`（AC-07-2）；重试耗尽返回 `409 NUMBER_RETRY_EXHAUSTED` 且不落库、不发成功回执、不写经手（与 A01、API #14 一致）。`CustodyEvent` 与 `AuditLog` 各写一条，对应约定 §2.4「当前状态与历史分开」。末段是拾得者主动查询（UC-06 的「查看」），与工作人员的写入路径分开：接收确认由工作人员触发，查询由拾得者触发，两者不共用一条消息。
 
 ### D05 现场登记与库存查询
 
@@ -169,28 +169,28 @@
 **对应：** UC-09 / FR-09、UC-18 / FR-18、UC-19 / FR-19、UC-10 / FR-10、UC-20 / FR-20
 **前置：** 物品已入库且未交付；在线认领开关状态见【待确认：TBC-06】
 **主成功：** 申请进入「待审核」，审核通过后可交付；申请人只能看自己的申请
-**异常：** 开关关闭转现场办理；自审被拒；超期未补失效
+**异常：** 开关关闭转现场办理；自审被拒；超期未补失效；需补充/不通过/通过三种决定均创建 `ClaimReview`
 
 **图源：** [`D06-claim-apply-and-review.mmd`](D06-claim-apply-and-review.mmd)（独立 Mermaid 源文件，可直接渲染或提交）
 
 > 渲染方式：`npx -p @mermaid-js/mermaid-cli mmdc -i sequence-diagrams/D06-claim-apply-and-review.mmd -o D06-claim-apply-and-review.png`，或粘贴到 mermaid.live 预览。
 
 
-> 三个质量点：① 证据访问先写 `AuditLog` 再返回内容（SRS BR-10-2，UC-10 原文未写）；② 审核人 = 申请人时由 `claimSvc` 拒绝（BR-10-4），已画成独立 `alt` 分支，不再只写在图注里；③ 补证后状态回到「待审核」并保留补充记录。
+> 四个质量点：① 证据访问先写 `AuditLog` 再返回内容（SRS BR-10-2，UC-10 原文未写）；② 审核人 = 申请人时由 `claimSvc` 拒绝（BR-10-4），已画成独立 `alt` 分支，不再只写在图注里；③ 补证后状态回到「待审核」并保留补充记录；④ 三种决定（需补充/不通过/通过）都创建 `ClaimReview`（BR-10），三种决定都带理由、审核人与时间。
 
 ### D07 交付确认与防重复领取
 
 **对应：** UC-11 / FR-11
 **前置：** 物品「已入库」；认领申请已通过或现场核验已完成
 **主成功：** `HandoverRecord` 唯一落库，`CustodyRecord` 转「已领取」
-**异常：** 已领取拒绝、争议锁定拒绝、并发冲突
+**异常：** 已领取拒绝（409 ALREADY_CLAIMED）、已处置拒绝（409 ALREADY_DISPOSED）、争议锁定（409 BLOCKED_BY_DISPUTE）、核验不成立（422 NOT_VERIFIED）、阻塞申请（409 BLOCKED_BY_APPLICATION，X08 待定）、并发冲突（409 HANDOVER_CONFLICT）
 
 **图源：** [`D07-deliver-and-prevent-duplicate.mmd`](D07-deliver-and-prevent-duplicate.mmd)（独立 Mermaid 源文件，可直接渲染或提交）
 
 > 渲染方式：`npx -p @mermaid-js/mermaid-cli mmdc -i sequence-diagrams/D07-deliver-and-prevent-duplicate.mmd -o D07-deliver-and-prevent-duplicate.png`，或粘贴到 mermaid.live 预览。
 
 
-> 现场领取（无 `ClaimApplication`）走同一分支的「现场核验已完成」判据，对应约定 §3 第 2 条；该路径需状态图同步守卫（见 F-03）。交付后通知的内容是「交付已完成」，不是「可领取」——分属两个业务事件，不能混用；并发冲突显式返回 409 且不覆盖原交付记录。
+> 现场领取（无 `ClaimApplication`）走同一分支的「现场核验已完成」判据，对应约定 §3 第 2 条；该路径需状态图同步守卫（见 F-03）。D07 已补已处置、核验不成立与阻塞申请三个拒绝分支（与 A03、API #21 一致）。交付后通知的内容是「交付已完成」，不是「可领取」——分属两个业务事件，不能混用；并发冲突显式返回 409 且不覆盖原交付记录。
 
 ### D08 多人认领争议复核
 
