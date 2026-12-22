@@ -4,7 +4,7 @@ about: 记录正式需求变更的原因、影响、评审、实施与验证
 title: '[需求变更] '
 ---
 
-<!-- 本模板随文档任务PR提交；使用前阅读 docs/change-management.md。不要填写真实个人隐私。 -->
+<!-- 本模板随文档任务PR提交；使用前阅读 docs/process/change-management.md。不要填写真实个人隐私。 -->
 
 ## 基本信息
 

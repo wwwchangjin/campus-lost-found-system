@@ -85,18 +85,19 @@
 
 ## 六、项目文档
 
-项目相关文档统一存放在 `docs/` 目录。
+从[项目文档导航](docs/README.md)进入，按类型查看资料、当前工作版本与历史来源。
 
-| 文档 | 说明 |
+| 分类 | 主要入口 |
 |---|---|
-| [需求调研计划](docs/research-plan.md) | 第9周需求调研工作的计划与安排 |
-| [需求调研报告](docs/research-report.md) | 用户访谈、问卷统计、现状分析及需求归纳 |
-| [竞品分析](docs/competitive-analysis.md) | 校园及商业失物招领系统的功能与流程分析 |
-| `docs/interviews/` | 用户访谈及管理人员访谈纪要 |
-| [用户故事清单 v0.1](docs/user-stories-draft.md) | 用户故事历史初稿 |
-| [用户故事清单 v0.2](docs/user-stories-v0.2.md) | 包含25条候选用户故事及 Given/When/Then（GWT）验收标准 |
+| 调研资料 | [调研计划](docs/research/research-plan.md)、[调研报告](docs/research/research-report.md)、[竞品分析](docs/research/competitive-analysis.md)与访谈原始记录 |
+| 当前需求 | [需求分析规约](docs/requirements/requirements-analysis-specification.md)、[SRS v3.0](docs/requirements/srs-v3.0.md)、[追溯矩阵 v1](docs/requirements/traceability-matrix-v1.md) |
+| 设计文档 | [概要设计规约（整合评审稿）](docs/design/overview-design-specification.md)、[设计输入](docs/design/design-input-v0.1.md)、[架构设计](docs/design/architecture-design.md)、[API](docs/design/api-design.md)、[数据库设计](docs/design/er-design.md)与 ADR |
+| 模型图源 | [模型导航](models/README.md)：类图、状态图、顺序图、系统架构图、ER 图 |
+| 评审与流程 | [模型一致性](docs/reviews/model-consistency.md)、[需求变更流程](docs/process/change-management.md)、[建模约定](docs/process/uml-modeling-conventions.md)、[AI 台账](docs/process/ai-usage-log.md) |
+| 历史资料 | [固定 Git 历史入口](docs/archive/README.md)，旧副本不与当前工作文件并列维护 |
 
-后续将逐步补充用户故事、用例模型、软件需求规约（SRS）、系统设计文档和测试文档。
+版本号与评审状态以各文档原文为准；课程个人作业位于 `homework/`。
+
 
 ## 七、项目开发计划
 
