@@ -2,13 +2,13 @@
 
 第 15 周 · 2026-12-22 · 负责人：孟圣雨（API 接口设计）
 
-本目录是 API 接口的**正式契约**。设计理由与统一约定见 [API 接口设计与正式契约](../api-design.md)（v1.0）；逐端点的字段、必填、类型、响应结构与权限以本目录的 OpenAPI 文件为准。
+本目录是 API 接口的**正式契约**。设计理由与统一约定见 [API 接口设计与正式契约](../api-design.md)（v1.1）；逐端点的字段、必填、类型、响应结构与权限以本目录的 OpenAPI 文件为准。
 
 ## 1. 文件
 
 | 文件 | 说明 |
 |---|---|
-| [`openapi.yaml`](openapi.yaml) | OpenAPI 3.0.3 契约（47 个操作、43 条路径、145 个 Schema），推荐阅读/引用 |
+| [`openapi.yaml`](openapi.yaml) | OpenAPI 3.0.3 契约（47 个操作、43 条路径、148 个 Schema），推荐阅读/引用 |
 | [`openapi.json`](openapi.json) | 同一份契约的 JSON 形式，供工具链与脚本校验 |
 | [`../api-design.md`](../api-design.md) | 设计说明、统一约定、错误码清单（§1.3）、幂等/并发与关键业务语义（§1.4、§4）、与 ER/架构的一致性检查（§6） |
 
@@ -31,7 +31,9 @@
 - **分页**：`page`（默认 1）、`pageSize`（默认 20，≤100）；响应 `{ items, page, pageSize, total }`。
 - **权限**：每个操作同时标注 `x-required-roles` 与中文说明；公开接口 `security: []`，`/files/{id}/content` 允许匿名或会话，按文件用途判定。
 - **错误**：HTTP 状态 + 业务 code 双层表达；422 返回字段级 `errors`；409 表示状态/并发冲突；503 表示审计或外部依赖失败；完整业务码清单见 [api-design.md §1.3](../api-design.md#13-统一错误模型)。
-- **枚举**：英文枚举以 [api-design.md §1.8](../api-design.md#18-枚举取值约定与-er--建模约定统一) 与 ER 设计为准（`SearchStatus`、`PublicationStatus`、`CustodyStatus`、`ClaimStatus`、`DisputeStatus` 等）。
+- **枚举**：英文枚举以 [api-design.md §1.8](../api-design.md#18-枚举取值约定与-er--建模约定统一) 与 ER 设计为准（`SearchStatus`、`PublicationStatus`、`CustodyStatus`、`ClaimStatus`、`DisputeStatus`、`StorageVerificationStatus`、`FilePurpose`、`FileStatus`、`ItemTipStatus` 等）；`AccountStatus` 取值待 TBD，API 暂为 string。
+- **字段映射**：ER `display_name` ↔ API `displayName`；`previous_status` ↔ 管理响应 `previousStatus`；`file_object.status` ↔ 上传响应 `fileStatus`（软删后 `DELETED`）。
+- **并发**：`ClaimDetail.version` 供审核并发控制；审核请求可带 `version`，不一致 `409 VERSION_CONFLICT`。
 
 ## 4. 业务域与端点
 
@@ -43,7 +45,7 @@
 - 登记编号冲突由服务端重试（≤3 次拟议），耗尽 `409 NUMBER_RETRY_EXHAUSTED`，不落库、不发成功回执；
 - 争议 `MAINTAIN` 保持 `OPEN`，`REJECT_ALL/APPROVE_ONE` 才 `RESOLVED`；`APPROVE_ONE` 必填 `claimId`；
 - 审核人不得自审（`403 SELF_REVIEW_FORBIDDEN`），三种决定都创建 `ClaimReview`；审批人不得与发起人相同；
-- 证明材料只能经服务端代理 `GET /files/{id}/content` 读取，每次请求（含重复、Range 续传）重新鉴权并先写审计，审计失败 `503 AUDIT_FAILED` 且不返回内容；
+- 证明材料只能经服务端代理 `GET /files/{id}/content` 读取，每次请求（含重复、Range 续传）重新鉴权并先写审计，审计失败 `503 AUDIT_FAILED` 且不返回内容；文件软删（`fileStatus=DELETED`）后不可再取内容；
 - 争议锁定不因在线认领/通知开关关闭而放行；
 - 管理员直接下架（`POST /admin/contents/{type}/{id}/takedown`）不依赖举报单、不伪造 `ContentReport`。
 
@@ -66,10 +68,10 @@
 4. 非 GET 操作均带 `X-CSRF-TOKEN`；幂等操作均带 `Idempotency-Key`；
 5. 权限与错误码与 api-design.md §1.2、§1.3 及 ER/架构设计一致。
 
-**变更流程**：需求/ER/架构变化影响字段或错误码时，先改 `api-design.md` 与（或）相关模型，再同步 OpenAPI 两份文件，提 PR 由非作者评审；已进入开发的字段变更需记录到需求追溯矩阵与变更记录。评审签字后 v1.0 生效；后续版本按 v1.x 迭代。
+**变更流程**：需求/ER/架构变化影响字段或错误码时，先改 `api-design.md` 与（或）相关模型，再同步 OpenAPI 两份文件，提 PR 由非作者评审；已进入开发的字段变更需记录到需求追溯矩阵与变更记录。评审签字后 v1.1 生效；后续版本按 v1.x 迭代。
 
 ## 7. 来源
 
 - SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、技术选型；
 - [架构设计](../architecture-design.md)、[ADR-0001](../adr/0001-modular-monolith.md)、[ER 设计](../er-design.md)；
-- API 设计 v0.2（PR #65，宋新悦 review 通过并合并）及本文件对应的 v1.0 修订（Issue #74）。
+- API 设计 v0.2（PR #65，宋新悦 review 通过并合并）、v1.0 修订（Issue #74，PR #77）与 v1.1 字段/枚举对齐修订（宋新悦二轮 Review 后续）。
