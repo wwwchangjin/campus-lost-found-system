@@ -2,7 +2,7 @@
 
 第 15 周 · v0.2 · 编制 徐千顺 · 本轮修订待团队评审
 
-基于 [main@d9f81b6](https://github.com/wwwchangjin/campus-lost-found-system/tree/d9f81b6) 的[需求规约](srs-v3.0.md)、[分析规约](requirements-analysis-specification.md)、[追溯矩阵](traceability-matrix-v1.md)和[设计输入](design-input-v0.1.md)，对齐已合并的 [API 设计](api-design.md)与[数据库设计](er-design.md)。
+基于 [main@5f6cbfb](https://github.com/wwwchangjin/campus-lost-found-system/tree/5f6cbfb) 的[需求规约](srs-v3.0.md)、[分析规约](requirements-analysis-specification.md)、[追溯矩阵](traceability-matrix-v1.md)和[设计输入](design-input-v0.1.md)，对齐已合并的 [API 设计](api-design.md)与[数据库设计](er-design.md)。
 
 ## 架构决策记录（ADR）
 
@@ -90,7 +90,7 @@ flowchart LR
 
 ### 3.3 幂等重放与提交后恢复
 
-按 API §1.4，#14、#20、#21、#26、#29 必须携带 `Idempotency-Key`。登记号冲突换号属于同一请求内部重试。
+按 API §1.4，#14、#20、#21、#26、#29、#35 必须携带 `Idempotency-Key`。登记号冲突换号属于同一请求内部重试。
 
 1. **先核对请求。** 在当前授权下，按幂等键和端点核对操作者、实际目标标识与规范化请求内容。不同操作者、目标或内容均不得取得原响应。同键不同请求体返回 `409 IDEMPOTENCY_CONFLICT`。同一请求并发到达时，后到者须先等前一事务结束，再判断是否已提交。
 2. **已提交则返回原结果。** 在重新执行写操作或判断“已领取”之前处理合法重放。即使服务重启或响应尚未保存，也必须返回原业务结果，例如首次登记的编号与 ID，或首次交付的 ID、时间和结果。不得换号另行登记、重复交付或追加成功经手。
