@@ -1,0 +1,19 @@
+flowchart TD
+    %% A03 交付确认 | UC-11 / FR-11 | 依据 SRS v3.0、D07、S01 T4/T7、API 契约 v1.0；由第13周规约草稿 2a0f6a0 恢复并按本轮口径修订
+    S([R3 按登记编号打开物品并请求交付]) --> A{当前状态}
+    A -- 已领取 --> Z1([结束：409 ALREADY_CLAIMED，保留原交付记录])
+    A -- 争议待复核 --> Z2([结束：409 BLOCKED_BY_DISPUTE，转争议复核])
+    A -- 已处置 --> Z3([结束：409 ALREADY_DISPOSED])
+    A -- 已入库 --> B{核验是否成立（申请通过或现场核验完成）}
+    B -- 否 --> Z4([结束：422 NOT_VERIFIED，先完成核验])
+    B -- 是 --> C{是否存在其他阻塞或冲突申请（X08 待定）}
+    C -- 是 --> Z5([结束：409 BLOCKED_BY_APPLICATION，先处理申请])
+    C -- 否 --> D[二次确认 secondConfirm=true]
+    D --> E[锁定同一登记并复查本点授权与状态]
+    E --> F{唯一约束或并发冲突}
+    F -- 冲突 --> Z6([结束：409 HANDOVER_CONFLICT，原记录不变])
+    F -- 无冲突 --> G[同事务写 HandoverRecord、状态已领取、CustodyEvent、AuditLog]
+    G --> H{必要写入与审计全部成功}
+    H -- 否 --> Z7([结束：整体回滚，不新增成功经手])
+    H -- 是 --> I[返回交付结果；通知开启时异步通知拾得者]
+    I --> Y([结束：已领取])
