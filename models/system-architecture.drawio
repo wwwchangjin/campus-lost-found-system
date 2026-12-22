@@ -14,7 +14,7 @@
         <mxCell id="title" value="校园失物招领与暂存认领系统 · 系统架构" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=28;fontColor=#18314B;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="68" y="43" width="1335" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="第 14 周概要设计  /  同源 HTTPS  /  模块化单体  /  单机 Docker Compose" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="第 15 周概要设计  /  同源 HTTPS  /  模块化单体  /  单机 Docker Compose" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="70" y="86" width="1330" height="25" as="geometry" />
         </mxCell>
         <mxCell id="backend" value="" style="rounded=1;arcSize=7;html=0;fillColor=#EAF2FA;strokeColor=#79A5C4;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
@@ -32,7 +32,7 @@
         <mxCell id="identity-title" value="账户、授权与审计" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#18314B;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="254" width="248" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="identity-note" value="当前身份、数据范围与追加审计" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="identity-note" value="身份、范围校验与追加审计" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="282" width="248" height="19" as="geometry" />
         </mxCell>
         <mxCell id="publication" value="" style="rounded=1;arcSize=13;html=0;fillColor=#FFFFFF;strokeColor=#CBD8E5;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
@@ -41,7 +41,7 @@
         <mxCell id="publication-title" value="寻物、招领与查询" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#18314B;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="822" y="254" width="245" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="publication-note" value="发布与维护、公开字段白名单" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="publication-note" value="发布、配图与只读暂存查询" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="822" y="282" width="245" height="19" as="geometry" />
         </mxCell>
         <mxCell id="custody" value="" style="rounded=1;arcSize=13;html=0;fillColor=#FFFFFF;strokeColor=#79A5C4;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
@@ -50,7 +50,7 @@
         <mxCell id="custody-title" value="暂存与现场认领" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#134D71;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="349" width="248" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="custody-note" value="点位、入库、核验、交付、经手" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="custody-note" value="入库、核验、交付与实物状态" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="377" width="248" height="19" as="geometry" />
         </mxCell>
         <mxCell id="proof" value="" style="rounded=1;arcSize=13;html=0;fillColor=#FFFFFF;strokeColor=#CBD8E5;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
@@ -59,7 +59,7 @@
         <mxCell id="proof-title" value="证明材料" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#18314B;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="822" y="349" width="245" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="proof-note" value="逐次鉴权与审计后代理文件" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="proof-note" value="文件元数据、逐次鉴权与审计" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="822" y="377" width="245" height="19" as="geometry" />
         </mxCell>
         <mxCell id="moderation" value="" style="rounded=1;arcSize=13;html=0;fillColor=#FFFFFF;strokeColor=#CBD8E5;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
@@ -68,7 +68,7 @@
         <mxCell id="moderation-title" value="信息治理" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#18314B;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="444" width="248" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="moderation-note" value="核查、下架、恢复与历史" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="moderation-note" value="举报、巡查与可见性变更请求" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="472" width="248" height="19" as="geometry" />
         </mxCell>
         <mxCell id="notifications" value="" style="rounded=1;arcSize=13;html=0;fillColor=#FFFFFF;strokeColor=#CBD8E5;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
@@ -77,13 +77,13 @@
         <mxCell id="notifications-title" value="通知" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#18314B;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="822" y="444" width="245" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="notifications-note" value="获批后异步投递，失败独立记录" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="notifications-note" value="提交后异步投递与失败重试" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#425F78;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="822" y="472" width="245" height="19" as="geometry" />
         </mxCell>
         <mxCell id="transaction" value="" style="rounded=1;arcSize=16;html=0;fillColor=#D5E8F6;strokeColor=#A8C8DC;strokeWidth=1.4;pointerEvents=0;" vertex="1" parent="1">
           <mxGeometry x="510" y="537" width="572" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="transaction-note" value="同一交付事务 · 状态、交付、经手和审计一起提交或回滚" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#134D71;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="transaction-note" value="交付事务 · 锁定登记并复查，状态、交付、经手与审计一并提交" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#134D71;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="525" y="552" width="540" height="28" as="geometry" />
         </mxCell>
         <mxCell id="client-zone" value="浏览器" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=14;fontColor=#425F78;fontStyle=1;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
@@ -203,7 +203,7 @@
         <mxCell id="mail-link" value="消息适配" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#62758B;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="968" y="658" width="90" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="version" value="概要设计 v0.1 · 待团队评审" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#597289;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="version" value="概要设计 v0.2 · 待团队评审" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#597289;fontStyle=0;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="1205" y="756" width="220" height="25" as="geometry" />
         </mxCell>
       </root>
