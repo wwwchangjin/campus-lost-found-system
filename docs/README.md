@@ -44,7 +44,7 @@ docs/
 | [技术选型](design/technical-options.md) | 技术方案与取舍 |
 | [概要架构设计](design/architecture-design.md) | 模块、部署与关键架构方案 |
 | [ADR-0001](design/adr/0001-modular-monolith.md) | 模块化单体的架构决策记录 |
-| [API 接口设计](design/api-design.md) | 接口、字段、权限和错误码草稿 |
+| [API 正式契约 v1.0](design/api-design.md)、[OpenAPI YAML/JSON](design/api/README.md) | 47 个操作，已入库、待评审签字 |
 | [数据库设计](design/er-design.md) | ER、表结构、主外键和约束草稿 |
 
 同一工作文件按原文版本记录继续修订，不因目录整理改变方案或批准状态。

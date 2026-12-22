@@ -1,15 +1,17 @@
-# 校园失物招领与暂存认领系统——API 接口设计（草稿）
+# 校园失物招领与暂存认领系统——API 接口设计与正式契约
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v0.2（设计草图，按 Review 修订，待复审） |
-| 日期 | 2026-12-17 |
+| 文档版本 | v1.0（正式接口契约，2026-12-22，待评审签字） |
+| 日期 | 2026-12-22 |
 | 负责人 | 孟圣雨（API 接口设计） |
-| 依据 | SRS v3.0、分析规约与矩阵 v1、[设计输入](design-input-v0.1.md)、[技术选型](technical-options.md)、`models/sequence/README.md`（D01～D13）、`docs/requirements/use-cases.md`；Review：宋新悦（sxy0616，PR #65） |
+| 依据 | SRS v3.0、分析规约与矩阵 v1、[设计输入](design-input-v0.1.md)、[技术选型](technical-options.md)、[架构设计](architecture-design.md)、[ER 设计](er-design.md)、`models/sequence/README.md`（D01～D13）、`docs/requirements/use-cases.md`；历史 Review：宋新悦（sxy0616，PR #65） |
 | 技术栈 | Vue 3 + TypeScript / Java 21 + Spring Boot / PostgreSQL / Spring Security（同源会话 + CSRF）/ OpenAPI 3 |
-| 状态 | 需求侧仅作草图；接口路径、字段和错误码以本文为准，评审后进入 `docs/design/api/openapi.yaml` |
+| 状态 | **正式接口契约（待评审）**。机器可读契约：[docs/design/api/openapi.yaml](api/openapi.yaml) / [openapi.json](api/openapi.json)；逐端点的字段、必填与响应结构以 OpenAPI 为准，本文保留设计理由、统一约定与关键业务语义 |
 
 > **v0.2 修订说明（response to review）：** ① 证明材料改为**服务端代理、逐次鉴权与审计**（去除签名直链）；② `GET /public/storage-locations` 改为 R2+；③ 补 R3 本点维护点位权限；④ 修正争议 `MAINTAIN` 的状态/响应矛盾并移除误加的 `422 RULE_DISABLED`；⑤ 补管理员直接核查/下架入口（不伪造举报单）；⑥ 补 R3/R4 的申请列表；⑦ 补全错误码表与英文枚举约定；⑧ 补公布过滤规则、发布权限说明、补证不限次说明、角色变更审计字段。
+> **v1.0 修订说明（第15周）：** 由草稿升级为正式契约：生成 OpenAPI 3.0.3（47 个操作、145 个 Schema）与同内容 JSON；逐端点补齐请求参数/请求体、成功响应与错误响应；权限以 `x-required-roles` 与说明双重标注；非 GET 请求统一声明 `X-CSRF-TOKEN`，幂等写操作声明 `Idempotency-Key`；字段与英文枚举同 `docs/design/er-design.md`、架构设计核对。
+
 > **先走通的路径**（与设计输入一致）：关闭在线认领与通知 → 工作人员接收一件无招领帖的物品 → 失主现场核验领取；三份草图都要说明**如何拒绝第二次交付**。
 
 ---
@@ -113,7 +115,7 @@
 | `POST /custody-records`（登记） | 必填 `Idempotency-Key`（请求级 UUID） | 同一键返回**同一** `recordId` 与 `registrationNo`，不新增记录；编号冲突由服务端重试（≤3 次拟议），耗尽返回 `409 NUMBER_RETRY_EXHAUSTED`，且不写成功回执/经手 |
 | `POST /custody-records/{id}/handover`（交付） | 必填 | 同一键返回原交付结果；不同键再次交付返回 `409 ALREADY_CLAIMED`（保留原交付记录） |
 | `POST /claims/{id}/review`（审核） | 必填 | 同一决定重复提交幂等；不同决定返回 `409 REVIEW_DECIDED` |
-| `POST /disputes/{id}/resolve`、`POST /dispositions/{id}/approve` | 必填 | 同上；重复提交返回原结果；状态不允许返回 `409` |
+| `POST /disputes/{id}/resolve`、`POST /dispositions/{id}/approve`、`POST /reports/{id}/resolve` | 必填 | 同上；重复提交返回原结果；状态不允许返回 `409` |
 
 - 同一登记上的交付、发起争议、发起处置**串行复查**：数据库行锁或版本条件（`version` / `WHERE status = ...`）+ 唯一约束。
 - 任一必要写入失败（交付记录、经手、审计）则**整体回滚**，冲突方不得留下成功经手事实。
@@ -651,10 +653,28 @@
 
 ---
 
-## 7 后续步骤
+## 7 正式契约文件与校验
 
-1. 本文 v0.2 交宋新悦复审；通过后按本文生成 `docs/design/api/openapi.yaml`（OpenAPI 3，与 Springdoc 对照）；
-2. 与 ER 设计联调：表名/字段名对齐，确认 `CustodyRecord`、`HandoverRecord`、`Notification` 的唯一约束与英文枚举一致；
-3. 与架构设计对齐模块与事务边界；
-4. 待 X06/X08/X12 等裁决后，回填 `claimId` 可空、阻塞申请集合、通知记录粒度；
-5. 测试用例按 AC 编号回填（TC-<FR>-<序号>）。
+| 文件 | 作用 | 状态 |
+|---|---|---|
+| [docs/design/api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.0.3 机器可读契约（47 个操作、43 条路径、145 个 Schema） | 正式契约（待评审） |
+| [docs/design/api/openapi.json](api/openapi.json) | 同内容 JSON（工具链与校验使用） | 正式契约（待评审） |
+| [docs/design/api/README.md](api/README.md) | 契约查看方式、权限/错误/变更约定 | 说明 |
+
+**契约覆盖（自检结果，2026-12-22）**：
+
+- 47 个操作与 §2 端点总表 47 行一一对应；operationId 唯一；
+- 所有 `$ref` 可解析；路径参数均已声明；YAML 与 JSON 解析等价（自检脚本逐项比对）；
+- 安全方案：同源 Cookie（`JSESSIONID`）；所有非 GET 操作声明 `X-CSRF-TOKEN`；§1.4 所列写操作声明 `Idempotency-Key`；
+- 权限：每个操作同时给出 `x-required-roles` 与说明；公开接口显式 `security: []`，`/files/{id}/content` 允许匿名或会话（按文件用途判定）；
+- 错误：统一 `ErrorResponse`（`code`/`message`/`traceId`/`errors`），错误码清单见 §1.3；
+- 与相关文档：字段与英文枚举对齐 [ER 设计](er-design.md) 与 §1.8；模块、事务、材料代理与审计顺序对齐 [架构设计](architecture-design.md) 与 [ADR-0001](adr/0001-modular-monolith.md)；需求编号沿用 SRS/矩阵 v1。
+- 未决项（X06 现场核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12）在契约中以描述、可选字段与通用错误保留，未写成硬约束。
+
+## 8 后续步骤
+
+1. 本文与 OpenAPI 交团队评审并签字；评审通过后由 springdoc 生成结果与契约对照，差异走变更流程并更新本文件与 OpenAPI；
+2. 与 ER 设计联调：确认字段与 `fileId`、`storagePlace`、`acceptsStorage`、`display_name` 等一致（本轮已按 ER v0.1 核对）；
+3. 与架构设计对齐模块与事务边界（材料服务端代理、交付事务、审计顺序）；
+4. 待 X06/X08/X12 等裁决后，回填 `claimId` 可空、阻塞申请集合与通知记录粒度，并同步 OpenAPI；
+5. 按迭代计划开发前准备，编写首批验收用例（M1-T01～M1-T06 及后续增量）并回填测试编号（TC-<FR>-<序号>）。

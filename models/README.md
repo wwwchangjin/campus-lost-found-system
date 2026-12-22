@@ -4,6 +4,8 @@
 
 | 类型 | 说明或预览 | 可编辑源文件 |
 |---|---|---|
+| CRC 卡 | [17 张分析类 CRC 卡](class/crc-cards.md) | 同一 Markdown 源文件（#78） |
+| 活动图 | [三个活动图索引](activity/README.md) | [A01 接收与回执](activity/A01-receive-confirm-and-receipt.mmd)、[A02 证据审核](activity/A02-review-evidence.mmd)、[A03 交付](activity/A03-handover.mmd) |
 | 分析类图 | [SVG 预览](class/class-diagram.svg)、[建模约定](../docs/process/uml-modeling-conventions.md) | [Draw.io 源文件](class/class-diagram.drawio) |
 | 状态图 | [状态图说明与转换表](state/README.md) | [S01 暂存记录](state/S01-custody-record.mmd)、[S02 认领申请](state/S02-claim-application.mmd)、[S03 招领可见性](state/S03-found-item-visibility.mmd) |
 | 顺序图 | [13 张顺序图索引、图注与覆盖表](sequence/README.md) | 各 D01～D13 独立 `.mmd` 的链接见该索引 |

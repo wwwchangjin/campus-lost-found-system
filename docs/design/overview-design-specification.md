@@ -8,10 +8,10 @@
 | 编制与整合 | 王长今 |
 | 专项设计 | 徐千顺（架构与 ADR）、宋新悦（数据库与 ER）、孟圣雨（API） |
 | 建议入库路径 | `docs/design/overview-design-specification.md` |
-| 来源基线 | [main@d9f81b6](https://github.com/wwwchangjin/campus-lost-found-system/tree/d9f81b6a4e2e83c3a829f2db7369855c7d1f9629) |
+| 来源基线 | [main@048e260f](https://github.com/wwwchangjin/campus-lost-found-system/tree/048e260f86232b6ae2545c4c89d59875c694f6c7)（同步 #73、#77、#78） |
 | 文档状态 | 2026-12-22 原稿团队评审通过；PR #76 修订待复审；待课堂评审，正式定稿后升级为 v2.0 |
 
-> 来源内容以所列 main 提交为基线；本文相对链接按 2026-12-22 本地仓库的新分类目录调整。
+> 来源内容以所列 main 提交为基线；本文相对链接按 2026-12-22 的新分类目录调整；同期合并后的同步修订待 PR #76 复审。
 
 ## 1. 目的与设计范围
 
@@ -34,9 +34,9 @@
 
 系统采用前后端分离、同源 HTTPS 部署的模块化单体。浏览器统一访问 Nginx，前端为 Vue 静态页面，后端为单一 Spring Boot 服务，按业务能力划分模块；模块间通过应用接口协作，关键交付写操作在同一 PostgreSQL 事务内完成。数据库与私有对象存储不直接暴露给浏览器。外部身份与消息服务通过适配器接入。
 
-![系统总体架构图（徐千顺，PR #67）](../../models/architecture/system-architecture.svg)
+![系统总体架构图（徐千顺，PR #73）](../../models/architecture/system-architecture.svg)
 
-图源：[Draw.io 可编辑文件](../../models/architecture/system-architecture.drawio)（[固定版本在线预览](https://github.com/wwwchangjin/campus-lost-found-system/blob/d9f81b6a4e2e83c3a829f2db7369855c7d1f9629/models/system-architecture.svg)） ｜ [架构设计说明](architecture-design.md) ｜ [架构 PR #67](https://github.com/wwwchangjin/campus-lost-found-system/pull/67)。
+图源：[Draw.io 可编辑文件](../../models/architecture/system-architecture.drawio)（[固定版本在线预览](https://github.com/wwwchangjin/campus-lost-found-system/blob/048e260f86232b6ae2545c4c89d59875c694f6c7/models/system-architecture.svg)） ｜ [架构设计说明](architecture-design.md) ｜ [架构 PR #73](https://github.com/wwwchangjin/campus-lost-found-system/pull/73)。
 
 | 层次 | 现有设计技术与约束 |
 | --- | --- |
@@ -53,8 +53,8 @@
 | --- | --- | --- | --- |
 | 账户、授权与审计 | 身份、角色、数据范围授权及追加式审计 | user_account、role、user_account_role、role_permission、audit_log | 供其他模块完成当前权限校验及审计写入 |
 | 寻物、招领与查询 | 寻物/招领信息、线索、维护及公开投影 | lost_item_post、found_item_post、item_tip、post_image（关联） | 通过暂存模块获取可公开的保管事实；发布不生成库存 |
-| 暂存与现场认领 | 暂存点、接收、库存、核验、交付及相关争议/处置 | storage_location、custody_record、custody_event、claim_application、claim_review、handover_record、claim_dispute、claim_dispute_claim、item_disposition_record | 统一写入实物状态；接收必要审计及授权结果，通知在提交后处理 |
-| 证明材料 | 上传、用途、属主、元数据及应用代理读取 | file_object、ownership_evidence（核验关联由暂存业务确认） | 不向浏览器暴露私有存储；证据访问逐次鉴权和审计 |
+| 暂存与现场认领 | 暂存点、接收、库存、核验、交付及相关争议/处置 | storage_location、custody_record、custody_event、claim_application、ownership_evidence、claim_review、handover_record、claim_dispute、claim_dispute_claim、item_disposition_record | 统一写入实物状态及归属证据关联（#27）；接收必要审计及授权结果，通知在提交后处理 |
+| 证明材料 | 上传、用途、属主、元数据及应用代理读取 | file_object（核验关联由暂存模块负责写入） | 原件走 #46；不向浏览器暴露私有存储；逐次鉴权和审计 |
 | 信息治理 | 核查、下架、恢复与历史 | content_report、moderation_record | 调用信息模块变更可见性，不伪造举报单，不改变实物状态 |
 | 通知 | 获批渠道的事件投递、状态及重试 | notification、notification_outbox（候选） | 根据已提交的业务事实异步投递，失败不回滚交付 |
 
@@ -66,7 +66,7 @@
 
 对象存储按 ADR 使用 S3 兼容 SeaweedFS 演示方案，取代设计输入中的早期 MinIO 选型建议；归属证明仍由应用代理访问。恢复验收须证明数据库与对象存储成对恢复后，原引用仍可经授权读取并写入审计，撤权或审计失败时不得返回材料。
 
-PR #67 已经组内批准合并，但 ADR 文件仍标为 Proposed，评审人与日期需据实际记录回填后再确认 Accepted。
+ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合并架构 v0.2 与评审修订，但其四项补充提案（含幂等恢复、投递待办等）仍按 ADR 联审，不因合并自动标为 Accepted；课堂签字另行登记。
 
 ## 3. 数据库与 ER 设计
 
@@ -113,7 +113,7 @@ PR #67 已经组内批准合并，但 ADR 文件仍标为 Proposed，评审人�
 
 ### 4.1 接口总体约定
 
-现有 [API 接口设计 v0.2](api-design.md)（[PR #65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65)）包含 47 个端点，附录 B 给出完整端点索引。本规约引用该 Markdown 契约原稿及其请求/响应定义，不擅自改变路径、字段或业务错误码。正式 OpenAPI YAML 尚未入库；API 负责人在联审后补齐端点细节并生成 OpenAPI 3 文档（建议新目录下放置为 `docs/design/api/openapi.yaml`）或团队确认的等效正式契约。
+[API 接口设计 v1.0](api-design.md)及 [OpenAPI YAML](api/openapi.yaml) / [JSON](api/openapi.json) 已随 [PR #77](https://github.com/wwwchangjin/campus-lost-found-system/pull/77) 合并，含 47 个操作、43 条路径与 145 个 Schema，仍待正式评审签字。附录 B 为端点索引；逐端点字段、必填、结构与权限以正式契约文件为准，本文不擅改路径、字段、错误码或待决项。
 
 | 类型 | 约定 |
 | --- | --- |
@@ -153,7 +153,7 @@ PR #67 已经组内批准合并，但 ADR 文件仍标为 Proposed，评审人�
 3. 交付：核验通过后实际交付，再由 R3 二次确认调用 #21。在事务内锁定同一登记，检查本点授权、IN_STORAGE、服务端核验事实、无未结争议和其他阻塞申请。只核验未交付时继续保留 IN_STORAGE。
 4. 成功：交付记录、CLAIMED 状态、经手及审计在一笔事务中提交。库层 UNIQUE 禁止第二笔有效交付；任一必要写入失败回滚。
 5. 重试：同一合法请求在响应丢失或服务重启后仍应取得原结果。不同请求不得冒用已有交付结果；独立第二次交付拒绝且原记录不变。具体重放范围及持久化边界见 HLD-02/03。
-6. 扩展：通知在事务提交后异步投递；关闭可选模块不应放行未结争议，也不因通知失败撤销交付。
+6. 扩展：通知默认在事务提交后独立处理；本地投递待办写入失败与外部投递失败分别验收，均不改变已提交的交付或裁定事实。关闭可选模块不放行未结争议；若改变事务边界，须先确认需求及契约变更。
 
 ```mermaid
 flowchart TD
@@ -205,15 +205,15 @@ flowchart TD
 | 编号 | 当前证据与待决问题 | 建议处理 / 责任人 | 定稿影响 |
 | --- | --- | --- | --- |
 | HLD-01 | 架构 §1/ADR 采用 PostgreSQL 17；ER 首页写 16 | 徐千顺、宋新悦统一目标版本（建议以 ADR 为起点），核对迁移、镜像与测试环境 | 部署与数据设计版本 |
-| HLD-02 | 架构 §3 限定相同操作者与请求；ER §7 主键为 key + 路由模板，未写实际目标 ID、操作者如何纳入重放判断 | 宋新悦、孟圣雨确认当前授权、真实对象 ID 和规范化请求内容一起参与重放校验；不同操作者或对象不得取得原响应 | 幂等契约 |
+| HLD-02 | 架构 v0.2 §3.3 已说明当前授权、操作者、真实对象及请求内容隔离；ER §7 的 key + 路由模板未完整表达隔离 | 宋新悦、孟圣雨联审持久化约束与当前授权；不同操作者或对象不得取得原响应 | 幂等契约 |
 | HLD-03 | ER §7 在业务提交后保存响应，API §1.4 要求同一键返回原结果；两步间宕机存在设计缺口 | 徐千顺、宋新悦、孟圣雨约定同事务持久化或从持久业务事实重建响应，明确恢复和过期处理 | 交付契约 |
-| HLD-04 | API §1.3 审计失败 503 AUDIT_FAILED，但 #14 写 DEPENDENCY_UNAVAILABLE；#47 缺少 ER §7 已引用文件的 409 及成功输出；若干简述接口尚需定稿 | 孟圣雨统一错误码与响应结构，补正式契约 | API 定稿 |
+| HLD-04 | API v1.0 §1.3 审计失败为 503 AUDIT_FAILED，但 #14 写 DEPENDENCY_UNAVAILABLE；OpenAPI #47 已声明 204 和已关联文件 409，Markdown §3.12 仍缺对应数字口径 | 孟圣雨核对审计错误码及 #47 的 Markdown / OpenAPI / ER 一致性；正式契约已入库，剩余问题待联审 | API 一致性 |
 | HLD-05 | API #1 提到校园认证故障后的白名单回退；架构要求获事先授权并独立验证 | 徐千顺、孟圣雨明确批准条件、环境隔离及未获批准的拒绝路径 | 认证安全 |
 | X06 | ER §4.5 允许 ownership_evidence.claim_application_id 可空，现场证据可只关联 custody_record_id；附录 A / 原 ER 图的 CLAIM_APPLICATION → OWNERSHIP_EVIDENCE 关系却要求每条证据恰好关联一份申请。另 claim_review 及 API 审核仍以 claimId 为主，现场核验决定缺少最终承载结构 | 王长今协调业务决策，宋新悦与孟圣雨、徐千顺统一记录结构、关联、核验接口及权限；原图由数据库负责人在裁决后修订。现场路径不得伪造线上申请；本次仅登记图文差异，不提前确定表结构 | 现场核验定稿 |
 | X08 | API #21 暂以 PENDING/NEED_MORE 为阻塞集合，实际规则待裁决 | 共同核对争议冻结、复查守卫、有效申请分类与已处置拒绝；不以临时值代替最终规则 | 交付定稿 |
 | X09 | 争议维持、撤回、裁定及申请终态约束尚有待裁决分支 | 王长今协调需求复核，宋新悦和孟圣雨统一状态迁移、历史及权限 | 扩展功能定稿 |
 | X12 / ER TBD-07 | ER §5 E17 允许通知由交付、争议等业务事件触发，notification.event_id 指向业务事件而非申请；附录 A / 原 ER 图的 CLAIM_APPLICATION → NOTIFICATION 关系却要求每条通知恰好关联一份申请。ER/API 暂按事件、接收人、渠道分记录，D11 仍有旧表达；outbox 是否采用待确认 | 宋新悦与孟圣雨、徐千顺共同核对事件来源、可选申请关联、原图基数及通知粒度；不得为非申请事件伪造申请。原图与投递机制在裁决后各自修订，保持核心业务与通知失败隔离 | 通知功能定稿 |
-| HLD-06 | ADR 仍为 Proposed；架构、ER、API 文件头仍标草稿/待评审；需求签字证据不等于组内 PR 审批 | 相关负责人分别回填真实评审记录；王长今登记整合版签字，需求签字另在 #62 留档 | 文档正式签署 |
+| HLD-06 | ADR 仅 #67 六项已 Accepted，#73 四项补充提案仍待联审；API v1.0 已入库但仍待评审签字；ER、需求及概要设计的课堂签字凭证另行登记 | 各负责人根据真实评审结论更新状态；王长今登记整合稿复审与课堂签字，需求签字另在 #62 留档 | 文档正式签署 |
 
 其他 X/TBC/TBD 条目继续沿用 [模型一致性记录](../reviews/model-consistency.md)、[ER §8](er-design.md#8-待确认事项) 及 SRS，不因本表未列出而默认关闭。
 
@@ -233,6 +233,7 @@ flowchart TD
 | HLD-T09 | 对同一材料两次访问、撤权后访问、审计故障及已引用文件删除 | 两次合法访问两条审计；撤权或审计失败不返内容；已引用删除 409 |
 | HLD-T10 | 合成材料随 DB/对象存储配套备份恢复 | 原引用可按授权读取、内容一致，审计正常；无权限不得读取 |
 | HLD-T11 | 未授权外部认证/通知不可用；未启用 P2 功能 | 不绕过认证；扩展功能不改变核心业务事实 |
+| HLD-T11a | 已获批通知启用后，分别注入本地待办写入失败和外部投递失败（AC-11-1、AC-13-2） | 均不改变已提交的交付/裁定结果；已保存的站内通知仍可查，不虚报外部送达；投递恢复方案待联审 |
 
 以上为设计走查及后续测试计划，无运行结果。正式测试用例应继续使用 SRS 的 AC 编号追溯。
 
@@ -250,9 +251,9 @@ flowchart TD
 
 | 评审对象 | 负责人 | 已有记录 / 本轮结果 |
 | --- | --- | --- |
-| 系统架构、ADR | 徐千顺 | #67 已获组内批准并合并；本轮整合复核待登记 |
+| 系统架构、ADR | 徐千顺 | #67 六项已批准，#73 v0.2 已合并；四项补充提案待联审，整合复审待登记 |
 | 数据库及 ER | 宋新悦 | #69 已获组内批准并合并；本轮整合复核待登记 |
-| API 契约 | 孟圣雨 | #65 已合并 v0.2；正式契约与本轮复核待登记 |
+| API 契约 | 孟圣雨 | #77 v1.0 及 YAML/JSON 已合并；契约评审签字与本轮整合复核待登记 |
 | 需求与设计一致性、概要设计整合 | 王长今 | 2026-12-22 团队评审通过；具体评审记录与教师签字凭证待归档 |
 
 团队已于 2026-12-22 通过本整合稿评审（项目负责人确认），待归档具体参加人员与评审凭证；教师签署仍需单独登记。第 7 节待决事项不因本次文档评审而自动关闭。所有设计文档按项目 PR 流程维护；变更需求需按 [需求变更管理](../process/change-management.md) 另行登记。关联 [Issue #62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62) 仅用于需求阶段签署及遗留材料，不替代概要设计签字。
@@ -573,7 +574,7 @@ erDiagram
 
 ## 附录 B. 完整 API 端点索引（47 个）
 
-来源：[API v0.2 §2](api-design.md#2-端点总表)。此处保留编号、方法、原相对路径、权限及追溯映射；请求、响应及错误码详见原契约。正式契约修改后应同步本索引。
+来源：[API v1.0 §2](api-design.md#2-端点总表)，已与 [OpenAPI YAML](api/openapi.yaml) 的操作清单核对；此处保留编号、方法、原相对路径、权限及追溯映射，详细请求、响应与错误码见契约。
 
 | # | 方法 | 路径 | 权限 | 对应 UC / FR |
 |---|---|---|---|---|
@@ -632,6 +633,7 @@ erDiagram
 | [需求分析规约](../requirements/requirements-analysis-specification.md) | [#70](https://github.com/wwwchangjin/campus-lost-found-system/pull/70) |
 | [需求追溯矩阵 v1](../requirements/traceability-matrix-v1.md)、[设计输入](design-input-v0.1.md) | [#63](https://github.com/wwwchangjin/campus-lost-found-system/pull/63) |
 | [类图](../../models/class/class-diagram.drawio)、[状态图说明](../../models/state/README.md)、[顺序图索引](../../models/sequence/README.md) | [#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56)、[#54](https://github.com/wwwchangjin/campus-lost-found-system/pull/54)、[#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58) |
-| [架构设计](architecture-design.md)、[架构图 SVG](../../models/architecture/system-architecture.svg)、[ADR](adr/0001-modular-monolith.md) | [#67](https://github.com/wwwchangjin/campus-lost-found-system/pull/67) |
+| [架构设计](architecture-design.md)、[架构图 SVG](../../models/architecture/system-architecture.svg)、[ADR](adr/0001-modular-monolith.md) | [#67](https://github.com/wwwchangjin/campus-lost-found-system/pull/67)、[#73](https://github.com/wwwchangjin/campus-lost-found-system/pull/73) |
 | [数据库设计](er-design.md)、[ER 图](../../models/data/er-diagram.mmd) | [#69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) |
-| [API 接口设计](api-design.md) | [#65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65) |
+| [API 接口设计](api-design.md)、[OpenAPI](api/README.md) | [#65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65)、[#77](https://github.com/wwwchangjin/campus-lost-found-system/pull/77) |
+| [CRC 卡](../../models/class/crc-cards.md)、[活动图](../../models/activity/README.md) | [#78](https://github.com/wwwchangjin/campus-lost-found-system/pull/78) |
