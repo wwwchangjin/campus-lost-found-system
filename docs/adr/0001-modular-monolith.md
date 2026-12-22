@@ -4,7 +4,7 @@
 
 | 项目 | 记录 |
 | --- | --- |
-| 状态 | Proposed · 待团队人工评审 |
+| 状态 | Accepted · 2026-12-17，限 [#67](https://github.com/wwwchangjin/campus-lost-found-system/pull/67) 合并的六项决定 |
 | 提案人 | 徐千顺 |
 | 关联 | [架构设计 #66](https://github.com/wwwchangjin/campus-lost-found-system/issues/66) · [设计输入](../design-input-v0.1.md) · [概要架构设计](../architecture-design.md) |
 
@@ -14,7 +14,7 @@
 - **材料权限。** FR-12 和 BR-10-2 要求区分公开信息和证明材料，证明材料每次访问都要鉴权并审计。
 - **交付规模。** 四人团队按 M1～M3 分增量演示。校园身份和外部消息服务须获得接入授权。[SRS v3.0](../srs-v3.0.md)
 
-## 架构决策
+## 架构决策（已采纳）
 
 1. **系统形态采用模块化单体。** Vue 前端和 Spring Boot 后端通过 Nginx 同源 HTTPS 提供服务，后端统一部署。理由是暂存、核验和交付频繁共享实物状态与业务规则，单一后端便于四人团队联调，也能用同一数据库事务完成关键写入。
 2. **技术栈采用 Vue 3、TypeScript、Java 21、Spring Boot 4.2 和 PostgreSQL 17。** Vue 与 TypeScript 用于公用页面和工作台。Spring MVC、Spring Security 与 Spring JDBC 分别承担 HTTP、服务端鉴权及显式事务查询。用 Flyway 管理数据库版本。PostgreSQL 提供登记所需的唯一约束和交付复查所需的行锁。
@@ -46,4 +46,24 @@
 
 ## 人工评审记录
 
-由王长今协调非作者评审。评审人登记日期、意见及对应 PR。通过后把状态改为 `Accepted`。外部服务授权、真实联调结果和校方业务制度在对应 Issue 留痕。
+2026-12-17，王长今（GitHub `wwwchangjin`）在 [#67 首轮评审](https://github.com/wwwchangjin/campus-lost-found-system/pull/67#pullrequestreview-6384929532)提出两项修改。徐千顺在 [a78638b](https://github.com/wwwchangjin/campus-lost-found-system/commit/a78638b) 中修订，王长今随后[批准该版本](https://github.com/wwwchangjin/campus-lost-found-system/pull/67#pullrequestreview-6386677206)，同日合并。
+
+| 评审意见 | 已纳入的处理 |
+| --- | --- |
+| 区分核验通过与完成实物交接 | 决定 4 增加本点工作人员二次确认、事务内复查及 M2 反例。核验通过但未确认交付时，交付记录数和暂存状态不变。 |
+| 说明从 MinIO 改为 SeaweedFS 的代价与恢复依据 | 决定 5 补充单节点取舍和成对恢复标准。验收要求原引用有效、文件哈希一致、鉴权和审计继续生效。 |
+
+关联的 [API 修订 #65](https://github.com/wwwchangjin/campus-lost-found-system/pull/65) 已采用代理下载并区分 X09、X12。[ER 修订 #69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) 补充文件元数据、争议关联和治理记录。以上为设计评审记录，恢复演练和外部联调仍需实际验证。
+
+## 第 15 周补充提案（Proposed · 待评审）
+
+[#71](https://github.com/wwwchangjin/campus-lost-found-system/issues/71) 对照 [API §1.4](../api-design.md)、[ER §2、§7～8](../er-design.md) 细化以下约束。#67 的批准不覆盖这些提案。评审时逐项记录结论，再同步[架构设计](../architecture-design.md)。
+
+| 提案 | 依据与取舍 | 复核方法 |
+| --- | --- | --- |
+| 按表归属限制写入，跨模块命令加入调用方事务 | 以巡查下架为例，治理模块记录理由，发布模块变更可见性，审计模块追加记录。各方只维护自己的表，共用事务使三处结果一致，代价是模块依赖同一事务环境。 | 注入审计失败，确认无部分下架或独立成功的治理记录。 |
+| 先锁登记，再核对状态和版本，保留唯一约束 | 仅约束交付记录唯一无法排除同时新建争议。影响守卫的请求按相同顺序取锁，版本条件拦截过期写入，代价是同一登记上的竞争请求需要等待。 | 并发发起争议与交付，分别验证先冻结和先交付两种顺序。单独验证同一轮审核包含补证决定时不会重复写审核历史。 |
+| 保留可重建幂等响应的业务结果标识 | ER §7 在提交后写响应。若中途退出，单靠登记号唯一无法阻止重试换号再登记。建议同事务关联请求与业务结果，代价是增加持久化和清理责任。操作者、目标及键的隔离规则待 API 与 ER 共同确认。 | 模拟业务提交后响应未保存即退出，重试只能得到原结果，换人或换目标不能读取原响应。 |
+| 外部投递采用事务发件箱（ER TBD-07） | 与来源业务同事务写本地待办可避免提交后、调度前丢失任务。代价是待办写入失败会阻止本次提交，需评审其与 #20 通知失败隔离要求的兼容性。另需处理重复消费及结果回写失败。 | 对比待办写入失败与提交后渠道失败。后者只能影响投递，不能撤销争议裁定或交付。重复消费按 X12 的最终粒度验证。 |
+
+现场核验关联、交付阻塞集合、争议终态和通知粒度仍按[冲突表](../model-consistency.md) X06、X08、X09、X12 跟踪。外部服务授权、校方制度及实际联调结果由对应 Issue 留痕。
