@@ -10,7 +10,7 @@ docs/
 ├── requirements/   当前需求、用户故事、用例与追溯矩阵
 ├── design/         概要设计、接口、数据库、技术选型与 ADR
 ├── reviews/        当前模型一致性问题
-├── process/        需求变更、建模约定与 AI 使用记录
+├── process/        迭代计划、需求变更、建模约定与 AI 使用记录
 └── archive/        历史版本入口（原文从 Git 固定提交回查）
 ```
 
@@ -54,6 +54,7 @@ docs/
 | 文档 | 用途 |
 |---|---|
 | [模型一致性检查](reviews/model-consistency.md) | 当前待裁决冲突及覆盖边界 |
+| [迭代计划 v0.1](process/iteration-plan.md) | 两周半开发周期、三次增量、团队分工与验收 |
 | [需求变更管理](process/change-management.md) | 正式需求变更的 Issue、PR、评审与验证流程 |
 | [建模约定](process/uml-modeling-conventions.md) | 跨图命名、编号及规则 |
 | [AI 使用台账](process/ai-usage-log.md) | 使用与人工复核记录，历史操作路径保留原样 |
