@@ -3410,7 +3410,16 @@
           "userId",
           "displayName",
           "roles"
-        ]
+        ],
+        "example": {
+          "userId": "U-0001",
+          "displayName": "测例用户",
+          "roles": [
+            "R2"
+          ],
+          "authMode": "WHITELIST_FALLBACK",
+          "mustChangePassword": false
+        }
       },
       "RoleUpdateRequest": {
         "type": "object",
@@ -4483,7 +4492,12 @@
           "reason",
           "version"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "example": {
+          "decision": "APPROVE",
+          "reason": "材料与特征相符",
+          "version": 2
+        }
       },
       "ClaimReviewResult": {
         "type": "object",
