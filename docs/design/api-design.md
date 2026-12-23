@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v1.0（正式接口契约，2026-12-22，待评审签字） |
+| 文档版本 | v1.2（正式接口契约，2026-12-23；按宋新悦复审修正 UserSession 必填与审核版本要求） |
 | 日期 | 2026-12-22 |
 | 负责人 | 孟圣雨（API 接口设计） |
 | 依据 | SRS v3.0、分析规约与矩阵 v1、[设计输入](design-input-v0.1.md)、[技术选型](technical-options.md)、[架构设计](architecture-design.md)、[ER 设计](er-design.md)、`models/sequence/README.md`（D01～D13）、`docs/requirements/use-cases.md`；历史 Review：宋新悦（sxy0616，PR #65） |
@@ -11,6 +11,10 @@
 
 > **v0.2 修订说明（response to review）：** ① 证明材料改为**服务端代理、逐次鉴权与审计**（去除签名直链）；② `GET /public/storage-locations` 改为 R2+；③ 补 R3 本点维护点位权限；④ 修正争议 `MAINTAIN` 的状态/响应矛盾并移除误加的 `422 RULE_DISABLED`；⑤ 补管理员直接核查/下架入口（不伪造举报单）；⑥ 补 R3/R4 的申请列表；⑦ 补全错误码表与英文枚举约定；⑧ 补公布过滤规则、发布权限说明、补证不限次说明、角色变更审计字段。
 > **v1.0 修订说明（第15周）：** 由草稿升级为正式契约：生成 OpenAPI 3.0.3（47 个操作、145 个 Schema）与同内容 JSON；逐端点补齐请求参数/请求体、成功响应与错误响应；权限以 `x-required-roles` 与说明双重标注；非 GET 请求统一声明 `X-CSRF-TOKEN`，幂等写操作声明 `Idempotency-Key`；字段与英文枚举同 `docs/design/er-design.md`、架构设计核对。
+
+> **v1.1 修订说明（宋新悦二轮 Review 后续）：** 补 `displayName`（对应 ER `display_name`，替换原 `name`）；补 `FileStatus`/`fileStatus`、`previousStatus`（ER `previous_status`）、`StorageVerificationStatus`、`ItemTipStatus`、`FilePurpose`、`RoleCode` 枚举；`ClaimSummary`/`ClaimDetail` 暴露 `version`，审核请求可带 `version`（不一致 `409 VERSION_CONFLICT`）；ERP `file_object` 软删语义（`DELETED` 不可再取内容）写入契约；补全 §1.8 枚举表。
+
+> **v1.2 修订说明（二轮 Review 阻塞项）：** 修正 `UserSession` 的 required 为 `displayName`（登录与 `/auth/me` 响应按新字段通过校验）；审核请求的 `version` 改为**必填**，取审核页读取时的 `ClaimDetail.version`，补证或状态变化后旧版本提交返回 `409 VERSION_CONFLICT` 且不新增 `ClaimReview`。
 
 > **先走通的路径**（与设计输入一致）：关闭在线认领与通知 → 工作人员接收一件无招领帖的物品 → 失主现场核验领取；三份草图都要说明**如何拒绝第二次交付**。
 
@@ -162,7 +166,7 @@
 
 | 枚举 | 取值（英） | 说明 |
 |---|---|---|
-| 角色码 | `R2` / `R3` / `R4` | 沿用 SRS §2.5 的 R 编号；后续若约定改为 `USER/STAFF/ADMIN`，以同一映射替换 |
+| `RoleCode` | `R1` / `R2` / `R3` / `R4` | 访客/普通用户/暂存点工作人员/管理员；沿用 SRS §2.5 的 R 编号 |
 | `SearchStatus`（寻物进度） | `SEARCHING` / `FOUND` / `CLOSED` / `TAKEN_DOWN` | 寻找中 / 已找回 / 已关闭 / 已下架 |
 | `PublicationStatus`（招领可见性） | `PUBLISHED` / `PENDING_VERIFY` / `TAKEN_DOWN` | 已发布 / 待核实 / 已下架；恢复按 `previousStatus` |
 | `CustodyStatus`（实物，S01 枚举） | `IN_STORAGE` / `DISPUTED` / `CLAIMED` / `DISPOSED` | 已入库 / 争议待复核 / 已领取 / 已处置 |
@@ -175,8 +179,15 @@
 | `NotificationChannel` | `IN_APP` / `EMAIL` / `SMS` / `WECHAT` | 记录粒度见 X12 |
 | `DeliveryStatus` | `PENDING` / `SENT` / `FAILED` / `RETRYING` | 站内阅读用 `readAt` 另记 |
 | `ReportStatus` | `PENDING` / `TAKEN_DOWN` / `REJECTED` | 待核查 / 已下架 / 已驳回 |
+| `StorageVerificationStatus` | `PENDING` / `VERIFIED` | 暂存点待核实 / 已核实 |
+| `FilePurpose` | `PUBLIC_IMAGE` / `EVIDENCE` | 公开配图 / 归属证明材料 |
+| `FileStatus` | `ACTIVE` / `DELETED` | 可读取 / 软删除（不可再取内容） |
+| `ItemTipStatus` | `NEW` | 线索新建；其余取值待 TBD-06 确认 |
+| `AccountStatus` | 待确认（暂以 string 保留） | ER §6 未定英文取值；不虚构枚举 |
 
 > **统一口径：** 英文枚举暂以本表为准；ER 设计定稿后若调整命名，以 ER 与建模约定的统一表为准并同步本文。`REJECT_ALL` 会使申请 `REJECTED`，争议最终 `RESOLVED`；`MAINTAIN` 时争议保持 `OPEN`、申请不变、物品保持 `DISPUTED`。
+
+> **字段映射：** ER `display_name` ↔ API `displayName`；ER `previous_status` ↔ 管理处置响应 `previousStatus`（内部保存，不对外公开详情）；ER `file_object.status` ↔ 上传响应 `fileStatus`（软删后 `DELETED` 不可再取内容）。
 
 ---
 
@@ -246,13 +257,13 @@
 |---|---|
 | 权限 | 匿名 |
 | 请求体 | `{ "identity": "学号/工号", "credential": "口令" }` |
-| 成功 | `200`，`Set-Cookie: JSESSIONID`；`data = { userId, name, roles: ["R2"], mustChangePassword: false }` |
+| 成功 | `200`，`Set-Cookie: JSESSIONID`；`data = { userId, displayName, roles: ["R2"], mustChangePassword: false }` |
 | 失败 | `401 AUTH_INVALID`（不区分账号不存在/口令错误）；连续 5 次失败后 `429` 并锁定 15 分钟（BR-23-5，拟议） |
 | 说明 | 校园认证不可用时降级为白名单登录，响应中 `data.authMode = "WHITELIST_FALLBACK"`（FR-23 A1） |
 
 #### GET /auth/me
 
-返回 `{ userId, name, roles, authMode }`；未登录 `401`。角色变更在下一次请求生效。
+返回 `{ userId, displayName, roles, authMode }`；未登录 `401`。角色变更在下一次请求生效。`displayName` 为必填字段（值可为 null，是否要求非空见 TBC-01），对应 ER `display_name`。
 
 #### PUT /admin/users/{id}/roles（#39）
 
@@ -352,7 +363,7 @@
 
 #### GET /lost-posts/{id}/tips（#11）
 
-仅发布者、R3、R4 可读；返回 `[{ tipId, seenAt, seenLocation, description, images, createdAt }]`；非授权用户 `404`。
+仅发布者、R3、R4 可读；返回 `[{ tipId, seenAt, seenLocation, description, images, createdAt, status }]`；非授权用户 `404`。`status` 当前为 `NEW`（其余待 TBD-06）。
 
 ### 3.4 招领与回执
 
@@ -450,15 +461,15 @@
 
 #### GET /claims/{id}（#23）
 
-本人读：`{ claimId, applicationNo, status, submittedAt, evidences, timeline, nextStep }`；他人 `404`。
+本人读：`{ claimId, applicationNo, status, submittedAt, evidences, timeline, nextStep, version }`；他人 `404`。`version` 用于审核并发控制。
 申请状态：`PENDING / NEED_MORE / APPROVED / REJECTED / EXPIRED`；`已领取` 由交付事实派生展示，不新增申请状态。
 
 #### GET /claims（#24）
 
 | 调用方 | 参数 | 返回 |
 |---|---|---|
-| R2 | `mine=true`（默认） | 仅本人申请：`[{ claimId, applicationNo, status, submittedAt, updatedAt }]` |
-| R3（本点）/ R4 | `status=PENDING`（或 `NEED_MORE/APPROVED/REJECTED`）+ 可选 `custodyRecordId` | 待审/已审申请列表：`[{ claimId, applicationNo, custodyRecordId, applicantMasked, status, submittedAt }]`，**不含**证据内容 |
+| R2 | `mine=true`（默认） | 仅本人申请：`[{ claimId, applicationNo, status, submittedAt, updatedAt, version }]` |
+| R3（本点）/ R4 | `status=PENDING`（或 `NEED_MORE/APPROVED/REJECTED`）+ 可选 `custodyRecordId` | 待审/已审申请列表：`[{ claimId, applicationNo, custodyRecordId, applicantMasked, status, submittedAt, version }]`，**不含**证据内容 |
 | 其他组合 | 无权限 | `403 FORBIDDEN` |
 
 > 补 R3/R4 的待审列表，解决「审核入口缺失」（Review #6）。列表不返回证据文件，证据需另经 #27（逐次审计）。
@@ -470,13 +481,13 @@
 
 #### POST /claims/{id}/review（#26，R3）
 
-请求体 `{ "decision": "APPROVE | REJECT | NEED_MORE", "reason": "…" }`。
+请求体 `{ "decision": "APPROVE | REJECT | NEED_MORE", "reason": "…", "version": <int> }`。`version` **必填**，取审核页打开时读取的 `ClaimDetail.version`；与当前版本不一致返回 `409 VERSION_CONFLICT` 且不新增 `ClaimReview`。补证或状态变化后 `version` 递增，旧审核页必须重新读取后再提交。
 
 - 自审：审核人 = 申请人 → `403 SELF_REVIEW_FORBIDDEN`（BR-10-4）；
 - **三种决定都**创建 `ClaimReview`（决定、理由、审核人、时间），并更新 `ClaimApplication.status`；
 - `APPROVE` → `APPROVED`；`REJECT` → `REJECTED`；`NEED_MORE` → `NEED_MORE`；
 - 成功 `200 { claimId, status, reviewId }`；写审计；
-- 错误：`409 REVIEW_DECIDED`、`403 FORBIDDEN`、`422 VALIDATION_FAILED`（缺理由）、`404`。
+- 错误：`409 REVIEW_DECIDED`、`409 VERSION_CONFLICT`（`version` 与当前版本不一致，不新增 `ClaimReview`）、`403 FORBIDDEN`、`422 VALIDATION_FAILED`（缺理由或 version 缺失）、`404`。
 
 #### GET /claims/{id}/evidences（#27，R3/R4）
 
@@ -562,13 +573,13 @@
 
 **管理员直接核查/下架的入口**，用于巡查发现的问题，**不生成 `ContentReport`、不伪造举报单**（设计输入 §2、§3）。
 请求体 `{ "reason": "…", "source": "PATROL | REPORT_REVIEW | OTHER", "reportId"? }`。
-- 成功 `200 { targetType, targetId, status: "TAKEN_DOWN", moderationId, takenDownAt }`；
+- 成功 `200 { targetType, targetId, status: "TAKEN_DOWN", moderationId, takenDownAt, previousStatus }`；`previousStatus` 为下架前状态（ER `previous_status`），供恢复使用；
 - 写 `AuditLog`（处理人、时间、理由、前后可见性）与治理记录（`moderationId`，不写 `reporter` 字段）；若来自举报则 `reportId` 关联并同时更新举报结果；
 - 重复下架幂等；目标不存在 `404`；`400`（`type` 非法）。
 
 #### POST /admin/contents/{type}/{id}/restore（#36，R4）
 
-请求体 `{ "reason" }`；恢复按 `previousStatus` 回下架前状态（S03 P5）；无保存依据时 `422 RESTORE_STATE_UNKNOWN`；写审计。
+请求体 `{ "reason" }`；恢复按 `previousStatus` 回下架前状态（S03 P5）；成功 `200 { targetType, targetId, status: "RESTORED", moderationId, restoredAt, previousStatus }`；无保存依据时 `422 RESTORE_STATE_UNKNOWN`；写审计。
 
 ### 3.11 暂存点维护与核实
 
@@ -585,13 +596,13 @@
 
 | 端点 | 权限 | 说明 |
 |---|---|---|
-| `POST /files`（#45） | R2/R3/R4 | `multipart`：`file`、`purpose`（`PUBLIC_IMAGE` / `EVIDENCE`）。返回 `{ fileId, purpose }`；`EVIDENCE` 进私有桶；`PUBLIC_IMAGE` 需属主，公开前仅本人/工作人员可见 |
-| `GET /files/{id}/content`（#46） | 公开图：R1（仅在关联信息已公开后）；材料：R3/R4 且**逐次**鉴权+审计 | 服务端代理预览/下载（`disposition=inline` 或 `attachment`，支持 `Range` 续传）。**每次请求重新鉴权并先写审计，成功后才读取私有桶返回内容**；失败 `503 AUDIT_FAILED` 不返回内容；不签发独立可用的存储 URL；材料响应 `Cache-Control: no-store` |
-| `DELETE /files/{id}`（#47） | 本人（未关联文件） | 成功 `204` 无响应体，已被帖子、线索或证据引用返回 `409` |
+| `POST /files`（#45） | R2/R3/R4 | `multipart`：`file`、`purpose`（`PUBLIC_IMAGE` / `EVIDENCE`）。返回 `{ fileId, purpose, fileStatus }`（上传后 `fileStatus=ACTIVE`）；`EVIDENCE` 进私有桶；`PUBLIC_IMAGE` 需属主，公开前仅本人/工作人员可见 |
+| `GET /files/{id}/content`（#46） | 公开图：R1（仅在关联信息已公开后）；材料：R3/R4 且**逐次**鉴权+审计 | 服务端代理预览/下载（`disposition=inline` 或 `attachment`，支持 `Range` 续传）。**每次请求重新鉴权并先写审计，成功后才读取私有桶返回内容**；失败 `503 AUDIT_FAILED` 不返回内容；不签发独立可用的存储 URL；材料响应 `Cache-Control: no-store`；文件已软删（`fileStatus=DELETED`）时不可再取内容（404） |
+| `DELETE /files/{id}`（#47） | 本人（未关联文件） | 仅本人可删。未引用时设置 `fileStatus=DELETED` 和 `deleted_at`，返回 `204` 无响应体。已被帖子、线索或证据引用返回 `409` |
 
 ### 3.13 管理与审计
 
-- `GET /admin/users`（#38）：R4，`keyword/page`；返回脱敏账号列表。
+- `GET /admin/users`（#38）：R4，`keyword/page`；返回脱敏账号列表（含 `displayName`，可为空，TBC-01）。
 - `GET /admin/audit-logs`（#40）：R4，参数 `action、targetType、actor、from、to、page`；**只读**；返回 `[{ logId, actor, action, targetId, result, occurredAt, detail? }]`，角色变更的 `detail` 含变更前后角色与理由。
 
 ---
@@ -601,7 +612,7 @@
 | 业务动作 | 允许 | 拒绝 | 留痕 |
 |---|---|---|---|
 | 登记 | R3 本点；`Idempotency-Key`；唯一编号 | 非本点 `403`；重试耗尽 `409 NUMBER_RETRY_EXHAUSTED`；未配置字段 `422` | `CustodyRecord` + `CustodyEvent` + `AuditLog` |
-| 审核 | R3；非自审；三决定均创建 `ClaimReview` | 自审 `403`；无理由 `422`；重复 `409 REVIEW_DECIDED` | `ClaimReview` + `AuditLog` |
+| 审核 | R3；非自审；请求必带读取时的 version；三决定均创建 `ClaimReview` | 自审 `403`；无理由 `422`；重复 `409 REVIEW_DECIDED`；版本不符 `409 VERSION_CONFLICT` | `ClaimReview` + `AuditLog` |
 | 交付 | R3 本点；守卫 5 条 | `409 ALREADY_CLAIMED / HANDOVER_CONFLICT / BLOCKED_BY_DISPUTE / BLOCKED_BY_APPLICATION` | `HandoverRecord` + `CustodyEvent` + `AuditLog` |
 | 争议 | R3 发起；R4 裁定，`MAINTAIN` 保持 `OPEN` | 利益冲突 `403`；重复裁定 `409 ALREADY_RESOLVED` | `ClaimDispute` + `CustodyEvent` + `AuditLog` |
 | 处置 | R3 发起、R4 审批（异人）；规则已配置 | 同人 `403 SELF_APPROVAL_FORBIDDEN`；规则未配置 `422`；阻塞 `409` | `ItemDispositionRecord` + 审计 |
@@ -658,7 +669,7 @@
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
-| [docs/design/api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.0.3 机器可读契约（47 个操作、43 条路径、145 个 Schema） | 正式契约（待评审） |
+| [docs/design/api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.0.3 机器可读契约（47 个操作、43 条路径、148 个 Schema） | 正式契约（待评审） |
 | [docs/design/api/openapi.json](api/openapi.json) | 同内容 JSON（工具链与校验使用） | 正式契约（待评审） |
 | [docs/design/api/README.md](api/README.md) | 契约查看方式、权限/错误/变更约定 | 说明 |
 

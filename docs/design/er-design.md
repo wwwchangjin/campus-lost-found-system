@@ -1,7 +1,7 @@
 # 校园失物招领与暂存认领系统——数据库设计（ER 联审稿）
 
 **课程阶段：** 概要设计与详细设计衔接
-**文档版本：** v0.2（待联审，基于 main@1b74958 及 API v1.0）
+**文档版本：** v1.0（基于 main@70adab4、API v1.2 与 D04/D07 v1.3，待评审）
 **编写日期：** 2026-12-17
 **负责角色：** D · 数据库设计（ER 图、表结构、主外键与关联）
 **依据：** `docs/requirements/srs-v3.0.md`（FR-01～FR-25）、`docs/design/design-input-v0.1.md` §3、`models/class/class-diagram.drawio`（E-01～E-17）、`docs/process/uml-modeling-conventions.md`、`docs/design/api-design.md` §1.3～1.4、§1.8（英文枚举）
@@ -35,7 +35,7 @@
 | `ContentReport` 增加 `status` | 与 API §1.8 `ReportStatus` 对齐；`resolution` 保留细节说明 |
 | `AuditLog` 增加 `detail: jsonb` | API #40 返回 `detail?`，承载角色变更前后值、理由等（设计输入 §3） |
 | 新增 `moderation_record` | API #37「管理员直接核查/下架」的 `moderationId`；巡查不伪造举报单 |
-| `UserAccount` 增加 `display_name: varchar NULL` | API #1/#3/#38 返回 `name`；姓名是否必需见 SRS TBC-01（见 §8 TBD-01） |
+| `UserAccount` 增加 `display_name: varchar NULL` | API #1/#3/#38 返回 `displayName`；姓名是否必需见 SRS TBC-01（见 §8 TBD-01） |
 | `StorageLocation` 增加 `accepts_storage`、`contacts` | API #6/#42 返回/接收 `acceptsStorage`、`contacts`；设计输入 §4 要求排除不接收暂存的岗位（BR-05-1） |
 | `CustodyRecord` 增加 `storage_place: varchar NULL` | API #14/#16 的 `storagePlace`；设计输入 §3「库位仅内部」 |
 | `OwnershipEvidence.file_ref` 改为 `file_id FK UNIQUE NULL` | 对接 API #45 `POST /files` 返回的 `fileId`，`file_ref` 无法表达用途/属主/状态 |
@@ -425,7 +425,7 @@ UPDATE custody_record SET status = 'CLAIMED', version = version + 1, updated_at 
 ```
 
 - **交付**。工作人员实际交接并二次确认后提交。锁内要求本点 R3、已入库、同一申请已通过或有效现场核验、无未结争议、无其他阻塞申请、secondConfirm=true。核验通过本身不改库存。仅更新一行才写交付、经手与审计。竞争失败或交付唯一冲突回滚并返回 409 HANDOVER_CONFLICT，已领取后另发新请求返回 409 ALREADY_CLAIMED。结果不明先核对原交付，数据库回滚无法撤销线下交接。
-- **审核**。禁止自审。下列更新绑定审核人看到的版本，成功后以旧版本追加 claim_review 及审计。零行时同轮已有决定返回 409 REVIEW_DECIDED，其他版本不符返回 409 VERSION_CONFLICT。NEED_MORE 仅在本人补证成功后转回 PENDING 并递增版本。v1.0 缺请求版本，需补充轮次来源后才能保证跨轮安全。
+- **审核**。禁止自审。#26 必填审核页读取的 ClaimDetail.version，缺失返回 422 VALIDATION_FAILED。先按 §7.1 处理同键回放。新请求锁定登记后复查申请，版本已变化返回 409 VERSION_CONFLICT，版本一致但本轮已有决定返回 409 REVIEW_DECIDED。仅下列更新成功一行时才按旧版本追加 claim_review 和审计，零行则重新判定冲突并回滚。三种决定均递增版本。NEED_MORE 仅在本人补证成功后转回 PENDING 并再次递增版本。
 - **争议**。在锁内校验全部 claimIds 属于本登记，写关联并冻结。MAINTAIN 保持 OPEN、DISPUTED，结案时间为空。APPROVE_ONE 必须选范围内申请，REJECT_ALL 不选。裁定、相关申请版本和状态、经手与审计同事务写入，保留每次裁定历史于审计。未结争议始终阻断交付与处置。撤回不自动解冻。
 - **处置**。R3 发起时记录规则版本和待审批事实。另一名 R4 审批时再查期限、规则和阻塞项。仅待审批可处理，通过才写 DISPOSED、版本、经手及审计，驳回保留库存状态。
 
@@ -451,7 +451,7 @@ UPDATE claim_application SET status = ?, version = version + 1, updated_at = now
 
 | 编号 | 问题 | 影响 | 临时处理 |
 |---|---|---|---|
-| TBD-01 | 校园身份映射字段与认证来源（TBC-01） | `user_account` 可能需加 `external_subject`；`display_name` 是否必填与匿名规则待 TBC-01 确认（API 返回 `name`，已加可空 `display_name`；若确认不收集姓名，需同步删除 API 的 `name` 字段） | 先留 `campus_identity_key` + 可空 `display_name` |
+| TBD-01 | 校园身份映射与姓名采集（TBC-01） | API v1.2 要求 UserSession 包含 displayName，未采集时返回 null | 保留 campus_identity_key 和可空 display_name，身份源映射待确认 |
 | TBD-02 | 现场核验无申请时证据/审核挂谁（X06） | `ownership_evidence`、`claim_review` 是否加 `custody_record_id` | 证据二选一，现场决定候选见联审记录 |
 | TBD-03 | 权限存关联表还是数组 | `role_permission` 是否存在 | 暂按关联表设计 |
 | TBD-04 | 举报与审计的多态引用是否要强一致 | 可能改为多张关联表 | 暂用 `target_type + target_id` |

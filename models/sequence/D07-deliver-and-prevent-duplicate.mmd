@@ -1,8 +1,9 @@
 sequenceDiagram
-    %% D07 交付确认与防重复领取 | UC-11 / FR-11 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md
+    %% D07 交付确认与防重复领取 | UC-11 / FR-11 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md；v1.2 按第15周二轮评审补已处置/核验不成立/阻塞申请分支；v1.3 按复审补事务内锁定复查、状态/版本条件更新、审计回滚与提交后通知
     autonumber
     actor S as 暂存点工作人员
     participant WB as wb:WorkbenchUI
+    participant Z as authz:AuthzService
     participant CS as custodySvc:CustodyService
     participant C as custody:CustodyRecord
     participant CL as claimSvc:ClaimService
@@ -14,29 +15,59 @@ sequenceDiagram
     actor U as 失主
     S->>WB: 按编号打开物品并核验领取人
     WB->>CS: getCustody(custodyId)
-    CS->>C: read(状态, 申请, 争议)
-    C-->>CS: 状态=已入库
-    WB->>CL: canDeliver(custodyId)
+    CS->>C: read(状态, 版本, 申请, 争议)
+    C-->>CS: 当前状态与版本
+    WB->>CL: canDeliver(custodyId)（预检，仅用于提示）
     CL->>D: findOpenDispute(custodyId)
-    CL->>C: 校验状态=已入库 且 申请=通过（或现场核验）
-    alt 已领取
-        C-->>WB: 状态=已领取（保留原交付记录）
-        WB-->>S: 拒绝并提示原交付时间
-    else 存在未结争议
-        D-->>WB: 存在争议记录
-        WB-->>S: 拒绝交付（转 D08）
-    else 可交付
-        WB->>CS: confirmDelivery(custodyId, 核验方式)
-        CS->>H: create(交付时间, 交付人, 核验方式)
-        alt 并发冲突（同一物品已被确认）
-            H-->>CS: 唯一约束冲突（409）
-            CS-->>WB: 提示已被他人确认，返回原交付记录
-        else 写入成功
-            CS->>C: update(状态=已领取)
-            CS->>E: append(交付)
-            CS->>AU: append(交付, 操作人)
-            CS->>N: notifyDelivered(claimId)
-            N->>U: 通知「交付已完成，物品已领取」
-            WB-->>S: 交付完成
+    CL->>CL: findBlockingClaims(custodyId)（X08 待定）
+    CL->>C: 校验状态=已入库 且 核验通过
+    alt 预检不通过
+        C-->>WB: 已领取/已处置
+        D-->>WB: 存在未结争议
+        CL-->>WB: 核验未通过或存在未完成申请
+        WB-->>S: 显示拒绝原因，不进入交付
+    else 预检通过
+        WB->>CS: confirmDelivery(custodyId, 核验方式, 二次确认=true)
+        Note over CS: 同一事务：先锁定登记，再复查本点授权与全部守卫
+        CS->>CS: lockCustody(custodyId)（SELECT … FOR UPDATE）
+        CS->>Z: checkScope(操作者, 本点, 交付)
+        Z-->>CS: 通过（否则 403 OUT_OF_SCOPE）
+        CS->>C: 复查状态=已入库、核验通过、版本
+        C-->>CS: 最新状态与版本
+        CS->>CL: 复查核验结论
+        CS->>D: 复查未结争议
+        CS->>CL: 复查阻塞/冲突申请（X08 待定）
+        alt 已领取/已处置
+            C-->>WB: 409 ALREADY_CLAIMED / ALREADY_DISPOSED
+        else 预检后出现未结争议
+            D-->>WB: 409 BLOCKED_BY_DISPUTE
+            Note over CS: 不创建交付记录，状态不变，无成功经手
+        else 核验不成立
+            CL-->>WB: 422 NOT_VERIFIED
+        else 存在阻塞/冲突申请（X08 待定）
+            CL-->>WB: 409 BLOCKED_BY_APPLICATION
+        else 复查通过
+            CS->>C: 条件更新(状态=已领取, version=version+1) WHERE status='IN_STORAGE' AND version=?
+            alt 影响 0 行（状态或版本已变）
+                C-->>WB: 409 HANDOVER_CONFLICT，保留原交付记录
+            else 更新成功
+                CS->>H: create(交付记录)
+                alt 唯一约束冲突（并发交付）
+                    H-->>WB: 409 HANDOVER_CONFLICT，整体回滚
+                else 创建成功
+                    CS->>E: append(交付)
+                    CS->>AU: append(交付, 操作人)
+                    alt 任一必要写入或审计失败
+                        CS->>CS: 回滚整个事务（交付/状态/经手/审计均不生效）
+                        CS-->>WB: 返回错误，无交付记录
+                    else 提交成功
+                        CS->>CS: COMMIT
+                        Note over CS,N: 通知在事务提交后异步处理，失败不回滚交付
+                        CS->>N: notifyDelivered(claimId)（仅启用且可通知时）
+                        N->>U: 通知「交付已完成，物品已领取」
+                        WB-->>S: 交付完成
+                    end
+                end
+            end
         end
     end

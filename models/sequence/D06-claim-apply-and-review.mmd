@@ -1,5 +1,5 @@
 sequenceDiagram
-    %% D06 认领申请、补证与审核 | UC-09 / FR-09、UC-10 / FR-10、UC-18 / FR-18、UC-19 / FR-19、UC-20 / FR-20 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md
+    %% D06 认领申请、补证与审核 | UC-09 / FR-09、UC-10 / FR-10、UC-18 / FR-18、UC-19 / FR-19、UC-20 / FR-20 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md；v1.2 按第15周二轮评审补三种决定均创建 ClaimReview
     autonumber
     actor U as 失主
     participant UI as ui:WebUI
@@ -34,15 +34,17 @@ sequenceDiagram
             CL-->>WB: 拒绝（BR-10-4 不得自审）
         else 非本人
             alt 决定=需补充
+                CL->>R: create(决定=需补充, 理由, 审核人, 时间)
                 CL->>A: update(状态=需补充)
                 U->>UI: 补交材料
                 UI->>CL: resubmit(claimId, 追加材料)
                 CL->>E: create(追加材料)
                 CL->>A: update(状态=待审核)
             else 决定=不通过
+                CL->>R: create(决定=不通过, 理由, 审核人, 时间)
                 CL->>A: update(状态=不通过)
             else 决定=通过
-                CL->>R: create(决定=通过, 审核人, 时间)
+                CL->>R: create(决定=通过, 理由, 审核人, 时间)
                 CL->>A: update(状态=通过)
             end
         end

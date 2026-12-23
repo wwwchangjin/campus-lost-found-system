@@ -1,6 +1,6 @@
 # 数据库与接口核对记录
 
-[Issue #83](https://github.com/wwwchangjin/campus-lost-found-system/issues/83) · 以 main@1b74958 的 [API v1.0](api-design.md)、[OpenAPI](api/openapi.yaml) 和 [架构 §3](architecture-design.md) 为基线。字段定义及事务规则见 [ER v0.2](er-design.md)。以下为设计审查，执行结果在对应迭代记录。
+[Issue #83](https://github.com/wwwchangjin/campus-lost-found-system/issues/83) · 以 main@70adab4 的 [API v1.2](api-design.md)、[OpenAPI](api/openapi.yaml) 和 [架构 §3](architecture-design.md) 为基线。字段定义及事务规则见 [ER v1.0](er-design.md)。以下为设计审查，执行结果在对应迭代记录。
 
 ## 1 接口与持久化
 
@@ -8,7 +8,7 @@
 
 | 编号 | 接口 | 数据来源和处理 |
 |---|---|---|
-| 1 | `POST /auth/login` | user_account.campus_identity_key 定位账户，display_name → name，user_account_role 联 role.name。凭据只交认证服务 |
+| 1 | `POST /auth/login` | user_account.campus_identity_key 定位账户，display_name → displayName（字段必返，值可空），user_account_role 联 role.name。凭据只交认证服务 |
 | 2 | `POST /auth/logout` | 注销会话，不删 user_account |
 | 3 | `GET /auth/me` | 同 #1 读取当前角色，authMode 来自认证配置 |
 | 4 | `GET /public/items` | lost_item_post 与 found_item_post 按 category、时间、地点检索。公开描述生成 summary，排除下架、已处置与私有内容 |
@@ -33,7 +33,7 @@
 | 23 | `GET /claims/{id}` | claim_application 联 ownership_evidence、claim_review，按提交、补证和决定生成 timeline，状态派生 nextStep |
 | 24 | `GET /claims` | claim_application 按本人或本点过滤，申请人脱敏 |
 | 25 | `POST /claims/{id}/evidences` | 每个 files 元素追加 ownership_evidence 的 file_id、type 和本批 description，更新申请版本与状态 |
-| 26 | `POST /claims/{id}/review` | claim_review 存 reviewer_id、decision、reason、reviewed_version，更新 claim_application |
+| 26 | `POST /claims/{id}/review` | 请求 version → claim_review.reviewed_version，另存 reviewer_id、decision、reason、reviewed_version，更新 claim_application |
 | 27 | `GET /claims/{id}/evidences` | ownership_evidence 按 claim_application_id 查询，仅返回授权元数据 |
 | 28 | `POST /custody-records/{id}/dispositions` | item_disposition_record 写 method、initiator_id、initiated_at、rule_version |
 | 29 | `POST /dispositions/{id}/approve` | decision 映射 item_disposition_record.status，写 reason、approver_id、processed_at，通过后更新登记 |
@@ -52,7 +52,7 @@
 | 42 | `POST /storage-locations` | storage_location 存 name、address、service_hours、accepts_storage、contacts |
 | 43 | `PUT /storage-locations/{id}` | 按授权点位更新 storage_location，同 #42 |
 | 44 | `POST /admin/storage-locations/{id}/verify` | storage_location 更新 verification_status，核实人和时间写 audit_log |
-| 45 | `POST /files` | file_object 保存 owner_id、purpose、storage_key、mime_type、size_bytes，原件写私有存储 |
+| 45 | `POST /files` | file_object 保存 owner_id、purpose、storage_key、mime_type、size_bytes，原件写私有存储，status → fileStatus |
 | 46 | `GET /files/{id}/content` | file_object 联 post_image 或 ownership_evidence 校验可见性，证明访问逐次写 audit_log |
 | 47 | `DELETE /files/{id}` | 锁 file_object 查两类引用，无引用才写 status、deleted_at |
 
@@ -63,8 +63,8 @@
 | HLD-01 | PostgreSQL 17 与 ADR 一致 | 部署镜像与 CI 版本在工程建立时验证 |
 | HLD-02、03 | ER §7.1 同事务保存请求身份、真实目标和响应快照 | API 与架构确认期限、过期响应及快照保留策略 |
 | HLD-04 | 登记审计失败 503 AUDIT_FAILED，删除未引用文件 204，已引用 409 | 已同步说明，文件冲突专用业务码待 API 负责人确认 |
-| [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) | display_name 兼容拟议 displayName，file_object.status 对应 fileStatus，previous_status 对应 previousStatus | v1.1 尚待合并，确认 UserSession 必填集、审核版本来源和旧页面跨轮提交。#9 也需确认首次编辑获得 version 的途径 |
-| [PR #82](https://github.com/wwwchangjin/campus-lost-found-system/pull/82) | #14 允许无帖登记，#21 以事务内复查为准 | D04、D07 的通知条件及事务边界随模型复审 |
+| [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) | 已合并。displayName 对应 display_name，fileStatus 对应 file_object.status，previousStatus 对应 previous_status。审核必传 version | #9 首次编辑取得 version 的途径待确认 |
+| [PR #82](https://github.com/wwwchangjin/campus-lost-found-system/pull/82) | #14 允许无帖登记，#21 以事务内复查为准 | 已合并。D04 限定通知对象，D07 明确行锁、审计回滚与提交后通知，同键重放见 ER §7.1 |
 | X06 | 证据归属按申请或登记二选一建模。现场核验通过不生成交付 | 现场决定、证据范围、授权与过期规则需业务和 API 联审，见下文 |
 | X08 | 同人同物的部分唯一索引与其他申请阻塞判定分别执行 | PENDING、NEED_MORE 为候选集合，其他已通过申请如何阻塞须裁决，未决时禁止自动放行 |
 | X09 | 维持争议继续冻结，裁定选中项须在争议范围内 | 撤回、解除冻结与其他申请终态需统一状态图和接口 |
@@ -97,8 +97,8 @@
 | 同键重放 | 两连接同键登记，提交后断开响应并重启，重放仍返回原 ID 和编号。更换操作者、对象、内容或撤权均不得取得原结果 |
 | 不同键交付 | 已满足全部守卫，2～10 个独立请求同时确认，恰好一笔成功，其余 409。最终 CLAIMED，交付、成功经手和成功审计各一条 |
 | 冻结与交付 | 预检后让争议先提交，交付返回 409，保留 DISPUTED。交付先提交时新争议或处置不得覆盖 CLAIMED |
-| 审核与补证 | 同轮并发审核含 NEED_MORE，只有一条决定。补证后旧版本再审失败，新轮保留上轮历史 |
+| 审核与补证 | 同轮并发审核含 NEED_MORE，只有一条决定。从版本 2 发出 NEED_MORE 后变为 3，补证后为 4。用新键提交版本 2 应返回 409 VERSION_CONFLICT，审核行数不变。提交版本 4 成功，历史保留版本 2 和 4 |
 | 现场与跨物品 | 无申请核验通过后仍 IN_STORAGE，交付数为零。使用其他登记的申请或证据必须拒绝 |
 | 故障注入 | 分别使交付、经手、审计或响应快照写入失败，状态及版本回滚，无成功结果。提交后通知失败保留业务成功 |
-| 文件竞争 | 同时关联和软删，最多一方成功。已引用不可删，已删不可关联。材料访问审计失败不返回内容 |
+| 文件竞争 | 同时关联和软删，最多一方成功。已引用删除返回 409，软删成功返回 204，随后读取返回 404 且不能重新关联。材料访问审计失败不返回内容 |
 | 本人编辑 | 同版本并发改帖或下架，旧版本不得覆盖新状态。公开检索不返回私有特征、库位与线索图片 |

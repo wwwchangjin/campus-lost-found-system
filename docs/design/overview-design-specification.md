@@ -72,7 +72,7 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 
 ### 3.1 ER 图
 
-**ER 原图：** [models/data/er-diagram.mmd](../../models/data/er-diagram.mmd)，以 [数据库设计说明](er-design.md) 为字段及约束的解释来源（[PR #69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) 已经组内批准合并）。[ER v0.2 联审稿](database-alignment.md) 保留 25 张表，图示关系更新至 39 条。附录 A 与联审图源同步，新增方案待复审。
+**ER 原图：** [models/data/er-diagram.mmd](../../models/data/er-diagram.mmd)，以 [数据库设计说明](er-design.md) 为字段及约束的解释来源（[PR #69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) 已经组内批准合并）。[ER v1.0 联审稿](database-alignment.md) 保留 25 张表，图示关系更新至 39 条。附录 A 与联审图源同步，新增方案待复审。
 
 ### 3.2 数据域与表清单
 
@@ -113,7 +113,7 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 
 ### 4.1 接口总体约定
 
-[API 接口设计 v1.0](api-design.md)及 [OpenAPI YAML](api/openapi.yaml) / [JSON](api/openapi.json) 已随 [PR #77](https://github.com/wwwchangjin/campus-lost-found-system/pull/77) 合并，含 47 个操作、43 条路径与 145 个 Schema，仍待正式评审签字。附录 B 为端点索引；逐端点字段、必填、结构与权限以正式契约文件为准，本文不擅改路径、字段、错误码或待决项。
+[API 接口设计 v1.2](api-design.md)及 [OpenAPI YAML](api/openapi.yaml) / [JSON](api/openapi.json) 已随 [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) 更新，含 47 个操作、43 条路径与 148 个 Schema，仍待正式评审签字。附录 B 为端点索引；逐端点字段、必填、结构与权限以正式契约文件为准，本文不擅改路径、字段、错误码或待决项。
 
 | 类型 | 约定 |
 | --- | --- |
@@ -213,7 +213,7 @@ flowchart TD
 | X08 | API #21 暂以 PENDING/NEED_MORE 为阻塞集合，实际规则待裁决 | 共同核对争议冻结、复查守卫、有效申请分类与已处置拒绝；不以临时值代替最终规则 | 交付定稿 |
 | X09 | 争议维持、撤回、裁定及申请终态约束尚有待裁决分支 | 王长今协调需求复核，宋新悦和孟圣雨统一状态迁移、历史及权限 | 扩展功能定稿 |
 | X12 / ER TBD-07 | 申请与通知改为可选逻辑关联 | 核对 D11 及投递待办方案 | 通知功能定稿 |
-| HLD-06 | ADR 仅 #67 六项已 Accepted，#73 四项补充提案仍待联审；API v1.0 已入库但仍待评审签字；ER、需求及概要设计的课堂签字凭证另行登记 | 各负责人根据真实评审结论更新状态；王长今登记整合稿复审与课堂签字，需求签字另在 #62 留档 | 文档正式签署 |
+| HLD-06 | ADR 仅 #67 六项已 Accepted，#73 四项补充提案仍待联审；API v1.2 已入库但仍待评审签字；ER、需求及概要设计的课堂签字凭证另行登记 | 各负责人根据真实评审结论更新状态；王长今登记整合稿复审与课堂签字，需求签字另在 #62 留档 | 文档正式签署 |
 
 其他 X/TBC/TBD 条目继续沿用 [模型一致性记录](../reviews/model-consistency.md)、[ER §8](er-design.md#8-待确认事项) 及 SRS，不因本表未列出而默认关闭。
 
@@ -253,7 +253,7 @@ flowchart TD
 | --- | --- | --- |
 | 系统架构、ADR | 徐千顺 | #67 六项已批准，#73 v0.2 已合并；四项补充提案待联审，整合复审待登记 |
 | 数据库及 ER | 宋新悦 | #69 已获组内批准并合并；本轮整合复核待登记 |
-| API 契约 | 孟圣雨 | #77 v1.0 及 YAML/JSON 已合并；契约评审签字与本轮整合复核待登记 |
+| API 契约 | 孟圣雨 | #81 v1.2 及 YAML/JSON 已合并；契约评审签字与本轮整合复核待登记 |
 | 需求与设计一致性、概要设计整合 | 王长今 | 2026-12-22 团队评审通过；具体评审记录与教师签字凭证待归档 |
 
 团队已于 2026-12-22 通过本整合稿评审（项目负责人确认），待归档具体参加人员与评审凭证；教师签署仍需单独登记。第 7 节待决事项不因本次文档评审而自动关闭。所有设计文档按项目 PR 流程维护；变更需求需按 [需求变更管理](../process/change-management.md) 另行登记。关联 [Issue #62](https://github.com/wwwchangjin/campus-lost-found-system/issues/62) 仅用于需求阶段签署及遗留材料，不替代概要设计签字。
@@ -265,11 +265,11 @@ flowchart TD
 
 ## 附录 A. 数据库 ER 图（现有图源快照）
 
-下图与 [ER v0.2 图源](../../models/data/er-diagram.mmd) 一致，X06、X12 的决定与投递方案仍待联审。
+下图与 [ER v1.0 图源](../../models/data/er-diagram.mmd) 一致，X06、X12 的决定与投递方案仍待联审。
 
 ```mermaid
 erDiagram
-    %% 校园失物招领与暂存认领系统 ER 图（联审稿 v0.2）
+    %% 校园失物招领与暂存认领系统 ER 图（v1.0）
     %% 依据：SRS v3.0 §7、docs/design/design-input-v0.1.md §3、models/class/class-diagram.drawio（E-01～E-17）、docs/design/api-design.md §1.8（英文枚举）
     %% 主键 PK / 外键 FK / 唯一 UK；多态引用（type+id）不建外键，见 docs/design/er-design.md §4.6
 
@@ -596,7 +596,7 @@ erDiagram
 
 ## 附录 B. 完整 API 端点索引（47 个）
 
-来源：[API v1.0 §2](api-design.md#2-端点总表)，已与 [OpenAPI YAML](api/openapi.yaml) 的操作清单核对；此处保留编号、方法、原相对路径、权限及追溯映射，详细请求、响应与错误码见契约。
+来源：[API v1.2 §2](api-design.md#2-端点总表)，已与 [OpenAPI YAML](api/openapi.yaml) 的操作清单核对；此处保留编号、方法、原相对路径、权限及追溯映射，详细请求、响应与错误码见契约。
 
 | # | 方法 | 路径 | 权限 | 对应 UC / FR |
 |---|---|---|---|---|
