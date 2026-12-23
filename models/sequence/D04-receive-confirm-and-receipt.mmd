@@ -1,5 +1,5 @@
 sequenceDiagram
-    %% D04 接收确认与移交回执 | UC-06 / FR-06、UC-07 / FR-07 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md
+    %% D04 接收确认与移交回执 | UC-06 / FR-06、UC-07 / FR-07 | 依据 SRS v3.0 与 docs/requirements/use-cases.md；由 models/sequence-diagrams.md（历史路径）拆分而来，当前索引为 models/sequence/README.md；v1.2 按第15周二轮评审补编号重试耗尽 409 分支；v1.3 审核复审：通知仅在关联招领帖且有可通知对象时发送
     autonumber
     actor S as 暂存点工作人员
     participant WB as wb:WorkbenchUI
@@ -24,11 +24,19 @@ sequenceDiagram
             C-->>CS: custodyId（同一条记录，仅换号）
         end
     end
-    CS->>E: append(接收, 经手人, 时间)
-    CS->>A: append(登记, 操作人, 结果)
-    CS->>N: notifyReceived(foundId, 暂存点)
-    N->>Fd: 站内通知「已被暂存点接收」
-    WB-->>S: 展示编号与可打印标签
+    alt 重试耗尽（3 次仍冲突）
+        CS-->>WB: 返回 409 NUMBER_RETRY_EXHAUSTED
+        Note over CS,WB: 不落库、不发成功回执、不写经手
+        WB-->>S: 提示稍后重试
+    else 登记成功
+        CS->>E: append(接收, 经手人, 时间)
+        CS->>A: append(登记, 操作人, 结果)
+        opt 关联招领帖且可通知拾得者（foundId 非空）
+            CS->>N: notifyReceived(foundId, 暂存点)
+            N->>Fd: 站内通知「已被暂存点接收」
+        end
+        WB-->>S: 展示编号与可打印标签
+    end
     Note over Fd,UI: 拾得者主动查阅，不依赖通知（UC-06 的「查看」）
     Fd->>UI: 打开「我的发布」查看接收结果
     UI->>CS: getReceiptByFoundPost(foundId)
