@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "校园失物招领与暂存认领系统 API 契约",
-    "version": "1.1.0",
-    "description": "依据 SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、docs/design/api-design.md v1.1 与 ER 设计 v0.1 生成。\n\n约定：基础路径 /api/v1；JSON（UTF-8）；时间为 ISO 8601；统一响应 {code,message,data,traceId}；错误使用 HTTP 状态 + 业务 code；写操作须带 Idempotency-Key，非 GET 请求须带 X-CSRF-TOKEN；认证为同源 Cookie 会话（JSESSIONID）。逐端点权限见 x-required-roles、描述与 docs/design/api-design.md。待决项：X06 现场无申请核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12 等。"
+    "version": "1.2.0",
+    "description": "依据 SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、docs/design/api-design.md v1.2 与 ER 设计 v0.1 生成。\n\n约定：基础路径 /api/v1；JSON（UTF-8）；时间为 ISO 8601；统一响应 {code,message,data,traceId}；错误使用 HTTP 状态 + 业务 code；写操作须带 Idempotency-Key，非 GET 请求须带 X-CSRF-TOKEN；认证为同源 Cookie 会话（JSESSIONID）。逐端点权限见 x-required-roles、描述与 docs/design/api-design.md。待决项：X06 现场无申请核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12 等。"
   },
   "servers": [
     {
@@ -1584,7 +1584,7 @@
         ],
         "summary": "审核归属证据并作出决定",
         "operationId": "reviewClaim",
-        "description": "审核人不得为申请人本人（403 SELF_REVIEW_FORBIDDEN）；须填写理由；三种决定（APPROVE/REJECT/NEED_MORE）都创建 ClaimReview 并更新申请状态；重复决定 409 REVIEW_DECIDED。可选携带 version（申请版本），与当前版本不一致返回 409 VERSION_CONFLICT。\n\n所需角色：R3。",
+        "description": "审核人不得为申请人本人（403 SELF_REVIEW_FORBIDDEN）；须填写理由；请求必须携带审核页读取时的 version（补证或状态变化后版本递增，旧版本提交返回 409 VERSION_CONFLICT 且不新增 ClaimReview）；三种决定（APPROVE/REJECT/NEED_MORE）都创建 ClaimReview 并更新申请状态；重复决定 409 REVIEW_DECIDED。\n\n所需角色：R3。",
         "x-required-roles": [
           "R3"
         ],
@@ -3408,7 +3408,7 @@
         },
         "required": [
           "userId",
-          "name",
+          "displayName",
           "roles"
         ]
       },
@@ -4399,7 +4399,7 @@
           },
           "version": {
             "type": "integer",
-            "description": "申请版本号；审核并发控制使用（可选随审核请求回传）"
+            "description": "申请版本号；审核并发控制使用（审核请求必填回传）"
           }
         },
         "required": [
@@ -4475,12 +4475,13 @@
           },
           "version": {
             "type": "integer",
-            "description": "可选：申请版本号（ClaimDetail.version）；提供时与当前版本不一致返回 409 VERSION_CONFLICT"
+            "description": "必填：审核页打开时读取的申请版本号（ClaimDetail.version）；与当前版本不一致返回 409 VERSION_CONFLICT，且不新增 ClaimReview"
           }
         },
         "required": [
           "decision",
-          "reason"
+          "reason",
+          "version"
         ],
         "additionalProperties": false
       },

@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v1.1（正式接口契约，2026-12-22；按宋新悦二轮 Review 补字段/枚举对齐） |
+| 文档版本 | v1.2（正式接口契约，2026-12-23；按宋新悦复审修正 UserSession 必填与审核版本要求） |
 | 日期 | 2026-12-22 |
 | 负责人 | 孟圣雨（API 接口设计） |
 | 依据 | SRS v3.0、分析规约与矩阵 v1、[设计输入](design-input-v0.1.md)、[技术选型](technical-options.md)、[架构设计](architecture-design.md)、[ER 设计](er-design.md)、`models/sequence/README.md`（D01～D13）、`docs/requirements/use-cases.md`；历史 Review：宋新悦（sxy0616，PR #65） |
@@ -13,6 +13,8 @@
 > **v1.0 修订说明（第15周）：** 由草稿升级为正式契约：生成 OpenAPI 3.0.3（47 个操作、145 个 Schema）与同内容 JSON；逐端点补齐请求参数/请求体、成功响应与错误响应；权限以 `x-required-roles` 与说明双重标注；非 GET 请求统一声明 `X-CSRF-TOKEN`，幂等写操作声明 `Idempotency-Key`；字段与英文枚举同 `docs/design/er-design.md`、架构设计核对。
 
 > **v1.1 修订说明（宋新悦二轮 Review 后续）：** 补 `displayName`（对应 ER `display_name`，替换原 `name`）；补 `FileStatus`/`fileStatus`、`previousStatus`（ER `previous_status`）、`StorageVerificationStatus`、`ItemTipStatus`、`FilePurpose`、`RoleCode` 枚举；`ClaimSummary`/`ClaimDetail` 暴露 `version`，审核请求可带 `version`（不一致 `409 VERSION_CONFLICT`）；ERP `file_object` 软删语义（`DELETED` 不可再取内容）写入契约；补全 §1.8 枚举表。
+
+> **v1.2 修订说明（二轮 Review 阻塞项）：** 修正 `UserSession` 的 required 为 `displayName`（登录与 `/auth/me` 响应按新字段通过校验）；审核请求的 `version` 改为**必填**，取审核页读取时的 `ClaimDetail.version`，补证或状态变化后旧版本提交返回 `409 VERSION_CONFLICT` 且不新增 `ClaimReview`。
 
 > **先走通的路径**（与设计输入一致）：关闭在线认领与通知 → 工作人员接收一件无招领帖的物品 → 失主现场核验领取；三份草图都要说明**如何拒绝第二次交付**。
 
@@ -260,7 +262,7 @@
 
 #### GET /auth/me
 
-返回 `{ userId, displayName, roles, authMode }`；未登录 `401`。角色变更在下一次请求生效。`displayName` 对应 ER `display_name`（是否必填见 TBC-01）。
+返回 `{ userId, displayName, roles, authMode }`；未登录 `401`。角色变更在下一次请求生效。`displayName` 为必填字段（值可为 null，是否要求非空见 TBC-01），对应 ER `display_name`。
 
 #### PUT /admin/users/{id}/roles（#39）
 
@@ -478,13 +480,13 @@
 
 #### POST /claims/{id}/review（#26，R3）
 
-请求体 `{ "decision": "APPROVE | REJECT | NEED_MORE", "reason": "…", "version"? }`。`version` 可选，取 `ClaimDetail.version`；提供时与当前版本不一致返回 `409 VERSION_CONFLICT`，未提供时按状态条件与唯一约束做并发保护。
+请求体 `{ "decision": "APPROVE | REJECT | NEED_MORE", "reason": "…", "version": <int> }`。`version` **必填**，取审核页打开时读取的 `ClaimDetail.version`；与当前版本不一致返回 `409 VERSION_CONFLICT` 且不新增 `ClaimReview`。补证或状态变化后 `version` 递增，旧审核页必须重新读取后再提交。
 
 - 自审：审核人 = 申请人 → `403 SELF_REVIEW_FORBIDDEN`（BR-10-4）；
 - **三种决定都**创建 `ClaimReview`（决定、理由、审核人、时间），并更新 `ClaimApplication.status`；
 - `APPROVE` → `APPROVED`；`REJECT` → `REJECTED`；`NEED_MORE` → `NEED_MORE`；
 - 成功 `200 { claimId, status, reviewId }`；写审计；
-- 错误：`409 REVIEW_DECIDED`、`409 VERSION_CONFLICT`（提供的 version 与当前版本不一致）、`403 FORBIDDEN`、`422 VALIDATION_FAILED`（缺理由）、`404`。
+- 错误：`409 REVIEW_DECIDED`、`409 VERSION_CONFLICT`（`version` 与当前版本不一致，不新增 `ClaimReview`）、`403 FORBIDDEN`、`422 VALIDATION_FAILED`（缺理由或 version 缺失）、`404`。
 
 #### GET /claims/{id}/evidences（#27，R3/R4）
 
@@ -609,7 +611,7 @@
 | 业务动作 | 允许 | 拒绝 | 留痕 |
 |---|---|---|---|
 | 登记 | R3 本点；`Idempotency-Key`；唯一编号 | 非本点 `403`；重试耗尽 `409 NUMBER_RETRY_EXHAUSTED`；未配置字段 `422` | `CustodyRecord` + `CustodyEvent` + `AuditLog` |
-| 审核 | R3；非自审；三决定均创建 `ClaimReview` | 自审 `403`；无理由 `422`；重复 `409 REVIEW_DECIDED` | `ClaimReview` + `AuditLog` |
+| 审核 | R3；非自审；请求必带读取时的 version；三决定均创建 `ClaimReview` | 自审 `403`；无理由 `422`；重复 `409 REVIEW_DECIDED`；版本不符 `409 VERSION_CONFLICT` | `ClaimReview` + `AuditLog` |
 | 交付 | R3 本点；守卫 5 条 | `409 ALREADY_CLAIMED / HANDOVER_CONFLICT / BLOCKED_BY_DISPUTE / BLOCKED_BY_APPLICATION` | `HandoverRecord` + `CustodyEvent` + `AuditLog` |
 | 争议 | R3 发起；R4 裁定，`MAINTAIN` 保持 `OPEN` | 利益冲突 `403`；重复裁定 `409 ALREADY_RESOLVED` | `ClaimDispute` + `CustodyEvent` + `AuditLog` |
 | 处置 | R3 发起、R4 审批（异人）；规则已配置 | 同人 `403 SELF_APPROVAL_FORBIDDEN`；规则未配置 `422`；阻塞 `409` | `ItemDispositionRecord` + 审计 |

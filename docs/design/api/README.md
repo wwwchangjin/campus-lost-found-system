@@ -2,7 +2,7 @@
 
 第 15 周 · 2026-12-22 · 负责人：孟圣雨（API 接口设计）
 
-本目录是 API 接口的**正式契约**。设计理由与统一约定见 [API 接口设计与正式契约](../api-design.md)（v1.1）；逐端点的字段、必填、类型、响应结构与权限以本目录的 OpenAPI 文件为准。
+本目录是 API 接口的**正式契约**。设计理由与统一约定见 [API 接口设计与正式契约](../api-design.md)（v1.2）；逐端点的字段、必填、类型、响应结构与权限以本目录的 OpenAPI 文件为准。
 
 ## 1. 文件
 
@@ -32,8 +32,8 @@
 - **权限**：每个操作同时标注 `x-required-roles` 与中文说明；公开接口 `security: []`，`/files/{id}/content` 允许匿名或会话，按文件用途判定。
 - **错误**：HTTP 状态 + 业务 code 双层表达；422 返回字段级 `errors`；409 表示状态/并发冲突；503 表示审计或外部依赖失败；完整业务码清单见 [api-design.md §1.3](../api-design.md#13-统一错误模型)。
 - **枚举**：英文枚举以 [api-design.md §1.8](../api-design.md#18-枚举取值约定与-er--建模约定统一) 与 ER 设计为准（`SearchStatus`、`PublicationStatus`、`CustodyStatus`、`ClaimStatus`、`DisputeStatus`、`StorageVerificationStatus`、`FilePurpose`、`FileStatus`、`ItemTipStatus` 等）；`AccountStatus` 取值待 TBD，API 暂为 string。
-- **字段映射**：ER `display_name` ↔ API `displayName`；`previous_status` ↔ 管理响应 `previousStatus`；`file_object.status` ↔ 上传响应 `fileStatus`（软删后 `DELETED`）。
-- **并发**：`ClaimDetail.version` 供审核并发控制；审核请求可带 `version`，不一致 `409 VERSION_CONFLICT`。
+- **字段映射**：ER `display_name` ↔ API `displayName`（登录/当前会话必填，值可为 null）；`previous_status` ↔ 管理响应 `previousStatus`；`file_object.status` ↔ 上传响应 `fileStatus`（软删后 `DELETED`）。
+- **并发**：`ClaimDetail.version` 供审核并发控制；审核请求**必填**读取时的 `version`，不一致 `409 VERSION_CONFLICT` 且不新增审核记录；补证后版本递增。
 
 ## 4. 业务域与端点
 
@@ -68,10 +68,10 @@
 4. 非 GET 操作均带 `X-CSRF-TOKEN`；幂等操作均带 `Idempotency-Key`；
 5. 权限与错误码与 api-design.md §1.2、§1.3 及 ER/架构设计一致。
 
-**变更流程**：需求/ER/架构变化影响字段或错误码时，先改 `api-design.md` 与（或）相关模型，再同步 OpenAPI 两份文件，提 PR 由非作者评审；已进入开发的字段变更需记录到需求追溯矩阵与变更记录。评审签字后 v1.1 生效；后续版本按 v1.x 迭代。
+**变更流程**：需求/ER/架构变化影响字段或错误码时，先改 `api-design.md` 与（或）相关模型，再同步 OpenAPI 两份文件，提 PR 由非作者评审；已进入开发的字段变更需记录到需求追溯矩阵与变更记录。评审签字后 v1.2 生效；后续版本按 v1.x 迭代。
 
 ## 7. 来源
 
 - SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、技术选型；
 - [架构设计](../architecture-design.md)、[ADR-0001](../adr/0001-modular-monolith.md)、[ER 设计](../er-design.md)；
-- API 设计 v0.2（PR #65，宋新悦 review 通过并合并）、v1.0 修订（Issue #74，PR #77）与 v1.1 字段/枚举对齐修订（宋新悦二轮 Review 后续）。
+- API 设计 v0.2（PR #65，宋新悦 review 通过并合并）、v1.0 修订（Issue #74，PR #77）、v1.1 字段/枚举对齐修订与 v1.2 复审阻塞项修正（宋新悦二轮 Review 后续）。
