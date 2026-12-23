@@ -1,11 +1,13 @@
-# 校园失物招领与暂存认领系统——数据库设计（ER 草稿）
+# 校园失物招领与暂存认领系统——数据库设计（ER 联审稿）
 
-**课程阶段：** 第 14 周 · 概要设计
-**文档版本：** v0.1 草稿（未评审；已按 API v0.2 §1.8 对齐英文枚举）
+**课程阶段：** 概要设计与详细设计衔接
+**文档版本：** v0.2（待联审，基于 main@1b74958 及 API v1.0）
 **编写日期：** 2026-12-17
 **负责角色：** D · 数据库设计（ER 图、表结构、主外键与关联）
 **依据：** `docs/requirements/srs-v3.0.md`（FR-01～FR-25）、`docs/design/design-input-v0.1.md` §3、`models/class/class-diagram.drawio`（E-01～E-17）、`docs/process/uml-modeling-conventions.md`、`docs/design/api-design.md` §1.3～1.4、§1.8（英文枚举）
-**目标库：** PostgreSQL 16 · Flyway 迁移
+**目标库：** PostgreSQL 17 · Flyway 迁移
+
+[47 个接口的字段映射、迁移与验收](database-alignment.md) · [架构事务边界](architecture-design.md) · [ADR-0001](adr/0001-modular-monolith.md)
 
 ---
 
@@ -18,7 +20,7 @@
 3. **能由事实派生的状态不落冗余列**：不设「待接收」状态，未接收 = 不存在 `CustodyRecord`（与状态图 S01 一致）。
 4. **并发守卫靠约束而非代码自觉**：唯一约束 + `version` 列 + `WHERE status = ...` 条件更新。
 5. **时间统一 `timestamptz`，UTC 存储**（API §1.1）；**英文枚举取值以 API §1.8 为准**（见 §6）。
-6. **主键统一 UUID**，业务编号（`registration_no`、`application_no`）单独建唯一索引，不兼任主键，便于编号作废后重建。
+6. **实体主键采用 UUID，关联与幂等记录可用复合键**，业务编号（`registration_no`、`application_no`）单独建唯一索引，不兼任主键，登记号作废后也不得复用。
 
 ### 0.2 与类图的差异（需类图负责人确认）
 
@@ -79,7 +81,7 @@
 | T-21 | `notification_outbox` | 技术选型 §2 | 外部投递待办（新增，建议） |
 | T-22 | `moderation_record` | API #37 | 管理员核查/下架/恢复记录（新增，不伪造举报单） |
 | T-23 | `file_object` | API #45～#47 | 文件元数据（新增；公开图/证明材料统一，二进制在对象存储） |
-| T-24 | `post_image` | API #8/#12 | 寻物/招领公开配图关联（新增） |
+| T-24 | `post_image` | API #8/#10/#12 | 帖子及线索配图关联（新增） |
 | T-25 | `claim_dispute_claim` | API #18/#20 | 争议涉及申请关联（新增，多对多） |
 
 E-01～E-17 全部有对应表；新增 8 张表（T-03、T-04、T-20～T-25）均无对应分析类，需在类图或约定中补记，避免追溯矩阵出现孤儿表。
@@ -88,7 +90,7 @@ E-01～E-17 全部有对应表；新增 8 张表（T-03、T-04、T-20～T-25）�
 
 ## 3 ER 图
 
-图源见 [`models/data/er-diagram.mmd`](../../models/data/er-diagram.mmd)（Mermaid `erDiagram`，25 张表，主键/外键/唯一键直接标注在图上）。本文件不重复内嵌，避免出现两份图源。
+图源见 [`models/data/er-diagram.mmd`](../../models/data/er-diagram.mmd)（Mermaid `erDiagram`，25 张表，单列键见图，复合外键和部分唯一索引见下文）。本文件不重复内嵌，避免出现两份图源。
 
 > 渲染方式：粘贴到 mermaid.live 预览，或使用 IDE 的 Mermaid 插件打开 `.mmd` 文件。
 
@@ -105,6 +107,8 @@ E-01～E-17 全部有对应表；新增 8 张表（T-03、T-04、T-20～T-25）�
 | found_item_post_id | uuid | FK → found_item_post, UNIQUE, NULL | 现场登记可无招领信息 |
 | storage_location_id | uuid | FK → storage_location, NOT NULL | |
 | storage_place | varchar(64) | NULL | 内部库位（仅 R3/R4 内部读取，不进入公开投影；API #5 不返回） |
+| registrar_note / private_features | text | NULL | 登记备注和核验特征，仅内部 |
+| found_at / found_location | timestamptz / varchar | NULL | 现场登记快照，不覆盖原帖 |
 | category | item_category | NOT NULL | |
 | received_at | timestamptz | NOT NULL | 接收登记时刻，必然存在 |
 | registrar_id | uuid | FK → user_account, NOT NULL | |
@@ -125,6 +129,7 @@ E-01～E-17 全部有对应表；新增 8 张表（T-03、T-04、T-20～T-25）�
 | application_no | varchar(32) | NOT NULL, UNIQUE | |
 | custody_record_id | uuid | FK, NOT NULL | |
 | applicant_id | uuid | FK, NOT NULL | |
+| ownership_description | text | NOT NULL | 认领说明，限制读取 |
 | status | claim_status | NOT NULL | 待审核 / 需补充 / 通过 / 不通过 / 已失效 |
 | submitted_at | timestamptz | NOT NULL | |
 | version | integer | NOT NULL DEFAULT 0 | |
@@ -147,8 +152,11 @@ CREATE UNIQUE INDEX ux_claim_in_progress
 | handled_by | uuid | FK, NOT NULL |
 | handed_over_at | timestamptz | NOT NULL |
 | verification_method | varchar(32) | NOT NULL |
+| recipient_checked | boolean | NULL，未传不推断为真，显式 false 拒绝交付 |
+| second_confirm | boolean | NOT NULL CHECK (second_confirm IS TRUE) |
+| note | text | NULL，仅经手人员按权限读取 |
 
-`UNIQUE (custody_record_id)` 使「一件物品最多一次有效交付」在库层成立；并发第二笔直接 409，不需要应用层先查后写。
+`UNIQUE (custody_record_id)` 使「一件物品最多一次有效交付」在库层成立；应用仍需按 §7 锁定登记并复查。申请表加 `UNIQUE(application_id, custody_record_id)`，交付表以 `(claim_application_id, custody_record_id)` 复合外键引用，防止跨物品交付。
 
 ### 4.4 `notification`
 
@@ -175,13 +183,13 @@ CREATE UNIQUE INDEX ux_claim_in_progress
 | evidence_id | uuid | PK |
 | claim_application_id | uuid | FK, NULL |
 | custody_record_id | uuid | FK, NULL |
-| file_id | uuid | FK → file_object, **UNIQUE**, NULL | 文字证据可为空；对接 API #25 的 `fileId` |
+| file_id | uuid | FK → file_object, **UNIQUE**, NULL，文字证据可为空；对接 API #25 的 `fileId` |
 | type | evidence_type | NOT NULL |
 | description | text | NULL |
 | submitted_at | timestamptz | NOT NULL |
 
 ```sql
-CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
+CHECK (num_nonnulls(claim_application_id, custody_record_id) = 1)
 ```
 
 现场核验无申请时挂 `custody_record_id`；最终归属见 §8 TBD-02。`file_ref` 已改为 `file_id` 外键（原字符串无法表达用途、属主和存储状态，见 §4.9）。
@@ -235,20 +243,20 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | `file_object` | file_id | uuid | PK；`POST /files` 返回的 `fileId` |
 | `file_object` | owner_id | uuid | FK → user_account, NOT NULL |
 | `file_object` | purpose | file_purpose | NOT NULL；`PUBLIC_IMAGE` / `EVIDENCE`（对应 API #45） |
-| `file_object` | storage_key | varchar(255) | NOT NULL；对象存储 key，不对外返回 |
+| `file_object` | storage_key | varchar(255) | NOT NULL, UNIQUE；对象存储 key，不对外返回 |
 | `file_object` | mime_type | varchar(64) | NOT NULL |
 | `file_object` | size_bytes | bigint | NOT NULL；≤10 MB 由服务端校验 |
 | `file_object` | status | file_status | NOT NULL；`ACTIVE` / `DELETED`（软删除，API #47 仅未关联文件可删） |
 | `file_object` | created_at / deleted_at | timestamptz | NOT NULL / NULL |
 | `post_image` | image_id | uuid | PK |
 | `post_image` | file_id | uuid | FK → file_object, **UNIQUE**, NOT NULL |
-| `post_image` | target_type | varchar(16) | NOT NULL；`LOST_POST` / `FOUND_POST`（CHECK；多态 target，无 FK） |
+| `post_image` | target_type | varchar(16) | NOT NULL；`LOST_POST` / `FOUND_POST` / `ITEM_TIP`（CHECK；多态 target，无 FK） |
 | `post_image` | target_id | uuid | NOT NULL |
 | `post_image` | sort_order | int | NOT NULL DEFAULT 0 |
 | `post_image` | created_at | timestamptz | NOT NULL |
 
 - `PUBLIC_IMAGE` 与 `EVIDENCE` 仅由 `purpose` 区分，物理分桶按用途；证明材料访问经 API #46 服务端代理逐次审计。
-- 公开配图入公开投影前需关联信息已公开（API #46）；`ownership_evidence.file_id` 与 `post_image.file_id` 均引用 `file_object`。
+- 线索图片继承 #11 的权限，禁止经 #46 匿名读取。帖子图片入公开投影前需关联信息已公开（API #46）；`ownership_evidence.file_id` 与 `post_image.file_id` 均引用 `file_object`。
 
 ### 4.10 `claim_dispute` 涉及申请与裁定枚举
 
@@ -265,7 +273,37 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 
 ---
 
-## 5 关系与基数（对照类图 18 条关联 + API 新增 7 条）
+### 4.11 补充字段与关联约束
+
+除另有标注外，ER 图中实体 ID 为 uuid 主键，外键默认禁止级联删除。created_at、updated_at 在含这些列的表中均非空，由服务端维护。历史记录只追加。以下列与图源同名。
+
+| 表 | 字段及存储规则 |
+|---|---|
+| user_account | notification_channels jsonb NULL，#32 按渠道保存布尔偏好，仅接受契约键，缺省不推定外部同意。R3 本点范围由授权模块提供，缺少有效点位映射时拒绝操作，映射来源待联审 |
+| lost_item_post | contact_visibility varchar NULL，缺省隐藏。version int NOT NULL DEFAULT 0，修改、下架及恢复均递增 |
+| found_item_post | category varchar NOT NULL，分类与登记共用词表。private_features text NULL，禁止公开 |
+| item_tip | lost_item_post_id、submitted_by 分别引用帖子和账户，status varchar NOT NULL DEFAULT 'NEW'。配图按 target_type、target_id、sort_order 查询 |
+| claim_review | reviewed_version int NOT NULL，记录审核前的申请版本。UNIQUE(claim_application_id, reviewed_version) 限制每轮一个决定 |
+| claim_dispute | reason text NOT NULL，description text NULL。selected_claim_id uuid 仅 APPROVE_ONE 时必填。复合外键 (dispute_id, selected_claim_id) 引用 claim_dispute_claim 主键，创建时先写争议再写范围，裁定时才选择 |
+| item_disposition_record | initiated_at timestamptz NOT NULL，reason text NULL 为审批理由。审批前 approver_id、processed_at 为空，审批后均非空，approver_id 不得等于 initiator_id |
+| idempotency_key | actor_id uuid NOT NULL 引用账户，target_key varchar NOT NULL，request_hash varchar(64) NOT NULL。result_id uuid、response_status int、response_body jsonb 仅事务内占位时可空，提交前填齐。expires_at timestamptz 在期限未定时允许为空 |
+| notification_outbox | 可选，notification_id uuid NOT NULL UNIQUE 引用 notification，attempts int NOT NULL DEFAULT 0，next_attempt_at timestamptz 非空，last_error text NULL 只保留脱敏摘要 |
+
+### 4.12 检索索引建议
+
+```sql
+CREATE INDEX ix_lost_search ON lost_item_post (search_status, category, lost_at DESC, post_id);
+CREATE INDEX ix_found_search ON found_item_post (publication_status, category, found_at DESC, post_id);
+CREATE INDEX ix_image_target ON post_image (target_type, target_id, sort_order);
+CREATE INDEX ix_event_history ON custody_event (custody_record_id, occurred_at, event_id);
+CREATE INDEX ix_claim_guard ON claim_application (custody_record_id, status);
+CREATE INDEX ix_dispute_guard ON claim_dispute (custody_record_id) WHERE status = 'OPEN';
+CREATE INDEX ix_notification_inbox ON notification (recipient_id, created_at DESC);
+```
+
+地点、描述的包含查询须用合成数据检查执行计划，以上 B-tree 仅支持相应前缀过滤与排序。关键词只查公开列。
+
+## 5 关系与基数
 
 | 类图 | 左 | 右 | 实现方式 |
 |---|---|---|---|
@@ -276,7 +314,8 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | E5 | FoundItemPost 0..1 | CustodyRecord 0..1 | `custody_record.found_item_post_id` UNIQUE NULL |
 | E6 | StorageLocation 1 | CustodyRecord 0..* | `custody_record.storage_location_id` NOT NULL（API #14 必填） |
 | E7 | CustodyRecord 1 | ClaimApplication 0..* | `claim_application.custody_record_id` |
-| E8 | ClaimApplication 1 | OwnershipEvidence 0..* | `ownership_evidence.claim_application_id` |
+| E8 | ClaimApplication 0..1 | OwnershipEvidence 0..* | `ownership_evidence.claim_application_id` |
+| 新增 | CustodyRecord 0..1 | OwnershipEvidence 0..* | 与 E8 二选一，见 §4.5 |
 | E9 | ClaimApplication 1 | ClaimReview 0..* | `claim_review.claim_application_id` |
 | E10 | ClaimApplication 0..1 | HandoverRecord 0..1 | `handover_record.claim_application_id` UNIQUE NULL |
 | E11 | CustodyRecord 1 | HandoverRecord 0..1 | `handover_record.custody_record_id` UNIQUE |
@@ -291,7 +330,7 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 | 新增 | ContentReport 0..1 | ModerationRecord 0..1 | `moderation_record.report_id` UNIQUE NULL |
 | 新增 | UserAccount 1 | FileObject 0..* | `file_object.owner_id` |
 | 新增 | FileObject 0..1 | OwnershipEvidence 0..1 | `ownership_evidence.file_id` UNIQUE NULL（文字证据可为空） |
-| 新增 | FileObject 0..1 | PostImage 0..1 | `post_image.file_id` UNIQUE（公开配图；`target_type + target_id` 多态指向信息，无 FK） |
+| 新增 | FileObject 1 | PostImage 0..1 | `post_image.file_id` UNIQUE（公开配图；`target_type + target_id` 多态指向信息，无 FK） |
 | 新增 | ClaimDispute 1 | ClaimDisputeClaim 0..* | `claim_dispute_claim.dispute_id` |
 | 新增 | ClaimApplication 1 | ClaimDisputeClaim 0..* | `claim_dispute_claim.claim_application_id` |
 
@@ -332,7 +371,7 @@ CHECK (claim_application_id IS NOT NULL OR custody_record_id IS NOT NULL)
 -- 多态引用目标类型
 CHECK (content_report.target_type IN ('LOST_POST', 'FOUND_POST'))
 CHECK (moderation_record.target_type IN ('LOST_POST', 'FOUND_POST'))
-CHECK (post_image.target_type IN ('LOST_POST', 'FOUND_POST'))
+CHECK (post_image.target_type IN ('LOST_POST', 'FOUND_POST', 'ITEM_TIP'))
 CHECK (moderation_record.source IN ('PATROL', 'REPORT_REVIEW', 'OTHER'))
 
 -- 争议状态与裁定时间/动作
@@ -343,10 +382,10 @@ CHECK (claim_dispute.resolution_code IN ('MAINTAIN', 'REJECT_ALL', 'APPROVE_ONE'
 PRIMARY KEY (claim_dispute_claim.dispute_id, claim_dispute_claim.claim_application_id)
 
 -- 人工操作审计必须有操作人（系统事件 action 以 SYSTEM_ 开头）
-CHECK (audit_log.actor_id IS NOT NULL OR audit_log.action LIKE 'SYSTEM_%')
+CHECK (audit_log.actor_id IS NOT NULL OR left(audit_log.action, 7) = 'SYSTEM_')
 
--- 证据：归属对象（claim 或 custody）至少一个
-CHECK (ownership_evidence.claim_application_id IS NOT NULL OR ownership_evidence.custody_record_id IS NOT NULL)
+-- 证据：归属对象（claim 或 custody）恰好一个
+CHECK (num_nonnulls(claim_application_id, custody_record_id) = 1)
 
 -- 文件/配图关联唯一
 UNIQUE (ownership_evidence.file_id)
@@ -363,15 +402,48 @@ UNIQUE (moderation_record.report_id)
 
 ## 7 事务与并发
 
-| 场景 | 做法 |
+### 7.1 幂等与恢复（HLD-02、03 联审方案）
+
+适用 #14、#20、#21、#26、#29、#35。采用 PostgreSQL 17 READ COMMITTED，每次请求先检查当前授权。所有路径按幂等记录、登记、相关申请（按 ID 排序）、文件的顺序获取所需锁，禁止反向获取。人工核对和外部调用在事务外完成。
+
+1. 主键为 (idem_key, endpoint)，endpoint 包含方法和路由模板。actor_id 来自已认证账户，target_key 为实际路径对象 ID，集合创建用固定集合名。request_hash 保存规范化请求体和影响行为的查询参数的 SHA-256 十六进制值，固定键序、保留数组顺序，区分空值与省略。#14 的点位和可选帖子参与摘要。
+2. 在业务事务内用 INSERT ... ON CONFLICT DO NOTHING RETURNING 占位。未获得占位时，等待竞争事务结束后用下一条 SELECT ... FOR UPDATE 读取已提交结果。核对当前权限、操作者、目标和摘要，再决定是否回放，先于已领取等可变状态判断。无权访问时按接口拒绝，其他请求不一致返回 409 IDEMPOTENCY_CONFLICT，均不泄露原结果。
+3. 首次执行在同一事务写入业务结果 ID（如登记或交付主键）、原 HTTP 状态及允许返回的 JSON 快照。结果字段未填齐则回滚。只在提交成功后发送响应。断线重试直接回放，禁止按当前可变状态重新拼装。失败回滚释放占位。提交结果不明时先用同键核实，禁止换键重做。
+4. 到期策略待 TBC-10 联审。期限未确定前不自动清理。过期键禁止自动重新执行，保留去重依据并核对原业务记录。限制快照读取，禁止存储令牌和证明材料。
+
+### 7.2 同一登记的串行复查
+
+登记用 INSERT ... ON CONFLICT (registration_no) DO NOTHING RETURNING record_id，只对编号冲突换号，重试上限暂按 3 次。关联帖唯一冲突单独处理。登记、接收经手、审计和幂等结果一起提交，耗尽返回 409 NUMBER_RETRY_EXHAUSTED。无帖登记跳过拾得者回执。
+
+创建申请、补证、审核、争议发起与复核、处置发起与审批、核验及交付均先锁对应登记，再读取最新关联状态。每条写路径都复查本点或本人权限，确认子记录属于该登记。
+
+```sql
+SELECT status, version FROM custody_record WHERE record_id = ? FOR UPDATE;
+-- 仅 #21 在以下全部条件通过后执行
+UPDATE custody_record SET status = 'CLAIMED', version = version + 1, updated_at = now()
+ WHERE record_id = ? AND status = 'IN_STORAGE' AND version = ?;
+```
+
+- **交付**。工作人员实际交接并二次确认后提交。锁内要求本点 R3、已入库、同一申请已通过或有效现场核验、无未结争议、无其他阻塞申请、secondConfirm=true。核验通过本身不改库存。仅更新一行才写交付、经手与审计。竞争失败或交付唯一冲突回滚并返回 409 HANDOVER_CONFLICT，已领取后另发新请求返回 409 ALREADY_CLAIMED。结果不明先核对原交付，数据库回滚无法撤销线下交接。
+- **审核**。禁止自审。下列更新绑定审核人看到的版本，成功后以旧版本追加 claim_review 及审计。零行时同轮已有决定返回 409 REVIEW_DECIDED，其他版本不符返回 409 VERSION_CONFLICT。NEED_MORE 仅在本人补证成功后转回 PENDING 并递增版本。v1.0 缺请求版本，需补充轮次来源后才能保证跨轮安全。
+- **争议**。在锁内校验全部 claimIds 属于本登记，写关联并冻结。MAINTAIN 保持 OPEN、DISPUTED，结案时间为空。APPROVE_ONE 必须选范围内申请，REJECT_ALL 不选。裁定、相关申请版本和状态、经手与审计同事务写入，保留每次裁定历史于审计。未结争议始终阻断交付与处置。撤回不自动解冻。
+- **处置**。R3 发起时记录规则版本和待审批事实。另一名 R4 审批时再查期限、规则和阻塞项。仅待审批可处理，通过才写 DISPOSED、版本、经手及审计，驳回保留库存状态。
+
+```sql
+UPDATE claim_application SET status = ?, version = version + 1, updated_at = now()
+ WHERE application_id = ? AND custody_record_id = ? AND status = 'PENDING'
+   AND version = ? RETURNING version;
+```
+
+### 7.3 其他事务边界
+
+| 操作 | 约束 |
 |---|---|
-| 登记编号冲突 | 唯一约束 + 服务端重试 ≤3 次；失败整体回滚，不写成功回执与经手 |
-| 交付 | `UPDATE custody_record SET status='CLAIMED', version=version+1 WHERE record_id=? AND status='IN_STORAGE' AND version=?`；影响行数 0 即 409 |
-| 发起争议 / 处置 | 同法条件更新 + 行锁 `SELECT ... FOR UPDATE` |
-| 审核决定 | 先执行 `UPDATE claim_application SET status=?, version=version+1 WHERE application_id=? AND status IN ('PENDING','NEED_MORE')`，影响行数 0 即 409 `REVIEW_DECIDED`（并复查 `claim_review` 是否已有决定）；成功后再 `INSERT claim_review`，同一事务写审计。并发测试：两条审核并发提交，只允许一条成功，另一条返回 409 |
-| 幂等 | 主键 `(idem_key, endpoint)`；`endpoint` 用路由模板（如 `/claims/{id}/review`），不计查询参数；`request_hash` 为 SHA-256 十六进制（`varchar(64)`）；`response_status/response_body` 在业务事务成功提交后写入，重复请求回放原响应；`expires_at` 到期后清理，保留时长待定 |
-| 文件删除 | `DELETE /files/{id}`（API #47）仅当 `status='ACTIVE'` 且未被 `ownership_evidence.file_id`、`post_image.file_id` 引用时置 `DELETED` + `deleted_at`；已引用返回 409 |
-| 审计 | 与业务写入同一事务；失败则整体回滚（API §1.3 的 503）；人工操作类 `actor_id` 必填，系统事件 `action` 以 `SYSTEM_` 开头 |
+| 帖子维护与治理 | 锁目标，校验本人及版本，治理时在同事务记录原状态、可见性、相关举报结果与审计。缺原状态拒绝恢复 |
+| 角色调整 | 锁 R4 角色行后重查管理员数量，拒绝撤销最后一个管理员，记录变更前后值与理由 |
+| 文件关联和删除 | 两条路径均先锁 file_object，再查属主、用途、ACTIVE 与两张引用表。已引用删除返回 409，未引用软删同时设置 deleted_at，返回 204。已删除禁止读取及关联 |
+| 审计与材料 | 必要审计失败返回 503 AUDIT_FAILED，业务整体回滚。每次证明预览、下载、Range 请求重新授权并提交访问审计后才代理读取 |
+| 通知 | 业务成功提交后按开关独立处理。站内记录、外部待办与外部发送隔离，失败不改变原业务结果。按事件、接收人、渠道去重，重试前重查授权、偏好与适用状态 |
 
 ---
 
@@ -380,12 +452,12 @@ UNIQUE (moderation_record.report_id)
 | 编号 | 问题 | 影响 | 临时处理 |
 |---|---|---|---|
 | TBD-01 | 校园身份映射字段与认证来源（TBC-01） | `user_account` 可能需加 `external_subject`；`display_name` 是否必填与匿名规则待 TBC-01 确认（API 返回 `name`，已加可空 `display_name`；若确认不收集姓名，需同步删除 API 的 `name` 字段） | 先留 `campus_identity_key` + 可空 `display_name` |
-| TBD-02 | 现场核验无申请时证据/审核挂谁（X06） | `ownership_evidence`、`claim_review` 是否加 `custody_record_id` | 证据表先加可空 FK，审核表暂不加 |
+| TBD-02 | 现场核验无申请时证据/审核挂谁（X06） | `ownership_evidence`、`claim_review` 是否加 `custody_record_id` | 证据二选一，现场决定候选见联审记录 |
 | TBD-03 | 权限存关联表还是数组 | `role_permission` 是否存在 | 暂按关联表设计 |
 | TBD-04 | 举报与审计的多态引用是否要强一致 | 可能改为多张关联表 | 暂用 `target_type + target_id` |
 | TBD-05 | 保留期与匿名化（TBC-10） | `audit_log`、`ownership_evidence` 字段与归档 | 暂不设分区与清理任务 |
 | TBD-06 | `item_tip.status` 取值 | 枚举未定（API #10 仅给 `NEW`） | 先取 `NEW`，其余待确认 |
-| TBD-07 | 是否引入 `notification_outbox` | 外部投递可靠性与重试 | 建议保留，待架构评审 |
+| TBD-07 | 是否引入 `notification_outbox` | 外部投递可靠性与重试 | 默认关闭，提交后独立处理 |
 | TBD-08 | 申请唯一性范围 | 「进行中」是否含「需补充」 | 暂按两者都算进行中 |
 | TBD-09 | `moderation_record` 未在类图对应（E-16 只覆盖举报） | 类图/建模约定需补记，或改为写入 `audit_log.detail` | 先按独立表设计，对应 API #37 `moderationId` |
 | TBD-10 | 处置记录独立 `status` 与审批/执行拆分（设计输入「审批与执行拆分尚待确认」） | `item_disposition_record.status` 取值与迁移 | 暂按 API #28/#29 的 `PENDING_APPROVAL/DISPOSED/REJECTED` |

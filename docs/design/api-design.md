@@ -117,7 +117,8 @@
 | `POST /claims/{id}/review`（审核） | 必填 | 同一决定重复提交幂等；不同决定返回 `409 REVIEW_DECIDED` |
 | `POST /disputes/{id}/resolve`、`POST /dispositions/{id}/approve`、`POST /reports/{id}/resolve` | 必填 | 同上；重复提交返回原结果；状态不允许返回 `409` |
 
-- 同一登记上的交付、发起争议、发起处置**串行复查**：数据库行锁或版本条件（`version` / `WHERE status = ...`）+ 唯一约束。
+- 同一登记上的申请、补证、审核、争议、交付和处置均先锁登记，再复查状态与关联，结合版本条件和唯一约束防止重复写入。
+- 同键重放先校验当前授权、操作者、实际目标及请求内容。数据库侧拟在业务事务内保存原结果，详见 [ER §7](er-design.md) 和[联审记录](database-alignment.md)。
 - 任一必要写入失败（交付记录、经手、审计）则**整体回滚**，冲突方不得留下成功经手事实。
 - 并发交付只有一次成功；失败方 `409 HANDOVER_CONFLICT`，`data = { "existingHandoverAt": "…", "handedOverBy": "…" }`（不含私密信息）。
 - 登记编号重试与请求绑定：同一 `Idempotency-Key` 重放不产生第二次登记；重试耗尽时不写 `CustodyEvent`。
@@ -398,7 +399,7 @@
 - 服务端生成 `registrationNo`（`LF-YYYYMMDD-NNNN`），唯一、不可改、不可复用。
 
 成功：`201 { recordId, registrationNo, status: "IN_STORAGE", receivedAt, storageLocationId }`；同时写 `CustodyEvent(接收)` 与 `AuditLog`。
-错误：`409 NUMBER_RETRY_EXHAUSTED`（重试 ≤3 次仍冲突；不落库、不发成功回执）；`422 VALIDATION_FAILED`；`403 OUT_OF_SCOPE`（非本点）；`401`；`503 DEPENDENCY_UNAVAILABLE`（审计写入失败，整体回滚）。
+错误：`409 NUMBER_RETRY_EXHAUSTED`（重试 ≤3 次仍冲突；不落库、不发成功回执）；`422 VALIDATION_FAILED`；`403 OUT_OF_SCOPE`（非本点）；`401`；`503 AUDIT_FAILED`（审计写入失败，整体回滚）。
 
 #### GET /custody-records（#15，R3 本点 / R4）
 
@@ -586,7 +587,7 @@
 |---|---|---|
 | `POST /files`（#45） | R2/R3/R4 | `multipart`：`file`、`purpose`（`PUBLIC_IMAGE` / `EVIDENCE`）。返回 `{ fileId, purpose }`；`EVIDENCE` 进私有桶；`PUBLIC_IMAGE` 需属主，公开前仅本人/工作人员可见 |
 | `GET /files/{id}/content`（#46） | 公开图：R1（仅在关联信息已公开后）；材料：R3/R4 且**逐次**鉴权+审计 | 服务端代理预览/下载（`disposition=inline` 或 `attachment`，支持 `Range` 续传）。**每次请求重新鉴权并先写审计，成功后才读取私有桶返回内容**；失败 `503 AUDIT_FAILED` 不返回内容；不签发独立可用的存储 URL；材料响应 `Cache-Control: no-store` |
-| `DELETE /files/{id}`（#47） | 本人（未关联文件） | 已关联到信息/申请的文件不能删，只能由业务解绑或作废 |
+| `DELETE /files/{id}`（#47） | 本人（未关联文件） | 成功 `204` 无响应体，已被帖子、线索或证据引用返回 `409` |
 
 ### 3.13 管理与审计
 

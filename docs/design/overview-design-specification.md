@@ -43,7 +43,7 @@
 | 前端 | Vue 3、TypeScript、Vite、Element Plus；兼容移动浏览器 |
 | 接入 | Nginx、HTTPS、前端与 /api/v1 同源；Cookie 会话、CSRF |
 | 后端 | Java 21、Spring Boot 4.2、Maven、Spring MVC、Spring Security、Spring JDBC |
-| 数据 | PostgreSQL + Flyway；架构/ADR 写 PostgreSQL 17，ER 文档写 16，需统一实际目标版本（HLD-01） |
+| 数据 | PostgreSQL 17 + Flyway（HLD-01） |
 | 文件存储 | S3 兼容私有存储；ADR 计划以 SeaweedFS 单节点演示，数据库保存元数据及引用 |
 | 契约与运维 | REST、OpenAPI 3、springdoc 3.3，Docker Compose、持久化卷、GitHub Actions、JUnit、Testcontainers；初始化时核对组件兼容性与具体版本 |
 
@@ -72,7 +72,7 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 
 ### 3.1 ER 图
 
-**ER 原图：** [models/data/er-diagram.mmd](../../models/data/er-diagram.mmd)，以 [数据库设计说明](er-design.md) 为字段及约束的解释来源（[PR #69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) 已经组内批准合并）。本版 ER 经评审修订后包含 25 张表、36 条图示关系，覆盖 E-01～E-17，并补充 8 张关联或基础设施表。附录 A 为来源基线的原图展示，不另行定义数据模型。
+**ER 原图：** [models/data/er-diagram.mmd](../../models/data/er-diagram.mmd)，以 [数据库设计说明](er-design.md) 为字段及约束的解释来源（[PR #69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) 已经组内批准合并）。[ER v0.2 联审稿](database-alignment.md) 保留 25 张表，图示关系更新至 39 条。附录 A 与联审图源同步，新增方案待复审。
 
 ### 3.2 数据域与表清单
 
@@ -93,7 +93,7 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 | --- | --- | --- |
 | 招领帖与暂存登记 | custody_record.found_item_post_id 可空且唯一；点位外键必填；registration_no 唯一、不可改、不可复用 | 允许无招领帖登记；发布不能等同接收 |
 | 认领申请 | 每份申请指向一份登记；(custody_record_id, applicant_id) 在 PENDING/NEED_MORE 上建立部分唯一索引（范围待核） | 同一人对同一物品至多一份进行中申请 |
-| 归属证据 | claim_application_id、custody_record_id 至少一项非空；file_id 可空并引用 file_object | 文字材料与文件材料均可记录；现场核验的最终审核关系仍待 X06 |
+| 归属证据 | claim_application_id、custody_record_id 联审方案要求恰好一项非空；file_id 可空并引用 file_object | 文字材料与文件材料均可记录；现场核验的最终审核关系仍待 X06 |
 | 交付记录 | custody_record_id 非空且 UNIQUE；claim_application_id 可空且唯一 | 每份暂存登记至多一笔有效交付，现场交付无需伪造申请 |
 | 争议涉及申请 | claim_dispute_claim 关联争议与相关申请；争议状态与 resolved_at 一致 | 保留争议范围及裁定依据 |
 | 通知记录 | (event_id, recipient_id, channel) 唯一（X12 候选口径） | 区分站内和外部渠道，重试不新建重复事实 |
@@ -139,7 +139,7 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 | #21 POST /custody-records/{id}/handover | R3 本点；Idempotency-Key、可空 claimId、verificationMethod、recipientChecked、secondConfirm 等 | 201 handoverId、custodyRecordId、CLAIMED、handedOverAt、handedOverBy | 409 ALREADY_CLAIMED/HANDOVER_CONFLICT/BLOCKED_BY_DISPUTE/BLOCKED_BY_APPLICATION、422 NOT_VERIFIED、503 AUDIT_FAILED |
 | #45 POST /files | R2/R3/R4；file、purpose | fileId、purpose | 仅保存成功后确认材料上传成功 |
 | #46 GET /files/{id}/content | 按用途授权；ID、disposition、可选 Range | 文件内容；证据需逐次审计 | 503 AUDIT_FAILED；鉴权或审计失败无材料/链接 |
-| #47 DELETE /files/{id} | 本人；仅未关联文件 | 成功响应待正式契约补充 | ER §7 明确已引用 409，API 需补业务码和成功响应 |
+| #47 DELETE /files/{id} | 本人；仅未关联文件 | 204 无响应体 | 已引用 409，业务码待确认 |
 | #39 PUT /admin/users/{id}/roles | R4；roles、reason | 200 userId、roles；写角色变更审计 | 409 LAST_ADMIN |
 
 > 以上仅是核心接口摘要，完整字段及异常见 [API §3](api-design.md#3-端点详述)、[API §1.3](api-design.md#13-统一错误模型)。无线上申请的现场核验记录如何创建、关联、读取仍待 X06 决定，不能仅凭客户端传入的 verificationMethod 或布尔字段认定已核验。
@@ -204,15 +204,15 @@ flowchart TD
 
 | 编号 | 当前证据与待决问题 | 建议处理 / 责任人 | 定稿影响 |
 | --- | --- | --- | --- |
-| HLD-01 | 架构 §1/ADR 采用 PostgreSQL 17；ER 首页写 16 | 徐千顺、宋新悦统一目标版本（建议以 ADR 为起点），核对迁移、镜像与测试环境 | 部署与数据设计版本 |
-| HLD-02 | 架构 v0.2 §3.3 已说明当前授权、操作者、真实对象及请求内容隔离；ER §7 的 key + 路由模板未完整表达隔离 | 宋新悦、孟圣雨联审持久化约束与当前授权；不同操作者或对象不得取得原响应 | 幂等契约 |
-| HLD-03 | ER §7 在业务提交后保存响应，API §1.4 要求同一键返回原结果；两步间宕机存在设计缺口 | 徐千顺、宋新悦、孟圣雨约定同事务持久化或从持久业务事实重建响应，明确恢复和过期处理 | 交付契约 |
-| HLD-04 | API v1.0 §1.3 审计失败为 503 AUDIT_FAILED，但 #14 写 DEPENDENCY_UNAVAILABLE；OpenAPI #47 已声明 204 和已关联文件 409，Markdown §3.12 仍缺对应数字口径 | 孟圣雨核对审计错误码及 #47 的 Markdown / OpenAPI / ER 一致性；正式契约已入库，剩余问题待联审 | API 一致性 |
+| HLD-01 | 架构、ADR 和 ER 已统一 PostgreSQL 17 | 核对迁移、镜像与测试环境 | 部署与数据设计版本 |
+| HLD-02 | ER §7.1 增加操作者、目标和请求摘要校验 | 联审当前授权与重放隔离 | 幂等契约 |
+| HLD-03 | ER §7.1 提议业务事务内保存响应快照 | 联审恢复和过期处理 | 交付契约 |
+| HLD-04 | API #14 同步 503 AUDIT_FAILED，#47 同步 204 和 409 | 已引用文件业务码待定 | API 一致性 |
 | HLD-05 | API #1 提到校园认证故障后的白名单回退；架构要求获事先授权并独立验证 | 徐千顺、孟圣雨明确批准条件、环境隔离及未获批准的拒绝路径 | 认证安全 |
-| X06 | ER §4.5 允许 ownership_evidence.claim_application_id 可空，现场证据可只关联 custody_record_id；附录 A / 原 ER 图的 CLAIM_APPLICATION → OWNERSHIP_EVIDENCE 关系却要求每条证据恰好关联一份申请。另 claim_review 及 API 审核仍以 claimId 为主，现场核验决定缺少最终承载结构 | 王长今协调业务决策，宋新悦与孟圣雨、徐千顺统一记录结构、关联、核验接口及权限；原图由数据库负责人在裁决后修订。现场路径不得伪造线上申请；本次仅登记图文差异，不提前确定表结构 | 现场核验定稿 |
+| X06 | 证据可仅关联登记，现场决定候选方案见数据库联审记录 | 联审核验记录、接口与权限，不得伪造申请 | 现场核验定稿 |
 | X08 | API #21 暂以 PENDING/NEED_MORE 为阻塞集合，实际规则待裁决 | 共同核对争议冻结、复查守卫、有效申请分类与已处置拒绝；不以临时值代替最终规则 | 交付定稿 |
 | X09 | 争议维持、撤回、裁定及申请终态约束尚有待裁决分支 | 王长今协调需求复核，宋新悦和孟圣雨统一状态迁移、历史及权限 | 扩展功能定稿 |
-| X12 / ER TBD-07 | ER §5 E17 允许通知由交付、争议等业务事件触发，notification.event_id 指向业务事件而非申请；附录 A / 原 ER 图的 CLAIM_APPLICATION → NOTIFICATION 关系却要求每条通知恰好关联一份申请。ER/API 暂按事件、接收人、渠道分记录，D11 仍有旧表达；outbox 是否采用待确认 | 宋新悦与孟圣雨、徐千顺共同核对事件来源、可选申请关联、原图基数及通知粒度；不得为非申请事件伪造申请。原图与投递机制在裁决后各自修订，保持核心业务与通知失败隔离 | 通知功能定稿 |
+| X12 / ER TBD-07 | 申请与通知改为可选逻辑关联 | 核对 D11 及投递待办方案 | 通知功能定稿 |
 | HLD-06 | ADR 仅 #67 六项已 Accepted，#73 四项补充提案仍待联审；API v1.0 已入库但仍待评审签字；ER、需求及概要设计的课堂签字凭证另行登记 | 各负责人根据真实评审结论更新状态；王长今登记整合稿复审与课堂签字，需求签字另在 #62 留档 | 文档正式签署 |
 
 其他 X/TBC/TBD 条目继续沿用 [模型一致性记录](../reviews/model-consistency.md)、[ER §8](er-design.md#8-待确认事项) 及 SRS，不因本表未列出而默认关闭。
@@ -265,13 +265,11 @@ flowchart TD
 
 ## 附录 A. 数据库 ER 图（现有图源快照）
 
-下图为 [PR #69](https://github.com/wwwchangjin/campus-lost-found-system/pull/69) 合并后 ER 原图的展示快照，图形定义保持不变，仅同步目录注释。唯一维护入口为 [models/data/er-diagram.mmd](../../models/data/er-diagram.mmd)，后续从该图源生成预览；发布含内嵌快照的版本前必须核对快照与独立图源是否一致。
-
-**图文差异说明（见 §7 X06、X12）：** 快照中 CLAIM_APPLICATION 与 OWNERSHIP_EVIDENCE、NOTIFICATION 均画为申请端恰好一份，与 ER §4.5 的证据仅关联登记路径及 §5 E17 的非申请业务事件通知不一致。两条线均保留为原图快照，不视作已裁决设计；不得为无申请核验或非申请业务事件伪造申请。待数据库负责人协调裁决并更新独立图源后，同步快照。
+下图与 [ER v0.2 图源](../../models/data/er-diagram.mmd) 一致，X06、X12 的决定与投递方案仍待联审。
 
 ```mermaid
 erDiagram
-    %% 校园失物招领与暂存认领系统 ER 图（草稿 v0.1）
+    %% 校园失物招领与暂存认领系统 ER 图（联审稿 v0.2）
     %% 依据：SRS v3.0 §7、docs/design/design-input-v0.1.md §3、models/class/class-diagram.drawio（E-01～E-17）、docs/design/api-design.md §1.8（英文枚举）
     %% 主键 PK / 外键 FK / 唯一 UK；多态引用（type+id）不建外键，见 docs/design/er-design.md §4.6
 
@@ -282,6 +280,7 @@ erDiagram
         account_status status
         timestamptz created_at
         timestamptz updated_at
+        jsonb notification_channels
     }
 
     ROLE {
@@ -322,6 +321,8 @@ erDiagram
         search_status previous_status
         timestamptz created_at
         timestamptz updated_at
+        varchar contact_visibility
+        int version
     }
 
     FOUND_ITEM_POST {
@@ -335,6 +336,7 @@ erDiagram
         publication_status previous_status
         timestamptz created_at
         timestamptz updated_at
+        item_category category
     }
 
     CUSTODY_RECORD {
@@ -350,6 +352,10 @@ erDiagram
         int version
         timestamptz created_at
         timestamptz updated_at
+        text registrar_note
+        text private_features
+        timestamptz found_at
+        varchar found_location
     }
 
     CUSTODY_EVENT {
@@ -371,6 +377,7 @@ erDiagram
         int version
         timestamptz created_at
         timestamptz updated_at
+        text ownership_description
     }
 
     OWNERSHIP_EVIDENCE {
@@ -387,7 +394,7 @@ erDiagram
         uuid file_id PK
         uuid owner_id FK
         file_purpose purpose
-        varchar storage_key
+        varchar storage_key UK
         varchar mime_type
         bigint size_bytes
         file_status status
@@ -411,6 +418,7 @@ erDiagram
         review_decision decision
         text reason
         timestamptz reviewed_at
+        int reviewed_version
     }
 
     HANDOVER_RECORD {
@@ -420,6 +428,9 @@ erDiagram
         uuid handled_by FK
         timestamptz handed_over_at
         varchar verification_method
+        boolean recipient_checked
+        boolean second_confirm
+        text note
     }
 
     CLAIM_DISPUTE {
@@ -432,6 +443,9 @@ erDiagram
         text resolution
         timestamptz opened_at
         timestamptz resolved_at
+        text reason
+        text description
+        uuid selected_claim_id FK
     }
 
     CLAIM_DISPUTE_CLAIM {
@@ -449,6 +463,8 @@ erDiagram
         varchar method
         disposition_status status
         timestamptz processed_at
+        text reason
+        timestamptz initiated_at
     }
 
     NOTIFICATION {
@@ -524,11 +540,14 @@ erDiagram
         jsonb response_body
         timestamptz created_at
         timestamptz expires_at
+        uuid actor_id FK
+        varchar target_key
+        uuid result_id
     }
 
     NOTIFICATION_OUTBOX {
         uuid outbox_id PK
-        uuid notification_id FK
+        uuid notification_id FK,UK
         int attempts
         timestamptz next_attempt_at
         text last_error
@@ -562,12 +581,15 @@ erDiagram
     CUSTODY_RECORD ||--o{ ITEM_DISPOSITION_RECORD : "逾期处置"
     CLAIM_DISPUTE ||--o{ CLAIM_DISPUTE_CLAIM : "涉及申请"
     CLAIM_APPLICATION ||--o{ CLAIM_DISPUTE_CLAIM : "被争议"
-    CLAIM_APPLICATION ||--o{ OWNERSHIP_EVIDENCE : "提交证据"
+    CLAIM_APPLICATION |o--o{ OWNERSHIP_EVIDENCE : "提交证据"
     CLAIM_APPLICATION ||--o{ CLAIM_REVIEW : "历次审核"
     FILE_OBJECT |o--o| OWNERSHIP_EVIDENCE : "证明材料"
-    FILE_OBJECT |o--o| POST_IMAGE : "公开配图"
+    FILE_OBJECT ||--o| POST_IMAGE : "公开配图"
     CLAIM_APPLICATION |o--o| HANDOVER_RECORD : "对应交付"
-    CLAIM_APPLICATION ||--o{ NOTIFICATION : "触发通知"
+    CLAIM_APPLICATION |o..o{ NOTIFICATION : "逻辑事件来源之一"
+    CUSTODY_RECORD |o--o{ OWNERSHIP_EVIDENCE : "现场证据"
+    USER_ACCOUNT ||--o{ IDEMPOTENCY_KEY : "请求人"
+    CLAIM_DISPUTE_CLAIM |o--o| CLAIM_DISPUTE : "裁定选中"
     LOST_ITEM_POST ||--o{ ITEM_TIP : "收到线索"
     NOTIFICATION ||--o| NOTIFICATION_OUTBOX : "待投递"
 ```
