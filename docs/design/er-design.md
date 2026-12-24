@@ -280,7 +280,7 @@ CHECK (num_nonnulls(claim_application_id, custody_record_id) = 1)
 | 表 | 字段及存储规则 |
 |---|---|
 | user_account | notification_channels jsonb NULL，#32 按渠道保存布尔偏好，仅接受契约键，缺省不推定外部同意。R3 本点范围由授权模块提供，缺少有效点位映射时拒绝操作，映射来源待联审 |
-| lost_item_post | contact_visibility varchar NULL，缺省隐藏。version int NOT NULL DEFAULT 0，修改、下架及恢复均递增 |
+| lost_item_post | contact_visibility varchar NULL，缺省隐藏。version int NOT NULL DEFAULT 0，仅 #5 本人详情返回版本供 #9 使用，修改、下架及恢复均递增 |
 | found_item_post | category varchar NOT NULL，分类与登记共用词表。private_features text NULL，禁止公开 |
 | item_tip | lost_item_post_id、submitted_by 分别引用帖子和账户，status varchar NOT NULL DEFAULT 'NEW'。配图按 target_type、target_id、sort_order 查询 |
 | claim_review | reviewed_version int NOT NULL，记录审核前的申请版本。UNIQUE(claim_application_id, reviewed_version) 限制每轮一个决定 |
@@ -441,7 +441,7 @@ UPDATE claim_application SET status = ?, version = version + 1, updated_at = now
 |---|---|
 | 帖子维护与治理 | 锁目标，校验本人及版本，治理时在同事务记录原状态、可见性、相关举报结果与审计。缺原状态拒绝恢复 |
 | 角色调整 | 锁 R4 角色行后重查管理员数量，拒绝撤销最后一个管理员，记录变更前后值与理由 |
-| 文件关联和删除 | 两条路径均先锁 file_object，再查属主、用途、ACTIVE 与两张引用表。已引用删除返回 409，未引用软删同时设置 deleted_at，返回 204。已删除禁止读取及关联 |
+| 文件关联和删除 | 两条路径均先锁 file_object，再查属主、用途、ACTIVE 与两张引用表。已引用删除返回 409 FILE_IN_USE，未引用软删同时设置 deleted_at，返回 204。已删除禁止读取及关联 |
 | 审计与材料 | 必要审计失败返回 503 AUDIT_FAILED，业务整体回滚。每次证明预览、下载、Range 请求重新授权并提交访问审计后才代理读取 |
 | 通知 | 业务成功提交后按开关独立处理。站内记录、外部待办与外部发送隔离，失败不改变原业务结果。按事件、接收人、渠道去重，重试前重查授权、偏好与适用状态 |
 

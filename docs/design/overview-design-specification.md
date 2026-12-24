@@ -138,8 +138,8 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 | #22、25、26 线上申请、补证、审核 | 启用后按本人/R3 本点授权；证明文本、引用、决定、理由 | 申请号或审核记录与申请状态 | 422 RULE_DISABLED、409 DUPLICATE_IN_PROGRESS/REVIEW_DECIDED、403 SELF_REVIEW_FORBIDDEN |
 | #21 POST /custody-records/{id}/handover | R3 本点；Idempotency-Key、可空 claimId、verificationMethod、recipientChecked、secondConfirm 等 | 201 handoverId、custodyRecordId、CLAIMED、handedOverAt、handedOverBy | 409 ALREADY_CLAIMED/HANDOVER_CONFLICT/BLOCKED_BY_DISPUTE/BLOCKED_BY_APPLICATION、422 NOT_VERIFIED、503 AUDIT_FAILED |
 | #45 POST /files | R2/R3/R4；file、purpose | fileId、purpose | 仅保存成功后确认材料上传成功 |
-| #46 GET /files/{id}/content | 按用途授权；ID、disposition、可选 Range | 文件内容；证据需逐次审计 | 503 AUDIT_FAILED；鉴权或审计失败无材料/链接 |
-| #47 DELETE /files/{id} | 本人；仅未关联文件 | 204 无响应体 | 已引用 409，业务码待确认 |
+| #46 GET /files/{id}/content | 线索图片按 #11 授权；ID、disposition、可选 Range | 文件内容；证据需逐次审计 | 503 AUDIT_FAILED；鉴权或审计失败无材料/链接 |
+| #47 DELETE /files/{id} | 本人；仅未关联文件 | 204 无响应体 | 已引用 409 FILE_IN_USE |
 | #39 PUT /admin/users/{id}/roles | R4；roles、reason | 200 userId、roles；写角色变更审计 | 409 LAST_ADMIN |
 
 > 以上仅是核心接口摘要，完整字段及异常见 [API §3](api-design.md#3-端点详述)、[API §1.3](api-design.md#13-统一错误模型)。无线上申请的现场核验记录如何创建、关联、读取仍待 X06 决定，不能仅凭客户端传入的 verificationMethod 或布尔字段认定已核验。
@@ -207,7 +207,7 @@ flowchart TD
 | HLD-01 | 架构、ADR 和 ER 已统一 PostgreSQL 17 | 核对迁移、镜像与测试环境 | 部署与数据设计版本 |
 | HLD-02 | ER §7.1 增加操作者、目标和请求摘要校验 | 联审当前授权与重放隔离 | 幂等契约 |
 | HLD-03 | ER §7.1 提议业务事务内保存响应快照 | 联审恢复和过期处理 | 交付契约 |
-| HLD-04 | API #14 同步 503 AUDIT_FAILED，#47 同步 204 和 409 | 已引用文件业务码待定 | API 一致性 |
+| HLD-04 | API #14 同步 503 AUDIT_FAILED，#47 同步 204 和 409 | 已引用文件返回 FILE_IN_USE | API 一致性 |
 | HLD-05 | API #1 提到校园认证故障后的白名单回退；架构要求获事先授权并独立验证 | 徐千顺、孟圣雨明确批准条件、环境隔离及未获批准的拒绝路径 | 认证安全 |
 | X06 | 证据可仅关联登记，现场决定候选方案见数据库联审记录 | 联审核验记录、接口与权限，不得伪造申请 | 现场核验定稿 |
 | X08 | API #21 暂以 PENDING/NEED_MORE 为阻塞集合，实际规则待裁决 | 共同核对争议冻结、复查守卫、有效申请分类与已处置拒绝；不以临时值代替最终规则 | 交付定稿 |
@@ -589,7 +589,7 @@ erDiagram
     CLAIM_APPLICATION |o..o{ NOTIFICATION : "逻辑事件来源之一"
     CUSTODY_RECORD |o--o{ OWNERSHIP_EVIDENCE : "现场证据"
     USER_ACCOUNT ||--o{ IDEMPOTENCY_KEY : "请求人"
-    CLAIM_DISPUTE_CLAIM |o--o| CLAIM_DISPUTE : "裁定选中"
+    CLAIM_DISPUTE_CLAIM |o--o| CLAIM_DISPUTE : "裁定选中（经 selected_claim_id，可选）"
     LOST_ITEM_POST ||--o{ ITEM_TIP : "收到线索"
     NOTIFICATION ||--o| NOTIFICATION_OUTBOX : "待投递"
 ```
@@ -645,7 +645,7 @@ erDiagram
 | 43 | PUT | `/storage-locations/{id}` | **R3（本点）/ R4** | UC-05 |
 | 44 | POST | `/admin/storage-locations/{id}/verify` | R4 | UC-05 |
 | 45 | POST | `/files` | R2/R3/R4 | 通用 |
-| 46 | GET | `/files/{id}/content` | 按用途（公开图 R1；材料 R3/R4 逐次审计） | UC-10 / FR-12 |
+| 46 | GET | `/files/{id}/content` | 按关联授权（公开帖子配图 R1；线索按 #11；材料 R3/R4 逐次审计） | UC-10 / FR-12 |
 | 47 | DELETE | `/files/{id}` | 本人 | 通用 |
 
 ## 附录 C. 设计资料索引

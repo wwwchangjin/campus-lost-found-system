@@ -4,7 +4,7 @@
 "info":
   "title": "校园失物招领与暂存认领系统 API 契约"
   "version": "1.2.0"
-  "description": "依据 SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、docs/design/api-design.md v1.2 与 ER 设计 v0.1 生成。\n\n约定：基础路径 /api/v1；JSON（UTF-8）；时间为 ISO 8601；统一响应 {code,message,data,traceId}；错误使用 HTTP 状态 + 业务 code；写操作须带 Idempotency-Key，非 GET 请求须带 X-CSRF-TOKEN；认证为同源 Cookie 会话（JSESSIONID）。逐端点权限见 x-required-roles、描述与 docs/design/api-design.md。待决项：X06 现场无申请核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12 等。"
+  "description": "依据 SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、docs/design/api-design.md v1.2 与 ER 设计 v1.0 生成。\n\n约定：基础路径 /api/v1；JSON（UTF-8）；时间为 ISO 8601；统一响应 {code,message,data,traceId}；错误使用 HTTP 状态 + 业务 code；声明幂等键的操作须带 Idempotency-Key，非 GET 请求须带 X-CSRF-TOKEN；认证为同源 Cookie 会话（JSESSIONID）。逐端点权限见 x-required-roles、描述与 docs/design/api-design.md。待决项：X06 现场无申请核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12 等。申请、补证、审核、争议、交付和处置先锁同一登记，再复查状态与关联。"
 "servers":
   -
     "url": "/api/v1"
@@ -219,10 +219,13 @@
         - "公开查询"
       "summary": "查看公开信息详情与暂存状态"
       "operationId": "getPublicItem"
-      "description": "未确认接收时不展示领取地点/时段；争议时返回暂停交付；终态不再返回领取指引。custody 为派生展示，不新增状态枚举。\n\n所需角色：R1。"
+      "description": "未确认接收时不展示领取地点/时段；争议时返回暂停交付；终态不再返回领取指引。custody 为派生展示，不新增状态枚举。仅已登录的寻物帖发布者本人读取该帖时返回 version，供 #9 首次编辑使用。访客、非本人和招领帖响应省略该字段。详情响应使用 Cache-Control: private, no-store，禁止共享缓存。\n\n所需角色：R1。"
       "x-required-roles":
         - "R1"
-      "security": []
+      "security":
+        -
+          "cookieAuth": []
+        - {}
       "parameters":
         -
           "name": "id"
@@ -323,7 +326,7 @@
         - "寻物信息"
       "summary": "本人维护寻物信息与寻找进度"
       "operationId": "updateLostPost"
-      "description": "仅信息发布者本人可改；已下架不可修改；非本人返回 403 NOT_OWNER；重开（已关闭→寻找中）需 confirm=true 并留痕。\n\n所需角色：R2。"
+      "description": "仅信息发布者本人可改；已下架不可修改；非本人返回 403 NOT_OWNER；重开（已关闭→寻找中）需 confirm=true 并留痕。必传 #5 读取的 version，缺失返回 422 VALIDATION_FAILED，过期返回 409 VERSION_CONFLICT。\n\n所需角色：R2。"
       "x-required-roles":
         - "R2"
       "parameters":
@@ -516,7 +519,7 @@
         - "暂存与经手"
       "summary": "登记接收一件实物"
       "operationId": "createCustodyRecord"
-      "description": "本点工作人员在实物实际到点后登记，允许无招领帖（foundPostId=null）。服务端生成唯一登记号，编号冲突在同一请求内重试（≤3 次，拟议），耗尽返回 409 NUMBER_RETRY_EXHAUSTED 且不落库、不发成功回执。一次事务写入登记、经手与审计。\n\n所需角色：R3。"
+      "description": "本点工作人员在实物实际到点后登记，允许无招领帖（foundPostId=null）。服务端生成唯一登记号，编号冲突在同一请求内重试（≤3 次，拟议），耗尽返回 409 NUMBER_RETRY_EXHAUSTED 且不落库、不发成功回执。一次事务写入登记、经手与审计。审计失败返回 503 AUDIT_FAILED，整笔回滚。\n\n所需角色：R3。"
       "x-required-roles":
         - "R3"
       "parameters":
@@ -549,8 +552,7 @@
           "$ref": "#/components/responses/Error422"
         "500":
           "$ref": "#/components/responses/Error500"
-        "503":
-          "$ref": "#/components/responses/Error503"
+        "503": {"description":"AUDIT_FAILED，审计写入失败，登记整体回滚","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorResponse"},"example":{"code":"AUDIT_FAILED","message":"审计写入失败，登记整体回滚","traceId":"example-trace"}}}}
     "get":
       "tags":
         - "暂存与经手"
@@ -1884,7 +1886,7 @@
         - "文件与材料"
       "summary": "预览或下载文件（服务端代理）"
       "operationId": "getFileContent"
-      "description": "公开配图在关联信息已公开后可匿名访问；证明材料仅 R3/R4 且每次请求（包括重复下载、Range 断点续传）都用当前会话重新核对访问者、角色、本点范围及材料与核验对象的关联，先写审计成功后才返回内容。鉴权或审计失败不返回内容、引用或链接；不签发独立可用的存储 URL。文件已软删（fileStatus=DELETED）时不可再取内容（404）。\n\n所需角色：R1、R2、R3、R4。"
+      "description": "仅 LOST_POST、FOUND_POST 直接关联的公开帖子配图允许匿名读取。ITEM_TIP 线索图片每次读取（含 Range）均按 #11 校验，仅寻物帖发布者本人、R3、R4 可读，其他请求统一 404，响应使用 Cache-Control: private, no-store。父帖公开不改变线索权限。证明材料仅 R3/R4 且每次请求（包括重复下载、Range 断点续传）都用当前会话重新核对访问者、角色、本点范围及材料与核验对象的关联，先写审计成功后才返回内容。鉴权或审计失败不返回内容、引用或链接；不签发独立可用的存储 URL。文件已软删（fileStatus=DELETED）时不可再取内容（404）。\n\n所需角色：R1、R2、R3、R4。"
       "x-required-roles":
         - "R1"
         - "R2"
@@ -1950,7 +1952,7 @@
         - "文件与材料"
       "summary": "删除未关联文件"
       "operationId": "deleteFile"
-      "description": "仅本人且未被信息/申请关联的文件可删；删除为软删除（fileStatus=DELETED + deleted_at），已关联文件返回 409。\n\n所需角色：R2、R3、R4。"
+      "description": "仅本人可删除未引用文件。帖子、线索或证据已引用时返回 409 FILE_IN_USE。成功设置 fileStatus=DELETED 和 deleted_at，返回 204 无响应体。\n\n所需角色：R2、R3、R4。"
       "x-required-roles":
         - "R2"
         - "R3"
@@ -1974,8 +1976,7 @@
           "$ref": "#/components/responses/Error403"
         "404":
           "$ref": "#/components/responses/Error404"
-        "409":
-          "$ref": "#/components/responses/Error409"
+        "409": {"description":"FILE_IN_USE，帖子、线索或证据已引用该文件","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorResponse"},"example":{"code":"FILE_IN_USE","message":"帖子、线索或证据已引用该文件","traceId":"example-trace"}}}}
         "500":
           "$ref": "#/components/responses/Error500"
 "components":
@@ -2016,7 +2017,7 @@
       "name": "Idempotency-Key"
       "in": "header"
       "required": true
-      "description": "写操作幂等键（客户端生成的 UUID）；同键重放返回首次结果"
+      "description": "客户端生成 UUID。同键重放前复核当前授权、操作者、实际目标与请求摘要，匹配才返回首次结果。越权拒绝，同键不同请求返回 409 IDEMPOTENCY_CONFLICT。"
       "schema":
         "type": "string"
         "format": "uuid"
@@ -2438,6 +2439,9 @@
         -
           "type": "object"
           "properties":
+            "version":
+              "type": "integer"
+              "description": "仅寻物帖发布者本人可见的当前编辑版本"
             "custody":
               "$ref": "#/components/schemas/CustodySummary"
           "required":
@@ -2553,6 +2557,8 @@
           "type": "boolean"
           "description": "已关闭→寻找中重开时需确认"
       "description": "仅本人维护；只可修改描述与寻找进度"
+      "required":
+        - "version"
       "additionalProperties": false
     "LostPostUpdateResult":
       "type": "object"

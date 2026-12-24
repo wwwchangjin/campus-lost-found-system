@@ -319,6 +319,6 @@ erDiagram
     CLAIM_APPLICATION |o..o{ NOTIFICATION : "逻辑事件来源之一"
     CUSTODY_RECORD |o--o{ OWNERSHIP_EVIDENCE : "现场证据"
     USER_ACCOUNT ||--o{ IDEMPOTENCY_KEY : "请求人"
-    CLAIM_DISPUTE_CLAIM |o--o| CLAIM_DISPUTE : "裁定选中"
+    CLAIM_DISPUTE_CLAIM |o--o| CLAIM_DISPUTE : "裁定选中（经 selected_claim_id，可选）"
     LOST_ITEM_POST ||--o{ ITEM_TIP : "收到线索"
     NOTIFICATION ||--o| NOTIFICATION_OUTBOX : "待投递"

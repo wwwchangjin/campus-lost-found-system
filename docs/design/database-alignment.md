@@ -12,11 +12,11 @@
 | 2 | `POST /auth/logout` | 注销会话，不删 user_account |
 | 3 | `GET /auth/me` | 同 #1 读取当前角色，authMode 来自认证配置 |
 | 4 | `GET /public/items` | lost_item_post 与 found_item_post 按 category、时间、地点检索。公开描述生成 summary，排除下架、已处置与私有内容 |
-| 5 | `GET /public/items/{id}` | 帖子按 post_id 定位，关联 post_image、可公开的 custody_record 与 storage_location，未接收不推断领取地点 |
+| 5 | `GET /public/items/{id}` | 帖子按 post_id 定位，关联 post_image、可公开的 custody_record 与 storage_location，未接收不推断领取地点。仅寻物帖发布者本人额外取得 lost_item_post.version |
 | 6 | `GET /public/storage-locations` | storage_location 仅取 VERIFIED 且 accepts_storage，排除 contacts |
 | 7 | `GET /public/evidence-guidance` | 配置生成 types、privacyNotes，无业务表写入 |
 | 8 | `POST /lost-posts` | lost_item_post 保存 category、lost_at、lost_location、description、contact_visibility，图片 ID 写 post_image |
-| 9 | `PATCH /lost-posts/{id}` | lost_item_post 按 publisher_id、version 更新 description、search_status，confirm 仅用于校验及审计 |
+| 9 | `PATCH /lost-posts/{id}` | lost_item_post 按 publisher_id 和 #5 或上次更新返回的必填 version 更新 description、search_status，confirm 仅用于校验及审计 |
 | 10 | `POST /lost-posts/{id}/tips` | item_tip 保存 lost_item_post_id、submitted_by、seen_at、seen_location、description，images 关联 post_image |
 | 11 | `GET /lost-posts/{id}/tips` | 按 lost_item_post_id 查 item_tip 和有权访问的图片 |
 | 12 | `POST /found-posts` | found_item_post 保存 category、found_at、found_location、public_description、private_features，图片关联 post_image |
@@ -33,7 +33,7 @@
 | 23 | `GET /claims/{id}` | claim_application 联 ownership_evidence、claim_review，按提交、补证和决定生成 timeline，状态派生 nextStep |
 | 24 | `GET /claims` | claim_application 按本人或本点过滤，申请人脱敏 |
 | 25 | `POST /claims/{id}/evidences` | 每个 files 元素追加 ownership_evidence 的 file_id、type 和本批 description，更新申请版本与状态 |
-| 26 | `POST /claims/{id}/review` | 请求 version → claim_review.reviewed_version，另存 reviewer_id、decision、reason、reviewed_version，更新 claim_application |
+| 26 | `POST /claims/{id}/review` | 请求 version → claim_review.reviewed_version，另存 reviewer_id、decision、reason，更新 claim_application |
 | 27 | `GET /claims/{id}/evidences` | ownership_evidence 按 claim_application_id 查询，仅返回授权元数据 |
 | 28 | `POST /custody-records/{id}/dispositions` | item_disposition_record 写 method、initiator_id、initiated_at、rule_version |
 | 29 | `POST /dispositions/{id}/approve` | decision 映射 item_disposition_record.status，写 reason、approver_id、processed_at，通过后更新登记 |
@@ -53,8 +53,8 @@
 | 43 | `PUT /storage-locations/{id}` | 按授权点位更新 storage_location，同 #42 |
 | 44 | `POST /admin/storage-locations/{id}/verify` | storage_location 更新 verification_status，核实人和时间写 audit_log |
 | 45 | `POST /files` | file_object 保存 owner_id、purpose、storage_key、mime_type、size_bytes，原件写私有存储，status → fileStatus |
-| 46 | `GET /files/{id}/content` | file_object 联 post_image 或 ownership_evidence 校验可见性，证明访问逐次写 audit_log |
-| 47 | `DELETE /files/{id}` | 锁 file_object 查两类引用，无引用才写 status、deleted_at |
+| 46 | `GET /files/{id}/content` | file_object 联 post_image 或 ownership_evidence 校验可见性，ITEM_TIP 沿用 #11，未授权返回 404，证明访问逐次写 audit_log |
+| 47 | `DELETE /files/{id}` | 锁 file_object 查两类引用，有引用返回 409 FILE_IN_USE，无引用才写 status、deleted_at |
 
 ## 2 联审结论与依赖
 
@@ -62,8 +62,8 @@
 |---|---|---|
 | HLD-01 | PostgreSQL 17 与 ADR 一致 | 部署镜像与 CI 版本在工程建立时验证 |
 | HLD-02、03 | ER §7.1 同事务保存请求身份、真实目标和响应快照 | API 与架构确认期限、过期响应及快照保留策略 |
-| HLD-04 | 登记审计失败 503 AUDIT_FAILED，删除未引用文件 204，已引用 409 | 已同步说明，文件冲突专用业务码待 API 负责人确认 |
-| [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) | 已合并。displayName 对应 display_name，fileStatus 对应 file_object.status，previousStatus 对应 previous_status。审核必传 version | #9 首次编辑取得 version 的途径待确认 |
+| HLD-04 | 登记审计失败 503 AUDIT_FAILED，删除未引用文件 204，已引用 409 | 已同步 OpenAPI，文件冲突码为 FILE_IN_USE |
+| [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) | 已合并。displayName 对应 display_name，fileStatus 对应 file_object.status，previousStatus 对应 previous_status。审核必传 version | #9 首次编辑从 #5 本人详情取得 version |
 | [PR #82](https://github.com/wwwchangjin/campus-lost-found-system/pull/82) | #14 允许无帖登记，#21 以事务内复查为准 | 已合并。D04 限定通知对象，D07 明确行锁、审计回滚与提交后通知，同键重放见 ER §7.1 |
 | X06 | 证据归属按申请或登记二选一建模。现场核验通过不生成交付 | 现场决定、证据范围、授权与过期规则需业务和 API 联审，见下文 |
 | X08 | 同人同物的部分唯一索引与其他申请阻塞判定分别执行 | PENDING、NEED_MORE 为候选集合，其他已通过申请如何阻塞须裁决，未决时禁止自动放行 |
@@ -71,6 +71,8 @@
 | X12 | 通知按事件、接收人、渠道去重，事件可不关联申请 | 默认提交后处理，事务发件箱待联审 |
 
 **现场核验候选方案（未计入 25 张表）**。建议新增 onsite_verification，使用 verification_id UUID 主键，登记、核验人外键非空，记录受控的领取人引用、方式、决定、理由和时间。用 verification_id 关联本次证据和交付，复合外键验证同一登记。交付时复核领取人一致、核验有效且未撤销。确认前禁止仅凭 verificationMethod 放行或伪造申请。需同步约定本点 R3 写入与读取接口、撤销留痕、个人信息最小范围和保留期限。
+
+X06 若采纳上述方案，在 V4 后追加迁移，同步表数、ER 图、R3 读写权限及 D06/D07 关联，并验证无线上申请的现场交付。
 
 ## 3 Flyway 迁移顺序建议
 
@@ -100,5 +102,5 @@
 | 审核与补证 | 同轮并发审核含 NEED_MORE，只有一条决定。从版本 2 发出 NEED_MORE 后变为 3，补证后为 4。用新键提交版本 2 应返回 409 VERSION_CONFLICT，审核行数不变。提交版本 4 成功，历史保留版本 2 和 4 |
 | 现场与跨物品 | 无申请核验通过后仍 IN_STORAGE，交付数为零。使用其他登记的申请或证据必须拒绝 |
 | 故障注入 | 分别使交付、经手、审计或响应快照写入失败，状态及版本回滚，无成功结果。提交后通知失败保留业务成功 |
-| 文件竞争 | 同时关联和软删，最多一方成功。已引用删除返回 409，软删成功返回 204，随后读取返回 404 且不能重新关联。材料访问审计失败不返回内容 |
-| 本人编辑 | 同版本并发改帖或下架，旧版本不得覆盖新状态。公开检索不返回私有特征、库位与线索图片 |
+| 文件竞争 | 同时关联和软删，最多一方成功。已引用删除返回 409 FILE_IN_USE，软删成功返回 204，随后读取返回 404 且不能重新关联。材料访问审计失败不返回内容 |
+| 本人编辑 | 访客及非本人详情不含 version，本人用详情版本首次编辑。缺版本返回 422。同版本并发改帖或下架，旧版本不得覆盖新状态。公开检索不返回私有特征、库位与线索图片 |
