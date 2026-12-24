@@ -1,5 +1,5 @@
 erDiagram
-    %% 校园失物招领与暂存认领系统 ER 图（草稿 v0.1）
+    %% 校园失物招领与暂存认领系统 ER 图（v1.0）
     %% 依据：SRS v3.0 §7、docs/design/design-input-v0.1.md §3、models/class/class-diagram.drawio（E-01～E-17）、docs/design/api-design.md §1.8（英文枚举）
     %% 主键 PK / 外键 FK / 唯一 UK；多态引用（type+id）不建外键，见 docs/design/er-design.md §4.6
 
@@ -10,6 +10,7 @@ erDiagram
         account_status status
         timestamptz created_at
         timestamptz updated_at
+        jsonb notification_channels
     }
 
     ROLE {
@@ -50,6 +51,8 @@ erDiagram
         search_status previous_status
         timestamptz created_at
         timestamptz updated_at
+        varchar contact_visibility
+        int version
     }
 
     FOUND_ITEM_POST {
@@ -63,6 +66,7 @@ erDiagram
         publication_status previous_status
         timestamptz created_at
         timestamptz updated_at
+        item_category category
     }
 
     CUSTODY_RECORD {
@@ -78,6 +82,10 @@ erDiagram
         int version
         timestamptz created_at
         timestamptz updated_at
+        text registrar_note
+        text private_features
+        timestamptz found_at
+        varchar found_location
     }
 
     CUSTODY_EVENT {
@@ -99,6 +107,7 @@ erDiagram
         int version
         timestamptz created_at
         timestamptz updated_at
+        text ownership_description
     }
 
     OWNERSHIP_EVIDENCE {
@@ -115,7 +124,7 @@ erDiagram
         uuid file_id PK
         uuid owner_id FK
         file_purpose purpose
-        varchar storage_key
+        varchar storage_key UK
         varchar mime_type
         bigint size_bytes
         file_status status
@@ -139,6 +148,7 @@ erDiagram
         review_decision decision
         text reason
         timestamptz reviewed_at
+        int reviewed_version
     }
 
     HANDOVER_RECORD {
@@ -148,6 +158,9 @@ erDiagram
         uuid handled_by FK
         timestamptz handed_over_at
         varchar verification_method
+        boolean recipient_checked
+        boolean second_confirm
+        text note
     }
 
     CLAIM_DISPUTE {
@@ -160,6 +173,9 @@ erDiagram
         text resolution
         timestamptz opened_at
         timestamptz resolved_at
+        text reason
+        text description
+        uuid selected_claim_id FK
     }
 
     CLAIM_DISPUTE_CLAIM {
@@ -177,6 +193,8 @@ erDiagram
         varchar method
         disposition_status status
         timestamptz processed_at
+        text reason
+        timestamptz initiated_at
     }
 
     NOTIFICATION {
@@ -252,11 +270,14 @@ erDiagram
         jsonb response_body
         timestamptz created_at
         timestamptz expires_at
+        uuid actor_id FK
+        varchar target_key
+        uuid result_id
     }
 
     NOTIFICATION_OUTBOX {
         uuid outbox_id PK
-        uuid notification_id FK
+        uuid notification_id FK,UK
         int attempts
         timestamptz next_attempt_at
         text last_error
@@ -290,11 +311,14 @@ erDiagram
     CUSTODY_RECORD ||--o{ ITEM_DISPOSITION_RECORD : "逾期处置"
     CLAIM_DISPUTE ||--o{ CLAIM_DISPUTE_CLAIM : "涉及申请"
     CLAIM_APPLICATION ||--o{ CLAIM_DISPUTE_CLAIM : "被争议"
-    CLAIM_APPLICATION ||--o{ OWNERSHIP_EVIDENCE : "提交证据"
+    CLAIM_APPLICATION |o--o{ OWNERSHIP_EVIDENCE : "提交证据"
     CLAIM_APPLICATION ||--o{ CLAIM_REVIEW : "历次审核"
     FILE_OBJECT |o--o| OWNERSHIP_EVIDENCE : "证明材料"
-    FILE_OBJECT |o--o| POST_IMAGE : "公开配图"
+    FILE_OBJECT ||--o| POST_IMAGE : "公开配图"
     CLAIM_APPLICATION |o--o| HANDOVER_RECORD : "对应交付"
-    CLAIM_APPLICATION ||--o{ NOTIFICATION : "触发通知"
+    CLAIM_APPLICATION |o..o{ NOTIFICATION : "逻辑事件来源之一"
+    CUSTODY_RECORD |o--o{ OWNERSHIP_EVIDENCE : "现场证据"
+    USER_ACCOUNT ||--o{ IDEMPOTENCY_KEY : "请求人"
+    CLAIM_DISPUTE_CLAIM |o--o| CLAIM_DISPUTE : "裁定选中（经 selected_claim_id，可选）"
     LOST_ITEM_POST ||--o{ ITEM_TIP : "收到线索"
     NOTIFICATION ||--o| NOTIFICATION_OUTBOX : "待投递"

@@ -75,6 +75,7 @@
 | 403 | `SELF_APPROVAL_FORBIDDEN` | 处置审批人 = 发起人（BR-15-1） |
 | 403 | `CSRF_INVALID` | CSRF 令牌缺失或不匹配 |
 | 404 | `NOT_FOUND` | 对象不存在；对他人资源也统一 404，避免探测 |
+| 409 | `FILE_IN_USE` | 文件已被帖子、线索或证据引用，拒绝删除 |
 | 409 | `IDEMPOTENCY_CONFLICT` | 幂等键相同但请求体不同 |
 | 409 | `NUMBER_RETRY_EXHAUSTED` | 登记编号冲突重试 ≤3 次仍冲突（不落库、不发成功回执） |
 | 409 | `HANDOVER_CONFLICT` | 并发交付冲突（唯一约束/版本条件），仅一次成功 |
@@ -121,7 +122,8 @@
 | `POST /claims/{id}/review`（审核） | 必填 | 同一决定重复提交幂等；不同决定返回 `409 REVIEW_DECIDED` |
 | `POST /disputes/{id}/resolve`、`POST /dispositions/{id}/approve`、`POST /reports/{id}/resolve` | 必填 | 同上；重复提交返回原结果；状态不允许返回 `409` |
 
-- 同一登记上的交付、发起争议、发起处置**串行复查**：数据库行锁或版本条件（`version` / `WHERE status = ...`）+ 唯一约束。
+- 同一登记上的申请、补证、审核、争议、交付和处置均先锁登记，再复查状态与关联，结合版本条件和唯一约束防止重复写入。
+- 同键重放先校验当前授权、操作者、实际目标及请求内容。数据库侧拟在业务事务内保存原结果，详见 [ER §7](er-design.md) 和[联审记录](database-alignment.md)。
 - 任一必要写入失败（交付记录、经手、审计）则**整体回滚**，冲突方不得留下成功经手事实。
 - 并发交付只有一次成功；失败方 `409 HANDOVER_CONFLICT`，`data = { "existingHandoverAt": "…", "handedOverBy": "…" }`（不含私密信息）。
 - 登记编号重试与请求绑定：同一 `Idempotency-Key` 重放不产生第二次登记；重试耗尽时不写 `CustodyEvent`。
@@ -140,7 +142,8 @@
 
 | 用途 | 上传 | 访问方式 | 鉴权与审计 |
 |---|---|---|---|
-| `PUBLIC_IMAGE`（公开信息配图） | `POST /files` | 信息公开后，经 `GET /files/{id}/content` 提供（可缓存、可 ETag） | 仅当关联信息已公开、或本人/工作人员可见；不含任何私密信息 |
+| `PUBLIC_IMAGE`（直接关联帖子） | `POST /files` | 信息公开后，经 `GET /files/{id}/content` 提供（可缓存、可 ETag） | 仅当关联信息已公开、或本人/工作人员可见；不含任何私密信息 |
+| `PUBLIC_IMAGE`（线索配图） | `POST /files` | `post_image.target_type=ITEM_TIP` | 仅 LOST_POST、FOUND_POST 直接关联的公开帖子配图允许匿名读取。ITEM_TIP 线索图片每次读取（含 Range）均按 #11 校验，仅寻物帖发布者本人、R3、R4 可读，其他请求统一 404，响应使用 Cache-Control: private, no-store。父帖公开不改变线索权限。 |
 | `EVIDENCE`（归属证明材料） | `POST /files` | **只能经服务端代理** `GET /files/{id}/content` 预览/下载 | **每次请求**（含重复下载、Range 断点续传）都用当前会话核对访问者、角色、本点范围及材料与核验对象的关联；授权通过后先写审计（访问人、材料标识、时间、操作），确认当次审计成功后才从私有桶读取并返回；鉴权或审计失败不返回内容、引用或链接 |
 
 - **客户端不能凭旧链接直接读取原件**：不签发可独立访问的对象存储 URL；`EVIDENCE` 的响应 `Cache-Control: no-store`，支持 `Range` 仅为断点续传，每一段请求重新鉴权并写一条审计。
@@ -239,7 +242,7 @@
 | 43 | PUT | `/storage-locations/{id}` | **R3（本点）/ R4** | UC-05 |
 | 44 | POST | `/admin/storage-locations/{id}/verify` | R4 | UC-05 |
 | 45 | POST | `/files` | R2/R3/R4 | 通用 |
-| 46 | GET | `/files/{id}/content` | 按用途（公开图 R1；材料 R3/R4 逐次审计） | UC-10 / FR-12 |
+| 46 | GET | `/files/{id}/content` | 按关联授权（公开帖子配图 R1；线索按 #11；材料 R3/R4 逐次审计） | UC-10 / FR-12 |
 | 47 | DELETE | `/files/{id}` | 本人 | 通用 |
 
 > **端点数 47。** 管理员直接核查/下架用 #37（不依赖举报单、不伪造 `ContentReport`）；举报处置仍用 #35。R3 能维护本点点位信息，**核实只能 R4**（#44）。`/admin/**` 仅 R4。
@@ -289,6 +292,8 @@
 错误：`422 VALIDATION_FAILED`（时间倒置、类别非法）；无匹配 `200 + []`。
 
 #### GET /public/items/{id}（#5）
+
+仅已登录的寻物帖发布者本人读取该帖时返回 version，供 #9 首次编辑使用。访客、非本人和招领帖响应省略该字段。详情响应使用 Cache-Control: private, no-store，禁止共享缓存。
 
 响应 `200`：
 
@@ -352,7 +357,9 @@
 
 #### PATCH /lost-posts/{id}（#9，本人）
 
-请求体：`{ "description"?, "status"?, "version"? }`；`status ∈ SEARCHING/FOUND/CLOSED`。
+请求体：`{ "description"?, "status"?, "version" }`；`status ∈ SEARCHING/FOUND/CLOSED`。
+`version` 必填，首次编辑取 #5 返回值，缺失返回 `422 VALIDATION_FAILED`。后续编辑使用最近成功更新的版本。
+
 成功 `200 { id, status, updatedAt, version }`；非本人 `403 NOT_OWNER`；已下架 `409 ALREADY_TAKEN_DOWN`；非法状态转移 `422 INVALID_TRANSITION`；重开「已关闭→寻找中」需 `confirm=true` 并留痕（TBC-08）；并发 `409 VERSION_CONFLICT`（可带最新 `version`）。
 
 #### POST /lost-posts/{id}/tips（#10）
@@ -409,7 +416,7 @@
 - 服务端生成 `registrationNo`（`LF-YYYYMMDD-NNNN`），唯一、不可改、不可复用。
 
 成功：`201 { recordId, registrationNo, status: "IN_STORAGE", receivedAt, storageLocationId }`；同时写 `CustodyEvent(接收)` 与 `AuditLog`。
-错误：`409 NUMBER_RETRY_EXHAUSTED`（重试 ≤3 次仍冲突；不落库、不发成功回执）；`422 VALIDATION_FAILED`；`403 OUT_OF_SCOPE`（非本点）；`401`；`503 DEPENDENCY_UNAVAILABLE`（审计写入失败，整体回滚）。
+错误：`409 NUMBER_RETRY_EXHAUSTED`（重试 ≤3 次仍冲突；不落库、不发成功回执）；`422 VALIDATION_FAILED`；`403 OUT_OF_SCOPE`（非本点）；`401`；`503 AUDIT_FAILED`（审计写入失败，整体回滚）。
 
 #### GET /custody-records（#15，R3 本点 / R4）
 
@@ -596,8 +603,8 @@
 | 端点 | 权限 | 说明 |
 |---|---|---|
 | `POST /files`（#45） | R2/R3/R4 | `multipart`：`file`、`purpose`（`PUBLIC_IMAGE` / `EVIDENCE`）。返回 `{ fileId, purpose, fileStatus }`（上传后 `fileStatus=ACTIVE`）；`EVIDENCE` 进私有桶；`PUBLIC_IMAGE` 需属主，公开前仅本人/工作人员可见 |
-| `GET /files/{id}/content`（#46） | 公开图：R1（仅在关联信息已公开后）；材料：R3/R4 且**逐次**鉴权+审计 | 服务端代理预览/下载（`disposition=inline` 或 `attachment`，支持 `Range` 续传）。**每次请求重新鉴权并先写审计，成功后才读取私有桶返回内容**；失败 `503 AUDIT_FAILED` 不返回内容；不签发独立可用的存储 URL；材料响应 `Cache-Control: no-store`；文件已软删（`fileStatus=DELETED`）时不可再取内容（404） |
-| `DELETE /files/{id}`（#47） | 本人（未关联文件） | 仅本人且未被信息/申请关联的文件可删；软删为 `fileStatus=DELETED` + `deleted_at`；已关联文件返回 409 |
+| `GET /files/{id}/content`（#46） | 公开帖子配图：R1；线索图片：沿用 #11，未授权返回 404；材料：R3/R4 且**逐次**鉴权+审计 | 服务端代理预览/下载（`disposition=inline` 或 `attachment`，支持 `Range` 续传）。**每次请求重新鉴权并先写审计，成功后才读取私有桶返回内容**；失败 `503 AUDIT_FAILED` 不返回内容；不签发独立可用的存储 URL；材料响应 `Cache-Control: no-store`；文件已软删（`fileStatus=DELETED`）时不可再取内容（404） |
+| `DELETE /files/{id}`（#47） | 本人（未关联文件） | 仅本人可删。未引用时设置 `fileStatus=DELETED` 和 `deleted_at`，返回 `204` 无响应体。已被帖子、线索或证据引用返回 `409 FILE_IN_USE` |
 
 ### 3.13 管理与审计
 
