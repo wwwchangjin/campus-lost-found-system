@@ -7,6 +7,9 @@ mkdir -p .local/tls
 if [[ ! -f .local/dev.env ]]; then
   (umask 077; echo "DB_PASSWORD=$(openssl rand -hex 24)" > .local/dev.env)
 fi
+if ! grep -q "^DEV_PASSWORD=" .local/dev.env; then
+  echo "DEV_PASSWORD=$(openssl rand -hex 12)" >> .local/dev.env
+fi
 if ! openssl x509 -checkend 86400 -noout -in .local/tls/cert.pem >/dev/null 2>&1 || [[ ! -s .local/tls/key.pem ]]; then
   (umask 077; openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj '/CN=localhost' \
     -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout .local/tls/key.pem -out .local/tls/cert.pem)

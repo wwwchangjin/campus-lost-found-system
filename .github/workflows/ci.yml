@@ -41,6 +41,7 @@ jobs:
       - name: HTTPS browser tests
         run: |
           bash scripts/dev.sh serve
+          set -a; source .local/dev.env; set +a
           npm --prefix frontend run e2e
       - if: always()
         run: bash scripts/dev.sh down
