@@ -43,8 +43,10 @@ services:
         signed -I >/dev/null 2>&1 || signed -X PUT
         test "$$(curl -sS -o /dev/null -w '%{http_code}' "$$bucket")" = 403
         # Allocate the first volume before the API's 10 s dependency timeout applies.
-        bucket="$$bucket/.startup-check"
+        bucket="$$bucket/evidence/.startup-check"
         signed --data-binary ready -X PUT
+        signed --data-binary verified -X PUT
+        test "$$(signed)" = verified
         signed -X DELETE
   api:
     networks: [default, private-storage]
