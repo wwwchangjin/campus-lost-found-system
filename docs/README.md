@@ -54,6 +54,7 @@ docs/
 | 文档 | 用途 |
 |---|---|
 | [模型一致性检查](reviews/model-consistency.md) | 当前待裁决冲突及覆盖边界 |
+| [M2-04 现场交付契约联审建议](design/handover-contract.md) | #91 决策表、合成场景与待裁决事项，非正式放行依据 |
 | [迭代计划 v0.1](process/iteration-plan.md) | 两周半开发周期、三次增量、团队分工与验收 |
 | [需求变更管理](process/change-management.md) | 正式需求变更的 Issue、PR、评审与验证流程 |
 | [建模约定](process/uml-modeling-conventions.md) | 跨图命名、编号及规则 |
