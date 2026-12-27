@@ -14,6 +14,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: Home },
+    { path: '/handover', component: () => import('./Handover.vue'), meta: { staff: true } },
     { path: '/login', component: Login },
     { path: '/admin/users', component: () => import('./Users.vue'), meta: { admin: true } },
     { path: '/admin/audit', component: () => import('./Audit.vue'), meta: { admin: true } },
@@ -24,6 +25,7 @@ router.beforeEach(async to => {
   await session.refresh()
   if (!session.user && to.path !== '/login') return '/login'
   if (session.user && to.path === '/login') return '/'
+  if (to.meta.staff && !session.user?.roles.includes('R3')) return '/'
   if (to.meta.admin && !session.admin) return '/'
 })
 window.addEventListener('session-expired', () => {
