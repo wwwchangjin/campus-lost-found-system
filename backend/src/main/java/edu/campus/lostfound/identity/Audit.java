@@ -13,11 +13,7 @@ public record Audit(JdbcTemplate jdbc, ObjectMapper json) {
         append(actor, action, "USER_ACCOUNT", target, result, detail);
     }
 
-    public void handover(UUID actor, UUID record, UUID handover) {
-        append(actor, "HANDOVER", "CUSTODY_RECORD", record, "SUCCESS", Map.of("handoverId", handover));
-    }
-
-    private void append(UUID actor, String action, String type, UUID target, String result, Map<String, ?> detail) {
+    public void append(UUID actor, String action, String type, UUID target, String result, Map<String, ?> detail) {
         try {
             int written = jdbc.update("""
                 INSERT INTO audit_log(log_id,actor_id,action,target_type,target_id,result,detail,occurred_at)

@@ -114,7 +114,7 @@ class HandoverService {
             INSERT INTO custody_event(custody_record_id, action, handled_by, occurred_at) VALUES (?, 'HANDOVER', ?, ?)
             """, id, actor, at);
         if (events != 1) throw Problem.unavailable();
-        audit.handover(actor, id, handover);
+        audit.append(actor, "HANDOVER", "CUSTODY_RECORD", id, "SUCCESS", Map.of("handoverId", handover));
         return new Result(handover, id, "CLAIMED", at, actor);
     }
 }
