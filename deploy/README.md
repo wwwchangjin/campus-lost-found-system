@@ -59,6 +59,6 @@ serve 复用上一步构建的文件。后端测试经 Testcontainers 创建独�
 ### #92 私有证明材料（API v1.2）
 
 - 按上文执行 `bash scripts/dev.sh init`、`bash scripts/dev.sh up`。密钥随机写入忽略的 `.local/dev.env`。Compose 在内部网络启动 `chrislusf/seaweedfs:4.17`，初始化 `campus-evidence` 私桶，数据卷 `dev-evidence`，不映射 S3 端口。独立启动 API 须配置 `EVIDENCE_ENDPOINT`、`EVIDENCE_BUCKET`、`EVIDENCE_ACCESS_KEY` 和 `EVIDENCE_SECRET_KEY` 指向预建私桶，否则上传返回 503。
-- 用已登录 R2/R3/R4 的会话及新 CSRF 令牌提交 `POST /api/v1/files`，multipart 字段为 `purpose=EVIDENCE` 和单个 `file`（合成 PDF/JPEG/PNG，≤10 MiB，校验 MIME 与文件头）。201 取 `data.fileId`。本人带令牌 `DELETE /api/v1/files/{id}`：未引用 204 软删，已引用 409 `FILE_IN_USE`，他人或已删除 404。#94 接管前 `GET /api/v1/files/{id}/content` 固定 404。
+- 用已登录 R2/R3/R4 的会话及新 CSRF 令牌提交 `POST /api/v1/files`，multipart 字段为 `purpose=EVIDENCE` 和单个 `file`（合成 PDF/JPEG/PNG，≤10 MiB，校验 MIME 与文件头）。201 取 `data.fileId`。本人带令牌 `DELETE /api/v1/files/{id}`：未引用 204 软删，已引用 409 `FILE_IN_USE`，他人或已删除 404。`GET /api/v1/files/{id}/content` 仅经[逐次授权及审计的代理](../docs/m2-evidence-access.md)访问。
 - 核验模块在同一 PostgreSQL READ COMMITTED 事务中先核实目标与业务权限，再调用 `identity.EvidenceFiles.attach(ownerId, fileId, claimApplicationId, custodyRecordId, type, description)`，返回 `evidenceId`。属主取自服务端，申请与登记只传一个，禁止直接插引用绕过行锁。`local/evidence.sql` 仅为 `m1_dev` 夹具，不创建目标或授权；正式约束待数据库模块接入。`file_object.sha256_hex` 是原始字节的 64 位小写 SHA-256，供 #94/#96 校验。软删不清理原件，保留期及孤儿对象清理另定。
 - 验证：Docker 运行时执行 `mvn -f backend/pom.xml -Dtest=EvidenceTest test`。Testcontainers 自建 PostgreSQL 17 和 SeaweedFS，使用随机密钥和端口，不依赖开发库。

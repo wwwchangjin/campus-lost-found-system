@@ -1,6 +1,13 @@
 package edu.campus.lostfound;
 
+import edu.campus.lostfound.identity.TestBucket;
+import java.net.URI;
 import java.util.List;
+import org.testcontainers.containers.wait.strategy.Wait;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -39,7 +46,7 @@ class EvidenceAccessTest {
     static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:17-alpine");
     static final GenericContainer<?> STORE = new GenericContainer<>("chrislusf/seaweedfs:4.17")
             .withEnv("AWS_ACCESS_KEY_ID", KEY).withEnv("AWS_SECRET_ACCESS_KEY", SECRET)
-            .withEnv("S3_BUCKET", BUCKET).withCommand("mini", "-dir=/data").withExposedPorts(8333);
+            .withCommand("mini", "-dir=/data").withExposedPorts(8333).waitingFor(Wait.forHttp("/healthz"));
 
     static String endpoint() {
         return "http://" + STORE.getHost() + ":" + STORE.getMappedPort(8333);
@@ -48,7 +55,14 @@ class EvidenceAccessTest {
     @DynamicPropertySource
     static void services(DynamicPropertyRegistry properties) {
         DB.start();
-        STORE.start();
+        if (!STORE.isRunning()) {
+            STORE.start();
+            try (var client = S3Client.builder().endpointOverride(URI.create(endpoint())).region(Region.US_EAST_1)
+                    .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(KEY, SECRET)))
+                    .forcePathStyle(true).build()) {
+                TestBucket.create(client, BUCKET);
+            }
+        }
         properties.add("spring.datasource.url", DB::getJdbcUrl);
         properties.add("spring.datasource.username", DB::getUsername);
         properties.add("spring.datasource.password", DB::getPassword);

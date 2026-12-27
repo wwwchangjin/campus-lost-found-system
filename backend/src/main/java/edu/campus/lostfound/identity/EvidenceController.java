@@ -46,12 +46,11 @@ class EvidenceController {
     }
 
     @DeleteMapping("/{id}")
-    ResponseEntity<Void> withdraw(@AuthenticationPrincipal Principal user, @PathVariable java.util.UUID id) {
+    ResponseEntity<Void> withdraw(@AuthenticationPrincipal Principal user, @PathVariable UUID id) {
         files.withdraw(user.userId(), id);
         return ResponseEntity.noContent().build();
     }
 
-    // #94 replaces this deny-only route with the authorized and audited proxy.
     @GetMapping("/{id}/content")
     ResponseEntity<byte[]> content(@AuthenticationPrincipal Principal user, @PathVariable UUID id,
                                    @RequestParam(defaultValue = "attachment") String disposition,
