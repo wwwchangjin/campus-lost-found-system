@@ -1,7 +1,10 @@
 package edu.campus.lostfound.identity;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpRange;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,9 +16,13 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 @RequestMapping("/api/v1/files")
 class EvidenceController {
     private final EvidenceFiles files;
+    private final EvidenceAccess access;
+    private final EvidenceStore store;
 
-    EvidenceController(EvidenceFiles files) {
+    EvidenceController(EvidenceFiles files, EvidenceAccess access, EvidenceStore store) {
         this.files = files;
+        this.access = access;
+        this.store = store;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -46,7 +53,30 @@ class EvidenceController {
 
     // #94 replaces this deny-only route with the authorized and audited proxy.
     @GetMapping("/{id}/content")
-    ResponseEntity<Api> content() {
-        return ResponseEntity.status(404).body(Api.error("NOT_FOUND", "材料不存在"));
+    ResponseEntity<byte[]> content(@AuthenticationPrincipal Principal user, @PathVariable UUID id,
+                                   @RequestParam(defaultValue = "attachment") String disposition,
+                                   @RequestHeader(name = "Range", required = false) String range) {
+        var file = access.authorize(user, id, disposition, range != null);
+        var response = ResponseEntity.status(range == null ? 200 : 206)
+                .header("Cache-Control", "private, no-store").header("Accept-Ranges", "bytes")
+                .header("Content-Disposition", disposition)
+                .header("Content-Security-Policy", "sandbox; frame-ancestors 'self'")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM);
+        if (range == null) return response.body(store.read(file));
+
+        int size = file.size();
+        long start, end;
+        try {
+            var ranges = HttpRange.parseRanges(range);
+            if (ranges.size() != 1) throw new IllegalArgumentException();
+            start = ranges.getFirst().getRangeStart(size);
+            end = ranges.getFirst().getRangeEnd(size);
+            if (start > end) throw new IllegalArgumentException();
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(416).header("Content-Range", "bytes */" + size)
+                    .header("Cache-Control", "private, no-store").build();
+        }
+        return response.header("Content-Range", "bytes " + start + "-" + end + "/" + size)
+                .body(Arrays.copyOfRange(store.read(file), (int) start, (int) end + 1));
     }
 }
