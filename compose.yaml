@@ -13,13 +13,53 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  evidence-store:
+    image: chrislusf/seaweedfs:4.17
+    command: ["mini", "-dir=/data"]
+    networks: [private-storage]
+    volumes: [dev-evidence:/data]
+    environment: &s3-credentials
+      AWS_ACCESS_KEY_ID: ${EVIDENCE_ACCESS_KEY:?run scripts/dev.sh init}
+      AWS_SECRET_ACCESS_KEY: ${EVIDENCE_SECRET_KEY:?run scripts/dev.sh init}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  evidence-init:
+    image: chrislusf/seaweedfs:4.17
+    networks: [private-storage]
+    environment: *s3-credentials
+    depends_on:
+      evidence-store:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        bucket=http://evidence-store:8333/campus-evidence
+        signed() {
+          curl -fsS --aws-sigv4 aws:amz:us-east-1:s3 -u "$${AWS_ACCESS_KEY_ID}:$${AWS_SECRET_ACCESS_KEY}" "$$@" "$$bucket"
+        }
+        signed -I >/dev/null 2>&1 || signed -X PUT
+        test "$$(curl -sS -o /dev/null -w '%{http_code}' "$$bucket")" = 403
+        # Allocate the first volume before the API's 10 s dependency timeout applies.
+        bucket="$$bucket/.startup-check"
+        signed --data-binary ready -X PUT
+        signed -X DELETE
   api:
+    networks: [default, private-storage]
     image: eclipse-temurin:21-jre-alpine
     user: "10001:10001"
     depends_on:
       db:
         condition: service_healthy
+      evidence-init:
+        condition: service_completed_successfully
     environment:
+      EVIDENCE_ENDPOINT: http://evidence-store:8333
+      EVIDENCE_BUCKET: campus-evidence
+      EVIDENCE_ACCESS_KEY: ${EVIDENCE_ACCESS_KEY}
+      EVIDENCE_SECRET_KEY: ${EVIDENCE_SECRET_KEY}
       DB_URL: jdbc:postgresql://db:5432/lostfound
       DB_PASSWORD: ${DB_PASSWORD}
       DEV_PASSWORD: ${DEV_PASSWORD:?run scripts/dev.sh init}
@@ -38,3 +78,7 @@ services:
       - ./.local/tls:/etc/nginx/tls:ro
 volumes:
   dev-db:
+  dev-evidence:
+networks:
+  private-storage:
+    internal: true
