@@ -177,4 +177,50 @@ class ApplicationTest {
             SELECT count(*) FROM user_account_role JOIN role USING(role_id) WHERE name='R4'
             """,Integer.class)).isOne();
     }
+
+    @Test
+    void publicItemsFilterBeforeCountingAndRestrictVersionToOwner() throws Exception {
+        String path = ROOT + "/public/items";
+        var owner = UUID.fromString(id("dev-student"));
+        var lost = UUID.randomUUID();
+        var hidden = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO lost_item_post(post_id,publisher_id,category,lost_at,lost_location,description,version)
+                VALUES (?,?,'生活用品','2026-01-03T00:00Z','图书馆','蓝伞100%',5)
+                """, lost, owner);
+        String insertFound = """
+                INSERT INTO found_item_post(post_id,publisher_id,category,found_at,found_location,
+                                            public_description,private_features,publication_status)
+                VALUES (?,?,'电子产品','2026-01-01T00:00Z','教学楼','耳机','刻字ABC',?)
+                """;
+        jdbc.update(insertFound, UUID.randomUUID(), owner, "PUBLISHED");
+        jdbc.update(insertFound, hidden, owner, "TAKEN_DOWN");
+        mvc.perform(get(path).param("category","电子产品").param("location","教学"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].summary").value("耳机"))
+                .andExpect(jsonPath("$.data.items[0].privateFeatures").doesNotExist());
+        mvc.perform(get(path).param("keyword","刻字ABC")).andExpect(jsonPath("$.data.items").isEmpty());
+        mvc.perform(get(path).param("keyword","%")).andExpect(jsonPath("$.data.total").value(1));
+        mvc.perform(get(path).param("pageSize","1").param("sort","time,desc"))
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.items[0].id").value(lost.toString()))
+                .andExpect(jsonPath("$.data.items[0].version").doesNotExist());
+        mvc.perform(get(path).param("page","3").param("pageSize","1"))
+                .andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.total").value(2));
+        mvc.perform(get(path).param("from","2026-01-02T00:00:00Z").param("type","found"))
+                .andExpect(jsonPath("$.data.total").value(0));
+        mvc.perform(get(path).param("pageSize","101")).andExpect(status().is(422));
+        mvc.perform(get(path).param("category","未知分类")).andExpect(status().is(422));
+        mvc.perform(get(path + "/" + hidden)).andExpect(status().isNotFound());
+        String detail = path + "/" + lost;
+        mvc.perform(get(detail)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.custody.state").value("NOT_RECEIVED"))
+                .andExpect(jsonPath("$.data.custody.pickupLocation").doesNotExist())
+                .andExpect(jsonPath("$.data.version").doesNotHaveJsonPath());
+        mvc.perform(get(detail).session(signedIn("dev-admin")))
+                .andExpect(jsonPath("$.data.version").doesNotHaveJsonPath());
+        mvc.perform(get(detail).session(signedIn("dev-student")))
+                .andExpect(header().string("Cache-Control", "private, no-store"))
+                .andExpect(jsonPath("$.data.version").value(5));
+    }
 }

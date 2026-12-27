@@ -62,6 +62,8 @@ class Security {
                 }
             }, AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(c -> c
+                .requestMatchers(org.springframework.http.HttpMethod.GET,
+                        "/api/v1/public/items", "/api/v1/public/items/{id}").permitAll()
                 .requestMatchers("/api/v1/auth/login", "/api/v1/auth/me").permitAll()
                 .requestMatchers("/api/v1/auth/logout").authenticated()
                 .requestMatchers("/api/v1/admin/**").hasRole("R4")
