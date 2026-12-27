@@ -74,7 +74,7 @@ class EvidenceTest {
         DB.start();
         STORE.start();
         try (var client = s3()) {
-            client.createBucket(r -> r.bucket(BUCKET));
+            TestBucket.create(client, BUCKET);
         }
         properties.add("spring.datasource.url", DB::getJdbcUrl);
         properties.add("spring.datasource.username", DB::getUsername);
