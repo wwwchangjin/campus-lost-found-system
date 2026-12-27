@@ -3,6 +3,8 @@ import { onMounted, ref } from 'vue'
 import { ElDialog } from 'element-plus'
 import 'element-plus/es/components/dialog/style/css'
 import { ApiError, request } from './api'
+import { handover, recoveryState, type HandoverAction, type HandoverResult } from './handover'
+import { useSession } from './session'
 
 interface CustodyItem {
   custodyRecordId: string
@@ -14,7 +16,9 @@ interface CustodyItem {
   handedOverAt: string | null
   handedOverBy: string | null
 }
-const items = ref<CustodyItem[]>([])
+const session = useSession()
+const userId = session.user?.userId
+const items = ref<(CustodyItem & { recovery: ReturnType<typeof recoveryState> })[]>([])
 const selected = ref<CustodyItem>()
 const visible = ref(false)
 const checked = ref(false)
@@ -23,12 +27,16 @@ const loading = ref(false)
 const saving = ref(false)
 const error = ref('')
 const message = ref('')
+const receipt = ref<HandoverResult>()
 
 async function load() {
+  if (!userId || userId !== session.user?.userId) return
   loading.value = true
   error.value = ''
   try {
-    items.value = await request<CustodyItem[]>('custody-records/handover-summaries')
+    const summaries = await request<CustodyItem[]>('custody-records/handover-summaries', 'GET', undefined,
+      { signal: AbortSignal.timeout(15000) })
+    items.value = summaries.map(item => ({ ...item, recovery: recoveryState(userId, item.custodyRecordId) }))
   } catch (e) {
     items.value = []
     error.value = e instanceof ApiError ? e.message : '无法读取本点登记，请稍后刷新。'
@@ -42,20 +50,36 @@ function open(item: CustodyItem) {
   selected.value = item
   checked.value = delivered.value = false
   message.value = ''
+  receipt.value = undefined
   visible.value = true
 }
 
-async function submit() {
+function submit() {
   const item = selected.value
-  if (!item?.canHandover || !item.verificationMethod || saving.value || !checked.value || !delivered.value) return
+  if (!item?.canHandover || !item.verificationMethod || !checked.value || !delivered.value) return
+  return send(item, { verificationMethod: item.verificationMethod })
+}
+
+async function send(item: CustodyItem, action: HandoverAction) {
+  if (!userId || userId !== session.user?.userId || saving.value || loading.value) return
   saving.value = true
+  message.value = ''
+  receipt.value = undefined
   try {
-    await request(`custody-records/${item.custodyRecordId}/handover`, 'POST', {
-      claimId: null, verificationMethod: item.verificationMethod, recipientChecked: true, secondConfirm: true,
-    }, { idempotencyKey: crypto.randomUUID() })
-    message.value = `${item.registrationNo} 已登记交付。`
+    const result = await handover(userId, item.custodyRecordId, action)
+    if (action === 'verify') {
+      message.value = `${item.registrationNo} 已核实原交付结果。`
+      receipt.value = result
+    } else {
+      message.value = `${item.registrationNo} 已登记交付。`
+    }
   } catch (e) {
-    message.value = e instanceof ApiError ? e.message : '交付结果暂未确认，请先核实记录，切勿重复交付。'
+    if (e instanceof ApiError) message.value = e.message
+    else if (recoveryState(userId, item.custodyRecordId) === 'pending') {
+      message.value = `${item.registrationNo} 交付结果暂未确认，请使用原账号核实。`
+    } else {
+      message.value = '无法保存或读取原请求，请联系管理员核实，切勿重复交付。'
+    }
   } finally {
     visible.value = false
     await load()
@@ -74,7 +98,14 @@ async function submit() {
         <button class="plain" :disabled="loading || saving" @click="load">刷新</button>
       </div>
       <p>核验通过后仍为已入库。请在实物交给领取人后，再登记交付。</p>
-      <p v-if="message" role="status">{{ message }}</p>
+      <div v-if="message" role="status">
+        {{ message }}
+        <template v-if="receipt">
+          <small>交付 ID：{{ receipt.handoverId }}</small>
+          <time :datetime="receipt.handedOverAt">交付时间：{{ new Date(receipt.handedOverAt).toLocaleString('zh-CN') }}</time>
+          <small>经手人：{{ receipt.handedOverBy }}</small>
+        </template>
+      </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-else-if="!items.length">{{ loading ? '正在读取登记…' : '本点暂无登记' }}</p>
       <article v-for="item in items" :key="item.custodyRecordId">
@@ -88,8 +119,15 @@ async function submit() {
           </template>
           <small v-else-if="item.canHandover">现场核验通过 · {{ item.verificationMethod }}</small>
           <small v-else>暂不可交付，请核实核验结果及登记状态。</small>
+          <p v-if="item.recovery === 'pending'" role="alert">
+            上次交付结果待核实，切勿重复交付。请在本标签页用原账号核实。
+            核实会重发原请求，若上次未登记，本次将完成登记。
+          </p>
+          <p v-else-if="item.recovery === 'blocked'" role="alert">无法读取交付请求，请联系管理员核实。</p>
         </div>
-        <button v-if="item.canHandover && item.verificationMethod && item.status === 'IN_STORAGE'"
+        <button v-if="item.recovery === 'pending'" class="plain" :disabled="saving || loading"
+          @click="send(item, 'verify')">核实原结果</button>
+        <button v-else-if="!item.recovery && item.canHandover && item.verificationMethod && item.status === 'IN_STORAGE'"
           class="plain" :disabled="saving || loading" @click="open(item)">登记交付</button>
       </article>
     </div>
@@ -112,5 +150,5 @@ async function submit() {
 .heading h2, article small:first-child { margin:0 }
 article small:first-child { margin-bottom:6px; font-variant-numeric:tabular-nums }
 article > div { min-width:0 }
-[role=status] { color:#12574e; font-weight:600 }
+[role=status] { margin-bottom:16px; color:#12574e; font-weight:600 }
 </style>
