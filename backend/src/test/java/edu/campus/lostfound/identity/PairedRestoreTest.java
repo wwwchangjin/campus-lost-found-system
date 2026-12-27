@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.images.builder.Transferable;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -257,14 +258,14 @@ class PairedRestoreTest {
             this.bucket = bucket;
             store = new GenericContainer<>("chrislusf/seaweedfs:4.17")
                     .withEnv("AWS_ACCESS_KEY_ID", access).withEnv("AWS_SECRET_ACCESS_KEY", secret)
-                    .withCommand("mini", "-dir=/data").withExposedPorts(8333);
+                    .withCommand("mini", "-dir=/data").withExposedPorts(8333).waitingFor(Wait.forHttp("/healthz"));
         }
 
         void start() throws Exception {
             db.start();
             store.start();
             try (var s3 = client()) {
-                s3.createBucket(r -> r.bucket(bucket));
+                TestBucket.create(s3, bucket);
             }
             var postgres = db.execInContainer("psql", "-U", db.getUsername(), "-d", db.getDatabaseName(),
                     "-Atc", "SHOW server_version").getStdout().trim();
