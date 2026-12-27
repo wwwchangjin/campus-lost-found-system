@@ -9,35 +9,15 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-record Api(String code, String message, Object data, UUID traceId, List<Field> errors) {
+public record Api(String code, String message, Object data, UUID traceId, List<Field> errors) {
     record Field(String field, String code, String message) {}
 
-    static Api ok(Object result) {
+    public static Api ok(Object result) {
         return new Api("OK", "成功", result, UUID.randomUUID(), List.of());
     }
 
     static Api error(String code, String message) {
         return new Api(code, message, null, UUID.randomUUID(), List.of());
-    }
-}
-
-class Problem extends RuntimeException {
-    final int status;
-    final Api body;
-
-    Problem(int status, String code, String message) {
-        this.status = status;
-        this.body = Api.error(code, message);
-    }
-
-    Problem(String field, String message) {
-        this.status = 422;
-        this.body = new Api("VALIDATION_FAILED", message, null, UUID.randomUUID(),
-                List.of(new Api.Field(field, "INVALID", message)));
-    }
-
-    static Problem unavailable() {
-        return new Problem(503, "DEPENDENCY_UNAVAILABLE", "服务暂不可用，请稍后重试");
     }
 }
 
