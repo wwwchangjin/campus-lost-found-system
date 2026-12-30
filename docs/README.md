@@ -43,6 +43,7 @@ docs/
 | [设计输入 v0.1](design/design-input-v0.1.md) | 设计依据、范围与跨成员交接约束 |
 | [技术选型](design/technical-options.md) | 技术方案与取舍 |
 | [概要架构设计](design/architecture-design.md) | 模块、部署与关键架构方案 |
+| [M1-01 身份与权限构件设计](design/m1-identity.md) | 认证、授权、审计及协作边界 |
 | [ADR-0001](design/adr/0001-modular-monolith.md) | 模块化单体的架构决策记录 |
 | [API 正式契约 v1.0](design/api-design.md)、[OpenAPI YAML/JSON](design/api/README.md) | 47 个操作，已入库、待评审签字 |
 | [数据库设计](design/er-design.md) | ER、表结构、主外键和约束草稿 |
