@@ -22,7 +22,7 @@ record CampusIdentity(Audit audit) implements IdentitySource {
     public UUID verify(String identity, String credential) {
         // IF-01 has no authorized endpoint yet. Never fall through to development credentials.
         audit.append(null, "SYSTEM_AUTH_UNAVAILABLE", null, "FAILURE", Map.of());
-        throw Problem.unavailable();
+        throw new Problem(503, "DEPENDENCY_UNAVAILABLE", "校园认证暂不可用，请稍后重试");
     }
 }
 
