@@ -55,7 +55,7 @@ class ApplicationTest {
                OR (campus_identity_key='dev-student' AND name='R2')
             """);
         jdbc.update("DELETE FROM audit_log");
-        jdbc.execute("TRUNCATE post_image, file_object, item_tip, lost_item_post, found_item_post");
+        jdbc.execute("TRUNCATE lost_post_history, post_image, file_object, item_tip, lost_item_post, found_item_post");
     }
 
     static final String ROOT = "/api/v1";
@@ -262,6 +262,71 @@ class ApplicationTest {
             mvc.perform(withToken(post(LOST), student).content(SAMPLE)).andExpect(status().isCreated());
         }
         mvc.perform(withToken(post(endpoint), student).content(input)).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void maintenanceChecksOwnershipAndKeepsOnlyFivePreviousVersions() throws Exception {
+        var owner = signedIn("dev-student");
+        var postId = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
+        String endpoint = LOST + "/" + postId;
+        jdbc.update("""
+                INSERT INTO user_account_role(account_id,role_id)
+                SELECT account_id,role_id FROM user_account CROSS JOIN role
+                WHERE campus_identity_key='dev-staff' AND name='R2'
+                """);
+        var other = signedIn("dev-staff");
+        mvc.perform(get(LOST).session(other)).andExpect(jsonPath("$.data.items").isEmpty());
+        mvc.perform(get(LOST).session(owner)).andExpect(jsonPath("$.data.items[0].id").value(postId.toString()));
+        var original = jdbc.queryForMap("SELECT * FROM lost_item_post WHERE post_id=?", postId);
+        String found = "{\"status\":\"FOUND\",\"version\":0}";
+        mvc.perform(withToken(patch(endpoint), other).content(found))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("NOT_OWNER"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"status\":\"FOUND\"}"))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.errors[0].field").value("version"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"version\":0,\"description\":\"证件000000000000000000\"}"))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("SENSITIVE_CONTENT"));
+        assertThat(jdbc.queryForMap("SELECT * FROM lost_item_post WHERE post_id=?", postId)).isEqualTo(original);
+
+        for (int v = 0; v < 6; v++) {
+            String input = "{\"description\":\"折伞" + v + "\",\"version\":" + v + "}";
+            mvc.perform(withToken(patch(endpoint), owner).content(input))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.version").value(v + 1));
+        }
+        mvc.perform(withToken(patch(endpoint), owner).content(found))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"status\":\"FOUND\",\"version\":6}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.version").value(7));
+        mvc.perform(get(ROOT + "/public/items")).andExpect(jsonPath("$.data.total").value(0));
+        mvc.perform(get(ROOT + "/public/items/" + postId)).andExpect(jsonPath("$.data.status").value("FOUND"))
+                .andExpect(jsonPath("$.data.summary").value("折伞5"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"status\":\"SEARCHING\",\"version\":7,\"confirm\":true}"))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_TRANSITION"));
+        assertThat(jdbc.queryForList("SELECT version FROM lost_post_history ORDER BY version", Integer.class))
+                .containsExactly(2, 3, 4, 5, 6);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM audit_log WHERE actor_id=? AND target_id=? AND action='LOST_POST_UPDATED'
+                """, Integer.class, UUID.fromString(id("dev-student")), postId)).isEqualTo(7);
+        jdbc.update("UPDATE lost_item_post SET search_status='TAKEN_DOWN' WHERE post_id=?", postId);
+        mvc.perform(withToken(patch(endpoint), owner).content(found))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ALREADY_TAKEN_DOWN"));
+    }
+
+    @Test
+    void competingEditsOnlyCommitOnce() throws Exception {
+        var owner = signedIn("dev-student");
+        var id = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
+        var requests = List.of(
+            withToken(patch(LOST + "/" + id), owner).content("{\"status\":\"FOUND\",\"version\":0}"),
+            withToken(patch(LOST + "/" + id), owner).content("{\"status\":\"CLOSED\",\"version\":0}"));
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var results = requests.stream().map(request -> pool.submit(() -> {
+                start.await(10,TimeUnit.SECONDS);
+                return mvc.perform(request).andReturn().getResponse().getStatus();
+            })).toList();
+            assertThat(List.of(results.getFirst().get(), results.getLast().get())).containsExactlyInAnyOrder(200,409);
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM lost_post_history", Integer.class)).isOne();
     }
 
     @Test

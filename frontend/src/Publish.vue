@@ -84,7 +84,8 @@ async function publish() {
         <img v-for="photo in photos" :key="photo.url" :src="apiPath('files/' + photo.id + '/content')" alt="已发布的物品配图" />
       </div>
       <p>信息编号 {{ result.id }}</p>
-      <RouterLink to="/">返回账户</RouterLink>
+      <RouterLink v-if="!found" to="/posts/mine">管理我的寻物信息 →</RouterLink>
+      <RouterLink v-else to="/">返回账户</RouterLink>
     </div>
     <form v-else class="card" @submit.prevent="publish">
       <fieldset :disabled="busy" style="padding:0;border:0;min-width:0">

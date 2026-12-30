@@ -39,7 +39,7 @@ class PublicSearch {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Page list(Query q) {
         var args = new HashMap<String, Object>();
-        var where = new StringBuilder(" FROM public_item WHERE true");
+        var where = new StringBuilder(" FROM public_item WHERE (kind <> 'lost' OR status='SEARCHING')");
         if (q.type() != null) {
             where.append(" AND kind = :type");
             args.put("type", q.type());
