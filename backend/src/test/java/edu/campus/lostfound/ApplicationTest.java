@@ -1,5 +1,16 @@
 package edu.campus.lostfound;
 
+import java.util.*;
+import java.util.concurrent.*;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.security.web.FilterChainProxy;
+import org.junit.jupiter.api.BeforeEach;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,7 +22,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = "DEV_PASSWORD=synthetic-test-only")
 @ActiveProfiles("local")
 class ApplicationTest {
     static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:17-alpine");
@@ -27,5 +38,242 @@ class ApplicationTest {
     @Test
     void connectsToPostgres17(@Autowired JdbcTemplate jdbc) {
         assertThat(jdbc.queryForObject("show server_version", String.class)).startsWith("17.");
+    }
+
+    @Autowired JdbcTemplate jdbc;
+    MockMvc mvc;
+
+    @BeforeEach
+    void configure(@Autowired WebApplicationContext web, @Autowired FilterChainProxy security) {
+        mvc = MockMvcBuilders.webAppContextSetup(web).addFilters(security).build();
+        jdbc.update("UPDATE login_attempt SET failures=0,locked_until=NULL");
+        jdbc.update("DELETE FROM user_account_role");
+        jdbc.update("""
+            INSERT INTO user_account_role(account_id,role_id)
+            SELECT account_id,role_id FROM user_account CROSS JOIN role
+            WHERE (campus_identity_key='dev-admin' AND name='R4')
+               OR (campus_identity_key='dev-student' AND name='R2')
+            """);
+        jdbc.update("DELETE FROM audit_log");
+    }
+
+    static final String ROOT = "/api/v1";
+    static final String ME = ROOT + "/auth/me";
+    static final String USERS = ROOT + "/admin/users";
+    static final String LOGS = ROOT + "/admin/audit-logs";
+    static final String TOKEN = "X-CSRF-TOKEN";
+
+    private String id(String name) {
+        return jdbc.queryForObject("SELECT account_id::text FROM user_account WHERE campus_identity_key=?",
+                String.class, name);
+    }
+
+    private MockHttpServletRequestBuilder withToken(MockHttpServletRequestBuilder builder, MockHttpSession session)
+            throws Exception {
+        String token = mvc.perform(get(ME).session(session)).andReturn().getResponse().getHeader(TOKEN);
+        return builder.session(session).header(TOKEN, token).contentType("application/json");
+    }
+
+    private MockHttpServletRequestBuilder login(MockHttpSession session, String user, String password) throws Exception {
+        return withToken(post(ROOT + "/auth/login"),session)
+                .content("{\"identity\":\"" + user + "\",\"credential\":\"" + password + "\"}");
+    }
+
+    private MockHttpSession signedIn(String user) throws Exception {
+        var session = new MockHttpSession();
+        String previous = session.getId();
+        mvc.perform(login(session,user,"synthetic-test-only")).andExpect(status().isOk());
+        assertThat(session.getId()).isNotEqualTo(previous);
+        return session;
+    }
+
+    private MockHttpServletRequestBuilder grant(MockHttpSession session, String target, String role) throws Exception {
+        return withToken(put(USERS + "/" + target + "/roles"), session)
+                .content("{\"roles\":[\"" + role + "\"],\"reason\":\"integration test\"}");
+    }
+
+    @Test
+    void requiresAuthenticationAndCsrf() throws Exception {
+        mvc.perform(get(ME)).andExpect(status().isUnauthorized()).andExpect(header().exists(TOKEN));
+        mvc.perform(get(USERS)).andExpect(status().isUnauthorized());
+        mvc.perform(post(ROOT + "/auth/login")).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+        var student = signedIn("dev-student");
+        mvc.perform(get(USERS).session(student)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.data").doesNotExist());
+        mvc.perform(grant(student,id("dev-student"),"R4")).andExpect(status().isForbidden());
+        mvc.perform(post(ROOT + "/auth/logout").session(student)).andExpect(status().isForbidden());
+        mvc.perform(withToken(post(ROOT + "/auth/logout"),student)).andExpect(status().isNoContent());
+        assertThat(student.isInvalid()).isTrue();
+    }
+
+    @Test
+    void fifthFailureLocksAndExpiryAllowsLogin() throws Exception {
+        var session = new MockHttpSession();
+        for (int i = 1; i <= 5; i++) {
+            mvc.perform(login(session,"dev-student","incorrect")).andExpect(status().is(i == 5 ? 429 : 401));
+        }
+        mvc.perform(login(session,"dev-student","synthetic-test-only")).andExpect(status().isTooManyRequests());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action='SYSTEM_LOGIN_LOCKED'",
+                Integer.class)).isOne();
+        jdbc.update("UPDATE login_attempt SET locked_until=now()-interval '1 minute' WHERE failures=5");
+        mvc.perform(login(session,"dev-student","synthetic-test-only")).andExpect(status().isOk());
+    }
+
+    @Test
+    void adminChangesAreAuditedAndAffectExistingSessions() throws Exception {
+        var admin = signedIn("dev-admin");
+        var student = signedIn("dev-student");
+        String target = id("dev-student");
+        mvc.perform(get(USERS).session(admin).param("keyword","同学")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].maskedIdentity").value("***ent"));
+        mvc.perform(get(USERS).session(admin).param("pageSize","101")).andExpect(status().is(422));
+        mvc.perform(grant(admin,target,"R1")).andExpect(status().is(422));
+        mvc.perform(grant(admin,target,"R3")).andExpect(status().isOk());
+        mvc.perform(get(ME).session(student)).andExpect(jsonPath("$.data.roles[0]").value("R3"));
+        mvc.perform(grant(admin,target,"R4")).andExpect(status().isOk());
+        mvc.perform(get(LOGS).session(student).param("actor",id("dev-admin")).param("action","ROLE_CHANGED"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(2))
+            .andExpect(jsonPath("$.data.items[0].detail.before[0]").value("R3"))
+            .andExpect(jsonPath("$.data.items[0].detail.after[0]").value("R4"))
+            .andExpect(jsonPath("$.data.items[0].detail.reason").value("integration test"));
+        mvc.perform(grant(admin,target,"R2")).andExpect(status().isOk());
+        mvc.perform(get(LOGS).session(student)).andExpect(status().isForbidden());
+        mvc.perform(grant(admin,id("dev-admin"),"R2")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LAST_ADMIN"));
+    }
+
+    @Test
+    void auditFailureRollsBackGrants() throws Exception {
+        var admin = signedIn("dev-admin");
+        jdbc.execute("ALTER TABLE audit_log ADD CONSTRAINT inject_failure CHECK (false)");
+        try {
+            mvc.perform(grant(admin,id("dev-student"),"R4")).andExpect(status().is(503))
+                    .andExpect(jsonPath("$.code").value("AUDIT_FAILED"));
+            mvc.perform(get(USERS).session(admin).param("keyword","同学"))
+                    .andExpect(jsonPath("$.data.items[0].roles[0]").value("R2"));
+        } finally {
+            jdbc.execute("ALTER TABLE audit_log DROP CONSTRAINT inject_failure");
+        }
+    }
+
+    @Test
+    void concurrentSelfDemotionsLeaveExactlyOneAdministrator() throws Exception {
+        var admin = signedIn("dev-admin");
+        String target = id("dev-student");
+        mvc.perform(grant(admin,target,"R4")).andExpect(status().isOk());
+        var student = signedIn("dev-student");
+        var requests = List.of(grant(admin,id("dev-admin"),"R2"), grant(student,target,"R2"));
+        var start = new CyclicBarrier(2);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var results = requests.stream().map(request -> executor.submit(() -> {
+                start.await(10,TimeUnit.SECONDS);
+                return mvc.perform(request).andReturn().getResponse().getStatus();
+            })).toList();
+            assertThat(List.of(results.getFirst().get(),results.getLast().get())).containsExactlyInAnyOrder(200,409);
+        }
+        assertThat(jdbc.queryForObject("""
+            SELECT count(*) FROM user_account_role JOIN role USING(role_id) WHERE name='R4'
+            """,Integer.class)).isOne();
+    }
+
+    @Test
+    void publicItemsFilterBeforeCountingAndRestrictVersionToOwner() throws Exception {
+        String path = ROOT + "/public/items";
+        var owner = UUID.fromString(id("dev-student"));
+        var lost = UUID.randomUUID();
+        var hidden = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO lost_item_post(post_id,publisher_id,category,lost_at,lost_location,description,version)
+                VALUES (?,?,'生活用品','2026-01-03T00:00Z','图书馆','蓝伞100%',5)
+                """, lost, owner);
+        String insertFound = """
+                INSERT INTO found_item_post(post_id,publisher_id,category,found_at,found_location,
+                                            public_description,private_features,publication_status)
+                VALUES (?,?,'电子产品','2026-01-01T00:00Z','教学楼','耳机','刻字ABC',?)
+                """;
+        jdbc.update(insertFound, UUID.randomUUID(), owner, "PUBLISHED");
+        jdbc.update(insertFound, hidden, owner, "TAKEN_DOWN");
+        mvc.perform(get(path).param("category","电子产品").param("location","教学"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].summary").value("耳机"))
+                .andExpect(jsonPath("$.data.items[0].privateFeatures").doesNotExist());
+        mvc.perform(get(path).param("keyword","刻字ABC")).andExpect(jsonPath("$.data.items").isEmpty());
+        mvc.perform(get(path).param("keyword","%")).andExpect(jsonPath("$.data.total").value(1));
+        mvc.perform(get(path).param("pageSize","1").param("sort","time,desc"))
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.items[0].id").value(lost.toString()))
+                .andExpect(jsonPath("$.data.items[0].version").doesNotExist());
+        mvc.perform(get(path).param("page","3").param("pageSize","1"))
+                .andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.total").value(2));
+        mvc.perform(get(path).param("from","2026-01-02T00:00:00Z").param("type","found"))
+                .andExpect(jsonPath("$.data.total").value(0));
+        mvc.perform(get(path).param("pageSize","101")).andExpect(status().is(422));
+        mvc.perform(get(path).param("category","未知分类")).andExpect(status().is(422));
+        mvc.perform(get(path + "/" + hidden)).andExpect(status().isNotFound());
+        String detail = path + "/" + lost;
+        mvc.perform(get(detail)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.custody.state").value("NOT_RECEIVED"))
+                .andExpect(jsonPath("$.data.custody.pickupLocation").doesNotExist())
+                .andExpect(jsonPath("$.data.version").doesNotHaveJsonPath());
+        mvc.perform(get(detail).session(signedIn("dev-admin")))
+                .andExpect(jsonPath("$.data.version").doesNotHaveJsonPath());
+        mvc.perform(get(detail).session(signedIn("dev-student")))
+                .andExpect(header().string("Cache-Control", "private, no-store"))
+                .andExpect(jsonPath("$.data.version").value(5));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void detailKeepsImageOrderAndDoesNotExposeTipImages() throws Exception {
+        var user = UUID.fromString(id("dev-student"));
+        var post = jdbc.queryForObject("""
+                INSERT INTO lost_item_post(publisher_id,category,lost_at,lost_location,description)
+                VALUES (?,'其他',now(),'教室','机房钥匙') RETURNING post_id
+                """, UUID.class, user);
+        var tip = jdbc.queryForObject("""
+                INSERT INTO item_tip(lost_item_post_id,submitted_by,seen_at,seen_location,description)
+                VALUES (?,?,now(),'教室','线索') RETURNING tip_id
+                """, UUID.class, post, user);
+        var files = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        for (int i : List.of(1, 0, 2)) {
+            jdbc.update("""
+                    INSERT INTO file_object(file_id,owner_id,purpose,storage_key,mime_type,size_bytes,sha256_hex)
+                    VALUES (?,?,'PUBLIC_IMAGE',?,'image/png',128,repeat('f',64))
+                    """, files.get(i), user, files.get(i).toString());
+            jdbc.update("INSERT INTO post_image(file_id,target_type,target_id,sort_order) VALUES (?,?,?,?)",
+                    files.get(i), i == 2 ? "ITEM_TIP" : "LOST_POST", i == 2 ? tip : post, i);
+        }
+        mvc.perform(get(ROOT + "/public/items/" + post)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.images.length()").value(2))
+                .andExpect(jsonPath("$.data.images[0]").value(files.get(0).toString()))
+                .andExpect(jsonPath("$.data.images[1]").value(files.get(1).toString()));
+        jdbc.update("UPDATE lost_item_post SET search_status='FOUND' WHERE post_id=?", post);
+        mvc.perform(get(ROOT + "/public/items").param("keyword","机房钥匙"))
+                .andExpect(jsonPath("$.data.total").value(0));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void measuredSearchOnThousandPosts() throws Exception {
+        jdbc.update("""
+                INSERT INTO found_item_post(publisher_id,category,found_at,found_location,public_description)
+                SELECT ?, '电子产品', now(), '图书馆', '检索样本-' || i
+                  FROM generate_series(1,1000) i
+                """, UUID.fromString(id("dev-student")));
+        var latencies = new long[100];
+        for (int i = 0; i < latencies.length; i++) {
+            long start = System.nanoTime();
+            mvc.perform(get(ROOT + "/public/items").param("keyword","检索样本-")
+                    .param("page", String.valueOf(i % 50 + 1)).param("type","found")
+                    .param("sort", i < 50 ? "updatedAt,desc" : "time,desc"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1000))
+                    .andExpect(jsonPath("$.data.items.length()").value(20));
+            latencies[i] = System.nanoTime() - start;
+        }
+        Arrays.sort(latencies);
+        System.out.printf("M1-03 MockMvc 100 searches, 1000 posts, P95 %.2f ms%n", latencies[94] / 1e6);
+        assertThat(latencies[94]).isLessThan(TimeUnit.SECONDS.toNanos(3));
     }
 }
