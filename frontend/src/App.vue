@@ -31,6 +31,7 @@ async function leave() {
       <template v-if="session.user">
         <nav>
           <RouterLink to="/">我的账户</RouterLink>
+          <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/lost">发布寻物</RouterLink>
           <RouterLink v-if="session.admin" to="/admin/users">角色管理</RouterLink>
           <RouterLink v-if="session.admin" to="/admin/audit">审计记录</RouterLink>
         </nav>

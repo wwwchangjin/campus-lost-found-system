@@ -27,6 +27,7 @@ services:
       SERVER_ADDRESS: 0.0.0.0
     volumes:
       - ./backend/target/app.jar:/app.jar:ro
+      - api-tmp:/tmp
     command: ["java", "-jar", "/app.jar"]
   web:
     image: nginx:alpine
@@ -38,3 +39,4 @@ services:
       - ./.local/tls:/etc/nginx/tls:ro
 volumes:
   dev-db:
+  api-tmp:
