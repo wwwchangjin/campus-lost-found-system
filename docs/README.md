@@ -11,6 +11,7 @@ docs/
 ├── design/         概要设计、接口、数据库、技术选型与 ADR
 ├── reviews/        当前模型一致性问题
 ├── process/        迭代计划、需求变更、建模约定与 AI 使用记录
+├── testing/        测试计划、测试用例与验证记录
 └── archive/        历史版本入口（原文从 Git 固定提交回查）
 ```
 
@@ -61,6 +62,13 @@ docs/
 | [建模约定](process/uml-modeling-conventions.md) | 跨图命名、编号及规则 |
 | [AI 使用台账](process/ai-usage-log.md) | 使用与人工复核记录，历史操作路径保留原样 |
 | [需求变更 Issue 模板](../.github/ISSUE_TEMPLATE/requirement-change.md) | 提出正式需求变更时使用 |
+
+## 测试与验证
+
+| 文档 | 用途 |
+|---|---|
+| [测试计划 v0.1](testing/test-plan.md) | 单元/集成/验收测试的范围、方法、环境、通过标准与里程碑安排 |
+| [测试用例库 v0.1](testing/test-cases-v0.1.md) | M1 AC 级详细用例、M2/M3 用例编号与全量 AC 索引、技术/NFR 用例、需求编号关联 |
 
 ## 历史资料
 
