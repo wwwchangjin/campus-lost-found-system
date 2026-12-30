@@ -10,9 +10,9 @@ let csrf = ''
 export async function request<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (method !== 'GET') headers['X-CSRF-TOKEN'] = csrf
-  if (data) headers['Content-Type'] = 'application/json'
+  if (data && !(data instanceof FormData)) headers['Content-Type'] = 'application/json'
   const response = await fetch(apiPath(path), {
-    method, headers, credentials: 'same-origin', body: JSON.stringify(data),
+    method, headers, credentials: 'same-origin', body: data instanceof FormData ? data : JSON.stringify(data),
   })
   const token = response.headers.get('X-CSRF-TOKEN')
   if (token) csrf = token

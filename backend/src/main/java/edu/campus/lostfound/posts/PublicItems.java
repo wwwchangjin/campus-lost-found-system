@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/public/items")
 record PublicItems(PublicSearch search) {
-    private static final Set<String> CATEGORIES = Set.of("生活用品", "证件", "电子产品", "随身", "学习", "其他");
+    static final Set<String> CATEGORIES = Set.of("生活用品", "证件", "电子产品", "随身", "学习", "其他");
 
     @GetMapping
     ResponseEntity<Api> list(@RequestParam(required = false) String type,
