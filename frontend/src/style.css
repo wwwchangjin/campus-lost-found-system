@@ -1,0 +1,76 @@
+:root {
+  font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:#183c37; background:#f5f7f4; --el-color-primary:#12574e;
+  --line:#d9e3df;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+a { color:#12574e; text-decoration:none }
+header { background:white; border-bottom:1px solid var(--line) }
+.bar,.brand,nav,.filters,.links,.row { display:flex; align-items:center; gap:24px }
+.bar,.page { width:min(1120px,92%); margin:auto }
+.bar { min-height:76px; justify-content:space-between; flex-wrap:wrap }
+.brand { font-size:19px; font-weight:750; gap:10px }
+nav { font-size:15px }
+nav a { padding:12px 0; color:#54706a; border-bottom:2px solid transparent }
+nav .router-link-active { color:#0e5047; border-color:#0e5047; font-weight:bold }
+.login {
+  width:min(948px,92%); margin:clamp(42px,10vh,125px) auto;
+  display:grid; grid-template-columns:1fr 1fr; overflow:hidden;
+  background:white; border-radius:24px; box-shadow:0 16px 64px #173e3610;
+  border:1px solid #dde6e1;
+}
+.scene { background:#d9eee6; display:flex; flex-direction:column; padding-top:52px }
+.kicker { letter-spacing:.16em; color:#296757; font-size:12px; font-weight:700 }
+.scene :is(h1,.kicker) { margin-left:11% }
+.scene h1 { font-size:clamp(30px,3.2vw,44px); line-height:1.34; margin-block:22px 30px }
+.scene svg { width:100%; margin-top:auto }
+.login form { padding:54px 14%; align-self:center }
+h2 { font-size:25px }
+p { color:#61736f; margin:10px 0 20px; line-height:1.7; font-size:14px }
+label { display:block; font-size:14px; font-weight:550; margin-top:18px }
+input,select,button { font:inherit; color:inherit }
+input,select { width:100%; border:1px solid #c7d6d1; background:white; border-radius:9px; padding:0 12px; height:46px; display:block; margin-top:8px; font-weight:400 }
+input:focus, select:focus { outline:3px solid #d4e9df; border-color:#1a6957 }
+button { cursor:pointer; border:none; font-size:15px; font-weight:600 }
+.primary { background:#12574e; color:white; min-height:46px; border-radius:9px; padding:10px 24px; width:100%; margin-top:24px }
+.primary:hover { background:#0a4037 }
+button:disabled { opacity:.5; cursor:default }
+.plain { padding:9px 12px; background:#e9f2ee; color:#13584c; border-radius:8px }
+.plain:hover { background:#d9ebe3 }
+small,time { display:block; font-size:13px; color:#637872; margin-top:7px; overflow-wrap:anywhere }
+.login small { margin-top:18px; text-align:center }
+[role=alert] { color:#a13e2c; margin:12px 0 }
+.page { margin-top:52px; padding-bottom:52px }
+.page h1 { margin:10px 0 26px; font-size:32px }
+.card { background:white; border:1px solid var(--line); border-radius:18px; padding:32px }
+.card h2 { font-size:18px; margin-bottom:14px }
+.pill { font-size:13px; color:#23594e; background:#ebf4ef; padding:5px 10px; border-radius:30px; display:inline-block; margin:3px }
+.filters { flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:24px }
+.filters label,.filters>input { margin:0; flex:1; min-width:120px }
+.filters>input { max-width:360px }
+.filters .primary { width:auto; margin:0 }
+.row,article { padding:20px 0; border-top:1px solid var(--line) }
+.row>div:first-child { width:28% }
+.row button { margin-left:auto; flex-shrink:0 }
+fieldset { border:1px solid var(--line); border-radius:10px; padding:10px 16px }
+.choice { display:flex; align-items:center; gap:10px; margin:10px 0 }
+.choice input { width:17px; height:17px; margin:0; accent-color:#12574e }
+article strong { margin-right:12px }
+article p { color:#254e47; margin-bottom:6px; overflow-wrap:anywhere }
+@media(max-width:760px) {
+  .bar { padding:14px 0; gap:6px }
+  nav { order:3; width:100%; justify-content:center }
+  .login { display:block; margin-top:24px; max-width:440px }
+  .scene { position:relative; min-height:130px; padding-top:12px }
+  .scene svg { position:absolute; width:48%; right:0; bottom:0 }
+  .scene .kicker { display:none }
+  .scene h1 { font-size:21px; margin:24px 6% }
+  .login form { padding:28px 8% }
+  .page { margin-top:28px }
+  .card { padding:20px }
+  .row { flex-wrap:wrap; gap:10px }
+  .row>div:first-child { width:60% }
+  .row>div:nth-child(2) { order:3; width:100% }
+  .filters label { min-width:100% }
+}
