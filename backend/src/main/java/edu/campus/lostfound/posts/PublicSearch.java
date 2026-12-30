@@ -24,21 +24,22 @@ class PublicSearch {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Item(UUID id, String type, String category, OffsetDateTime time, String location,
                 String summary, String status, OffsetDateTime updatedAt,
-                Map<String, String> custody, Integer version) {}
+                Map<String, String> custody, Integer version, List<UUID> images) {}
 
     private static Item item(ResultSet rs, boolean detail) throws SQLException {
         return new Item(rs.getObject("post_id", UUID.class), rs.getString("kind"), rs.getString("category"),
                 rs.getObject("event_time", OffsetDateTime.class), rs.getString("location"),
                 rs.getString("summary"), rs.getString("status"), rs.getObject("updated_at", OffsetDateTime.class),
                 detail ? Map.of("state", "NOT_RECEIVED") : null,
-                detail ? rs.getObject("version", Integer.class) : null);
+                detail ? rs.getObject("version", Integer.class) : null,
+                detail ? Arrays.asList((UUID[]) rs.getArray("images").getArray()) : null);
     }
 
     // Count and page must observe the same set of visible posts, including on an empty page.
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Page list(Query q) {
         var args = new HashMap<String, Object>();
-        var where = new StringBuilder(" FROM public_item WHERE true");
+        var where = new StringBuilder(" FROM public_item WHERE (kind <> 'lost' OR status='SEARCHING')");
         if (q.type() != null) {
             where.append(" AND kind = :type");
             args.put("type", q.type());
@@ -76,7 +77,11 @@ class PublicSearch {
 
     Optional<Item> detail(UUID id, UUID viewer) {
         return jdbc.sql("""
-                SELECT p.*, l.version
+                SELECT p.*, l.version, ARRAY(
+                    SELECT i.file_id FROM post_image i JOIN file_object f USING(file_id)
+                    WHERE i.target_id=p.post_id AND i.target_type=upper(p.kind)||'_POST'
+                      AND f.purpose='PUBLIC_IMAGE' AND f.status='ACTIVE' ORDER BY i.sort_order, i.image_id
+                ) AS images
                   FROM public_item p
                   LEFT JOIN lost_item_post l ON p.kind = 'lost' AND l.post_id = p.post_id
                                             AND l.publisher_id = :viewer

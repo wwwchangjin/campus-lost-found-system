@@ -70,7 +70,16 @@ bash scripts/dev.sh up
 
 ### M1-03 联调与验收
 
+迁移顺序、图片完整性、字段投影和测试范围见 [M1 数据库详细设计](../docs/design/m1-database.md)。
+
 - 发布模块写入帖子后，列表和详情直接查询 public_item 视图。非公开字段只能写到专用列。图片关联写入前须先建目标记录，文件须为对应发布者或线索提交人的 ACTIVE、PUBLIC_IMAGE 文件。已有引用时先按文件接口约定处理冲突，不直接软删。
 - GET /api/v1/public/items 支持 type、category、from、to、location、keyword、sort、page、pageSize。时间按遗失或发现时间过滤，含两端。关键词按公开描述字面匹配。默认 updatedAt,desc，可选 time,desc。页码从 1 开始，每页默认 20、最多 100 条。
 - GET /api/v1/public/items/{id} 使用列表返回的 UUID。仅寻物帖发布者能取得编辑版本。M1 尚无接收事实，详情返回 NOT_RECEIVED。M2 接入暂存模块时须同步更新详情及列表可见性，过滤已处置物品。
 - 在 Docker 运行时执行 `mvn -B -ntp -f backend/pom.xml clean verify`。MigrationTest 使用独立 PostgreSQL 17 验证空库迁移、重复启动、旧库保护及图片一致性。ApplicationTest 验证认证及公开查询权限。
+
+### #92 私有证明材料（API v1.2）
+
+- 按上文执行 `bash scripts/dev.sh init`、`bash scripts/dev.sh up`。密钥随机写入忽略的 `.local/dev.env`。Compose 在内部网络启动 `chrislusf/seaweedfs:4.17`，初始化 `campus-evidence` 私桶，数据卷 `dev-evidence`，不映射 S3 端口。独立启动 API 须配置 `EVIDENCE_ENDPOINT`、`EVIDENCE_BUCKET`、`EVIDENCE_ACCESS_KEY` 和 `EVIDENCE_SECRET_KEY` 指向预建私桶，否则上传返回 503。
+- 用已登录 R2/R3/R4 的会话及新 CSRF 令牌提交 `POST /api/v1/files`，multipart 字段为 `purpose=EVIDENCE` 和单个 `file`（合成 PDF/JPEG/PNG，≤10 MiB，校验 MIME 与文件头）。201 取 `data.fileId`。本人带令牌 `DELETE /api/v1/files/{id}`：未引用 204 软删，已引用 409 `FILE_IN_USE`，他人或已删除 404。#94 接管前 `GET /api/v1/files/{id}/content` 固定 404。
+- 核验模块在同一 PostgreSQL READ COMMITTED 事务中先核实目标与业务权限，再调用 `identity.EvidenceFiles.attach(ownerId, fileId, claimApplicationId, custodyRecordId, type, description)`，返回 `evidenceId`。属主取自服务端，申请与登记只传一个，禁止直接插引用绕过行锁。`local/R__evidence.sql` 仅为 `m1_dev` 夹具，不创建目标或授权；正式约束待数据库模块接入。`file_object.sha256_hex` 是原始字节的 64 位小写 SHA-256，供 #94/#96 校验。软删不清理原件，保留期及孤儿对象清理另定。
+- 验证：Docker 运行时执行 `mvn -f backend/pom.xml -Dtest=EvidenceTest test`。Testcontainers 自建 PostgreSQL 17 和 SeaweedFS，使用随机密钥和端口，不依赖开发库。

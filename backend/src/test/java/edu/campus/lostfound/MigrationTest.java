@@ -17,10 +17,7 @@ class MigrationTest {
             db.start();
             var ds = new DriverManagerDataSource(db.getJdbcUrl(), db.getUsername(), db.getPassword());
             var jdbc = new JdbcTemplate(ds);
-            var flyway = Flyway.configure().dataSource(ds).load();
-            assertThat(flyway.migrate().migrationsExecuted).isGreaterThanOrEqualTo(2);
-            flyway.validate();
-            assertThat(flyway.migrate().migrationsExecuted).isZero();
+            Flyway.configure().dataSource(ds).target("2").load().migrate();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM user_account", Integer.class)).isZero();
             assertThat(jdbc.queryForObject("SELECT to_regclass('login_attempt') IS NULL", Boolean.class)).isTrue();
             jdbc.update("INSERT INTO user_account(campus_identity_key) VALUES ('sample')");
@@ -55,6 +52,14 @@ class MigrationTest {
                     .isInstanceOf(DataIntegrityViolationException.class);
             assertThatThrownBy(() -> jdbc.update(attach)).isInstanceOf(DataIntegrityViolationException.class);
             assertThatThrownBy(() -> jdbc.update("DELETE FROM file_object"))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            var flyway = Flyway.configure().dataSource(ds).load();
+            flyway.migrate();
+            flyway.validate();
+            assertThat(flyway.migrate().migrationsExecuted).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM post_image WHERE lost_ref=target_id",
+                    Integer.class)).isEqualTo(1);
+            assertThatThrownBy(() -> jdbc.update("DELETE FROM lost_item_post"))
                     .isInstanceOf(DataIntegrityViolationException.class);
             jdbc.execute("CREATE SCHEMA m1_dev");
             jdbc.execute("CREATE TABLE m1_dev.user_account(legacy_id int)");
