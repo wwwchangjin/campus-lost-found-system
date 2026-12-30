@@ -83,3 +83,9 @@ bash scripts/dev.sh up
 - 用已登录 R2/R3/R4 的会话及新 CSRF 令牌提交 `POST /api/v1/files`，multipart 字段为 `purpose=EVIDENCE` 和单个 `file`（合成 PDF/JPEG/PNG，≤10 MiB，校验 MIME 与文件头）。201 取 `data.fileId`。本人带令牌 `DELETE /api/v1/files/{id}`：未引用 204 软删，已引用 409 `FILE_IN_USE`，他人或已删除 404。#94 接管前 `GET /api/v1/files/{id}/content` 固定 404。
 - 核验模块在同一 PostgreSQL READ COMMITTED 事务中先核实目标与业务权限，再调用 `identity.EvidenceFiles.attach(ownerId, fileId, claimApplicationId, custodyRecordId, type, description)`，返回 `evidenceId`。属主取自服务端，申请与登记只传一个，禁止直接插引用绕过行锁。`local/R__evidence.sql` 仅为 `m1_dev` 夹具，不创建目标或授权；正式约束待数据库模块接入。`file_object.sha256_hex` 是原始字节的 64 位小写 SHA-256，供 #94/#96 校验。软删不清理原件，保留期及孤儿对象清理另定。
 - 验证：Docker 运行时执行 `mvn -f backend/pom.xml -Dtest=EvidenceTest test`。Testcontainers 自建 PostgreSQL 17 和 SeaweedFS，使用随机密钥和端口，不依赖开发库。
+
+## 文件接口联调（#123）
+
+在隔离新库执行 V1、V2、V2.1，local 再加载 R__accounts、R__evidence 和 R__evidence_access。核验范围表为合成投影。公开图保存在 API 容器的 api-tmp 卷，证明材料经私桶代理访问。重建容器时保留数据库与两类对象卷，勿单独重置其中一项。
+
+由 FileController 统一处理操作 45～47。上传只接受单个用途和单个文件。读取及删除按服务端当前用途分派，公开图走 PostImages，线索图独立检查父帖发布人或工作人员。证明读取保留 [#94 的授权和审计](../docs/m2-evidence-access.md)，含 Range。删除按属主、用途和引用状态加锁复核。联调前核对 #104、#113、#101 的提交与此分支一致。

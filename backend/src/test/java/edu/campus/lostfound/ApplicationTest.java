@@ -55,7 +55,7 @@ class ApplicationTest {
                OR (campus_identity_key='dev-student' AND name='R2')
             """);
         jdbc.update("DELETE FROM audit_log");
-        jdbc.execute("TRUNCATE post_image, file_object, item_tip, lost_item_post, found_item_post");
+        jdbc.execute("TRUNCATE ownership_evidence, post_image, file_object, item_tip, lost_item_post, found_item_post");
     }
 
     static final String ROOT = "/api/v1";
@@ -222,11 +222,16 @@ class ApplicationTest {
         var path = ROOT + "/files/" + image;
         mvc.perform(get(path + "/content")).andExpect(status().isNotFound());
         mvc.perform(get(path + "/content").session(user)).andExpect(status().isOk());
+        mvc.perform(withToken(delete(path), signedIn("dev-admin"))).andExpect(status().isNotFound());
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose", "PUBLIC_IMAGE", "EVIDENCE")
+                .session(user).header(TOKEN, token)).andExpect(status().is(422));
         String payload = SAMPLE.replace("}", ",\"images\":[\"" + image + "\"]}");
         var id = createdId(mvc.perform(withToken(post(LOST), user).content(payload)));
         mvc.perform(get(ROOT + "/public/items/" + id)).andExpect(jsonPath("$.data.images[0]").value(image.toString()));
         mvc.perform(get(path + "/content")).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
-        mvc.perform(withToken(delete(path), user)).andExpect(status().isConflict());
+        mvc.perform(withToken(delete(path), user).param("purpose", "EVIDENCE")).andExpect(status().isConflict());
+        jdbc.update("UPDATE lost_item_post SET search_status='TAKEN_DOWN' WHERE post_id=?", id);
+        mvc.perform(get(path + "/content").header("Range", "bytes=0-1")).andExpect(status().isNotFound());
         mvc.perform(withToken(post(LOST), user).content(payload)).andExpect(status().isConflict());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM lost_item_post", Integer.class)).isOne();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM post_image", Integer.class)).isOne();

@@ -139,6 +139,10 @@ class EvidenceTest {
         assertThat(jdbc.queryForObject("SELECT sha256_hex FROM file_object WHERE file_id=?", String.class, id))
                 .isEqualTo("904636248025ad20fb9c6bd8b700179a2a42edb5df3636e926c7e09055ee3f75");
         assertStored(id, PDF);
+        mvc.perform(get(FILES + "/" + id + "/content").param("purpose", "PUBLIC_IMAGE")
+                .header("Range", "bytes=0-2")).andExpect(status().isNotFound());
+        mvc.perform(get(FILES + "/" + id + "/content").session(student))
+                .andExpect(status().isNotFound());
         assertThat(key).doesNotContain("do-not-store");
         var request = HttpRequest.newBuilder(URI.create(endpoint() + "/" + BUCKET + "/" + key)).build();
         try (var client = HttpClient.newHttpClient()) {

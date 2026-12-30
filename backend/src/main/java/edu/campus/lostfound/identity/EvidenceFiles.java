@@ -94,7 +94,7 @@ public class EvidenceFiles {
                 SELECT file_id FROM file_object WHERE file_id=? AND owner_id=?
                   AND purpose='EVIDENCE' AND status='ACTIVE' FOR UPDATE
                 """, UUID.class, fileId, ownerId);
-        if (ids.isEmpty()) throw new Problem(404, "NOT_FOUND", "材料不存在");
+        if (ids.isEmpty()) throw new Problem(404, "NOT_FOUND", "文件不存在");
         // Separate statement: under PostgreSQL READ COMMITTED, see references committed while waiting.
         if (Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM ownership_evidence WHERE file_id=?)
