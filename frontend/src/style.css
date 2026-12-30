@@ -74,3 +74,17 @@ article p { color:#254e47; margin-bottom:6px; overflow-wrap:anywhere }
   .row>div:nth-child(2) { order:3; width:100% }
   .filters label { min-width:100% }
 }
+
+/* M1-04 公开检索与详情 */
+.item-list { display:grid; gap:4px; }
+.item-card { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:18px 0; border-top:1px solid var(--line); }
+.item-card h3 { font-size:18px; line-height:1.5; margin:0 0 6px; }
+.item-card .meta, .meta { color:#637872; font-size:13px; }
+.item-card .side { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; }
+.custody { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; }
+.custody .pill { margin-left:0; margin-bottom:8px; }
+.notice { color:#8a5a14; background:#fff6e5; border-radius:8px; padding:8px 12px; }
+@media(max-width:760px) {
+  .item-card { display:block; }
+  .item-card .side { align-items:flex-start; text-align:left; margin-top:10px; }
+}

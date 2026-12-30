@@ -28,14 +28,17 @@ async function leave() {
         </svg>
         校园失物招领
       </RouterLink>
+      <nav>
+        <RouterLink to="/items">公开检索</RouterLink>
+        <RouterLink to="/guidance">证明指引</RouterLink>
+        <RouterLink v-if="session.user" to="/">我的账户</RouterLink>
+        <RouterLink v-if="session.admin" to="/admin/users">角色管理</RouterLink>
+        <RouterLink v-if="session.admin" to="/admin/audit">审计记录</RouterLink>
+      </nav>
       <template v-if="session.user">
-        <nav>
-          <RouterLink to="/">我的账户</RouterLink>
-          <RouterLink v-if="session.admin" to="/admin/users">角色管理</RouterLink>
-          <RouterLink v-if="session.admin" to="/admin/audit">审计记录</RouterLink>
-        </nav>
         <button class="plain" @click="leave">退出登录</button>
       </template>
+      <RouterLink v-else class="plain" to="/login">登录</RouterLink>
     </div>
   </header>
   <p v-if="message" role="alert">{{ message }}</p>
