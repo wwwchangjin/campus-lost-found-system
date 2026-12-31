@@ -92,7 +92,7 @@ class HandoverDisabledTest extends HandoverApi {
 
 @ActiveProfiles({"local", "test"})
 @Sql(statements = "TRUNCATE claim_application, claim_dispute, handover_staff_scope, custody_record, custody_event, onsite_verification, handover_record, audit_log, idempotency_key")
-@Sql("/local/handover.sql")
+@Sql("/local/R__handover.sql")
 class HandoverTest extends HandoverApi {
     @Test
     void verificationAloneLeavesStockUntouchedAndSummaryIsScoped() throws Exception {
@@ -193,7 +193,7 @@ class HandoverTest extends HandoverApi {
                   AND role_id=(SELECT role_id FROM role WHERE name='R3')
                 """);
         }
-        jdbc.update("UPDATE idempotency_key SET expires_at=now()-interval '1 second'");
+        jdbc.update("UPDATE idempotency_key SET created_at=now()-interval '1 day', expires_at=now()-interval '1 second'");
         denied(confirm(staff, CUP, key, body), 409, "IDEMPOTENCY_CONFLICT");
         jdbc.update("DELETE FROM handover_staff_scope");
         denied(confirm(staff, CUP, key, body), 403, "OUT_OF_SCOPE");
