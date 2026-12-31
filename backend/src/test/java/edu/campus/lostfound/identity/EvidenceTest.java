@@ -151,6 +151,17 @@ class EvidenceTest {
     }
 
     @Test
+    void spoofingThePurposeCannotReadOrDeleteAnotherUsersEvidence() throws Exception {
+        var id = upload("application/pdf", PDF);
+        var stranger = login("dev-admin");
+        mvc.perform(get(FILES + "/" + id + "/content").session(stranger).param("purpose", "PUBLIC_IMAGE"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.data").doesNotExist());
+        mvc.perform(signed(delete(FILES + "/" + id).param("purpose", "PUBLIC_IMAGE"), stranger))
+                .andExpect(status().isNotFound());
+        assertStored(id, PDF);
+    }
+
+    @Test
     void acceptsImagesAndExactLimitButRejectsSpoofedOversizeOrMultipleParts() throws Exception {
         for (String format : List.of("jpeg", "png")) {
             var image = new java.awt.image.BufferedImage(2, 2, java.awt.image.BufferedImage.TYPE_INT_RGB);

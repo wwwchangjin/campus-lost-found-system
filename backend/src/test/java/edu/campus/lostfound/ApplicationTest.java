@@ -238,6 +238,31 @@ class ApplicationTest {
     }
 
     @Test
+    void aPublicPostDoesNotMakeItsTipImagePublic() throws Exception {
+        var user = signedIn("dev-student");
+        var postId = createdId(mvc.perform(withToken(post(LOST), user).content(SAMPLE)));
+        var buffer = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2, 2, 1), "png", buffer);
+        var file = new org.springframework.mock.web.MockMultipartFile("file", "tip.png", "image/png", buffer.toByteArray());
+        var token = mvc.perform(get(ME).session(user)).andReturn().getResponse().getHeader(TOKEN);
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose","PUBLIC_IMAGE").session(user).header(TOKEN,token))
+                .andExpect(status().isCreated());
+        var image = jdbc.queryForObject("SELECT file_id FROM file_object", UUID.class);
+        var tip = jdbc.queryForObject("""
+                INSERT INTO item_tip(lost_item_post_id,submitted_by,seen_at,seen_location,description)
+                VALUES (?,?,now(),'教室','线索') RETURNING tip_id
+                """, UUID.class, postId, UUID.fromString(id("dev-student")));
+        jdbc.update("INSERT INTO post_image(file_id,target_type,target_id) VALUES (?,'ITEM_TIP',?)", image, tip);
+        String url = ROOT + "/files/" + image + "/content";
+        mvc.perform(get(url).session(user)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+        mvc.perform(get(ROOT + "/public/items/" + postId)).andExpect(jsonPath("$.data.images").isEmpty());
+        for (var request : List.of(get(url), get(url).header("Range", "bytes=0-1"))) {
+            mvc.perform(request).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                    .andExpect(header().doesNotExist("Content-Range")).andExpect(jsonPath("$.data").doesNotExist());
+        }
+    }
+
+    @Test
     void publicItemsFilterBeforeCountingAndRestrictVersionToOwner() throws Exception {
         String path = ROOT + "/public/items";
         var owner = UUID.fromString(id("dev-student"));
