@@ -72,3 +72,12 @@ Codex 对照 #63 的评审意见、#58 合并提交及 #65 的 API 草稿，更�
 | 设计输入与技术选型 | 待复核 | 待填 | 待关联设计评审及 ADR |
 
 后续由实际审核人记录处理前后差异及提交链接，供期末使用报告核查。
+
+## 第 16 周交叉评审与建模修订 · 2026-12-31
+
+徐千顺使用 Codex 对照需求、API、ER 设计和提交差异复核评审草稿，授权以普通评论提交。以下链接记录 AI 辅助意见，批准、要求修改及签字由本人另行决定。
+
+- 计划、规约、验收与测试 [#109](https://github.com/wwwchangjin/campus-lost-found-system/pull/109#pullrequestreview-6574271669)、[#110](https://github.com/wwwchangjin/campus-lost-found-system/pull/110#pullrequestreview-6574271970)、[#111](https://github.com/wwwchangjin/campus-lost-found-system/pull/111#pullrequestreview-6574272199)、[#112](https://github.com/wwwchangjin/campus-lost-found-system/pull/112#pullrequestreview-6574344029)。核对主线进度、授权响应、材料访问和覆盖率证据。
+- 发布、维护与检索 [#113](https://github.com/wwwchangjin/campus-lost-found-system/pull/113#pullrequestreview-6574322529)、[#114](https://github.com/wwwchangjin/campus-lost-found-system/pull/114#pullrequestreview-6574322946)、[#115](https://github.com/wwwchangjin/campus-lost-found-system/pull/115#pullrequestreview-6574323287)、[#116](https://github.com/wwwchangjin/campus-lost-found-system/pull/116#pullrequestreview-6574323651)。核对分支冲突、文件路由、私有特征、审计回滚与时效提示。
+
+[建模修订 #136](https://github.com/wwwchangjin/campus-lost-found-system/issues/136) 由 Codex 辅助整理 #18、#56 的后续意见并同步图源。依据现行审批流程，处理时间在申请阶段留空，通过或驳回后必填。已自动核对两处变更的图源、SVG 内嵌模型及可见标签。人工交叉评审待完成，采纳情况和理由以关联 PR 的实际记录为准。
