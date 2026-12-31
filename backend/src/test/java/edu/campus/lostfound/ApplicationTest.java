@@ -263,6 +263,38 @@ class ApplicationTest {
     }
 
     @Test
+    void foundRegistrationDoesNotAutoPublishOrExposePrivateFields() throws Exception {
+        var student = signedIn("dev-student");
+        String endpoint = ROOT + "/found-posts";
+        String input = """
+                {"category":"电子产品","foundAt":"2025-01-02T00:00:00Z","foundLocation":"操场",
+                 "publicDescription":"白色耳机","privateFeatures":"内侧刻字ABC"}
+                """;
+        for (String text : List.of("内侧刻字ABC", "编号１２３４５６", "设备口令：open", "123-456-789")) {
+            mvc.perform(withToken(post(endpoint), student).content(input.replace("白色耳机", text)))
+                    .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("SENSITIVE_CONTENT"));
+        }
+        var id = createdId(mvc.perform(withToken(post(endpoint), student).content(input))
+                .andExpect(jsonPath("$.data.status").value("PENDING_VERIFY"))
+                .andExpect(jsonPath("$.data.publicPreview").doesNotExist())
+                .andExpect(jsonPath("$.data.privateFeatures").doesNotExist()));
+        assertThat(jdbc.queryForObject("SELECT private_features FROM found_item_post", String.class)).isEqualTo("内侧刻字ABC");
+        mvc.perform(get(ROOT + "/public/items/" + id)).andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/public/items")).andExpect(jsonPath("$.data.total").value(0));
+        // Simulate a reviewed record, without introducing an approval endpoint.
+        jdbc.update("UPDATE found_item_post SET publication_status='PUBLISHED' WHERE post_id=?", id);
+        mvc.perform(get(ROOT + "/public/items/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.custody.state").value("NOT_RECEIVED"))
+                .andExpect(jsonPath("$.data.privateFeatures").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.data.summary").value("白色耳机"));
+        mvc.perform(get(ROOT + "/public/items").param("keyword","刻字ABC")).andExpect(jsonPath("$.data.total").value(0));
+        for (int n = 0; n < 9; n++) {
+            mvc.perform(withToken(post(LOST), student).content(SAMPLE)).andExpect(status().isCreated());
+        }
+        mvc.perform(withToken(post(endpoint), student).content(input)).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void publicItemsFilterBeforeCountingAndRestrictVersionToOwner() throws Exception {
         String path = ROOT + "/public/items";
         var owner = UUID.fromString(id("dev-student"));
