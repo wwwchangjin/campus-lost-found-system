@@ -3,7 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { request } from './api'
 import {
-  custodyLabel, formatDateTime, isStaleState, kindLabel, pickupGuidanceAvailable, statusLabel, type PublicCustody, type PublicItem,
+  createLatestRequestSequencer, custodyLabel, formatDateTime, isStaleState, kindLabel, pickupGuidanceAvailable,
+  statusLabel, type PublicCustody, type PublicItem,
 } from './items'
 
 const route = useRoute()
@@ -17,17 +18,23 @@ const hasCustody = computed(() => Boolean(item.value?.custody))
 const stale = computed(() => isStaleState(custody.value.stateUpdatedAt))
 const pickupAvailable = computed(() => pickupGuidanceAvailable(custody.value.state))
 
+const requests = createLatestRequestSequencer()
+
 async function load() {
+  const requestToken = requests.begin()
   loading.value = true
   error.value = ''
   item.value = null
   try {
     const id = encodeURIComponent(String(route.params.id))
-    item.value = await request<PublicItem>(`public/items/${id}`)
+    const result = await request<PublicItem>(`public/items/${id}`)
+    if (requests.isCurrent(requestToken)) item.value = result
   } catch (e) {
-    error.value = e instanceof Error ? e.message : '读取失败，请稍后重试'
+    if (requests.isCurrent(requestToken)) {
+      error.value = e instanceof Error ? e.message : '读取失败，请稍后重试'
+    }
   } finally {
-    loading.value = false
+    if (requests.isCurrent(requestToken)) loading.value = false
   }
 }
 

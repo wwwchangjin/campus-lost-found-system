@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildSearchParams, custodyLabel, endOfDay, formatDateTime, isStaleState, kindLabel, pickupGuidanceAvailable,
-  startOfDay, statusLabel,
+  buildSearchParams, createLatestRequestSequencer, custodyLabel, endOfDay, formatDateTime, isStaleState, kindLabel,
+  pickupGuidanceAvailable, startOfDay, statusLabel,
 } from './items'
 
 describe('public item view helpers', () => {
@@ -54,6 +54,23 @@ describe('public item view helpers', () => {
       expect(isStaleState(oldState, now)).toBe(true)
       expect(pickupGuidanceAvailable(state)).toBe(false)
     }
+  })
+
+  it('ignores an older detail response that resolves after a newer one', async () => {
+    const requests = createLatestRequestSequencer()
+    const applied: string[] = []
+    let resolveOlder!: (value: string) => void
+    const older = new Promise<string>((resolve) => { resolveOlder = resolve })
+    const load = async (response: Promise<string>, label: string) => {
+      const token = requests.begin()
+      const resolved = await response
+      if (requests.isCurrent(token)) applied.push(label)
+    }
+    const olderLoad = load(older, 'older')
+    await load(Promise.resolve('newer'), 'newer')
+    resolveOlder('older')
+    await olderLoad
+    expect(applied).toEqual(['newer'])
   })
 
   it('keeps an unparseable date text instead of throwing', () => {

@@ -105,6 +105,15 @@ export function buildSearchParams(form: SearchForm): Record<string, string> {
 }
 
 /** 详情展示的“7 天提醒”为拟议阈值；只做提示，不改变任何业务状态。 */
+/** 详情页请求序号：只允许最新一次请求回写页面状态。 */
+export function createLatestRequestSequencer() {
+  let sequence = 0
+  return {
+    begin: () => ++sequence,
+    isCurrent: (token: number) => token === sequence,
+  }
+}
+
 export function isStaleState(stateUpdatedAt: string | null | undefined, now = Date.now()): boolean {
   if (!stateUpdatedAt) return false
   const time = Date.parse(stateUpdatedAt)

@@ -87,8 +87,8 @@ onMounted(() => void load(1))
           </div>
         </div>
       </div>
-      <p v-if="total > 0" class="meta">共 {{ total }} 条公开信息</p>
-      <ElPagination v-if="total > size" :total="total" :page-size="size" :current-page="page"
+      <p v-if="!error && total > 0" class="meta">共 {{ total }} 条公开信息</p>
+      <ElPagination v-if="!error && total > size" :total="total" :page-size="size" :current-page="page"
         layout="prev, pager, next" @current-change="load($event)" />
     </div>
   </section>
