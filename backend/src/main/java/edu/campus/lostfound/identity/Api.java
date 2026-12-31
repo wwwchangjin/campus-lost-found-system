@@ -53,6 +53,11 @@ class ApiErrors {
         return ResponseEntity.badRequest().body(Api.error("BAD_REQUEST", "请求格式错误"));
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<Api> oversized() {
+        return handle(EvidenceFiles.invalidFile());
+    }
+
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<Api> storage() {
         return handle(Problem.unavailable());
