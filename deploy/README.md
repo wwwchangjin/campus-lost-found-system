@@ -86,6 +86,6 @@ bash scripts/dev.sh up
 
 ## 文件接口联调（#123）
 
-在隔离新库执行 V1、V2、V2.1，local 再加载 R__accounts、R__evidence 和 R__evidence_access。核验范围表为合成投影。公开图保存在 API 容器的 api-tmp 卷，证明材料经私桶代理访问。重建容器时保留数据库与两类对象卷，勿单独重置其中一项。
+在隔离新库执行 V1、V2、V2.1、V3（寻物维护历史），local 再加载 R__accounts、R__evidence 和 R__evidence_access。不要同时启用旧的 `spring.sql.init` 材料夹具。核验范围表为合成投影。公开图保存在 API 容器的 api-tmp 卷，证明材料经私桶代理访问。重建容器时保留数据库与两类对象卷，勿单独重置其中一项。
 
 由 FileController 统一处理操作 45～47。上传只接受单个用途和单个文件。读取及删除按服务端当前用途分派，公开图走 PostImages，线索图独立检查父帖发布人或工作人员。证明读取保留 [#94 的授权和审计](../docs/m2-evidence-access.md)，含 Range。删除按属主、用途和引用状态加锁复核。联调前核对 #104、#113、#101 的提交与此分支一致。

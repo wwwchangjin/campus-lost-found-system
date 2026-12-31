@@ -48,7 +48,7 @@ class LostMaintenance {
                   FROM lost_item_post WHERE post_id=? FOR UPDATE
                 """).param(id).query(Current.class).optional()
                 .orElseThrow(() -> new PostError(404, "NOT_FOUND", null, "信息不存在"));
-        if (!user.owns(current.publisherId())) throw new PostError(403, "NOT_OWNER", null, "只能维护本人的寻物信息");
+        if (!user.canMaintainLostPost(current.publisherId())) throw new PostError(403, "NOT_OWNER", null, "只能维护本人的寻物信息");
         if ("TAKEN_DOWN".equals(current.status())) {
             throw new PostError(409, "ALREADY_TAKEN_DOWN", null, "此信息已下架，不能修改");
         }

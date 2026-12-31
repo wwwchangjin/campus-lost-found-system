@@ -358,6 +358,30 @@ class ApplicationTest {
     }
 
     @Test
+    void publisherLosingR2CannotPatchWithTheSameSessionAndToken() throws Exception {
+        var owner = signedIn("dev-student");
+        var admin = signedIn("dev-admin");
+        var postId = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
+        String path = LOST + "/" + postId;
+        mvc.perform(withToken(patch(path), owner).content("{\"version\":0,\"description\":\"蓝色雨伞\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.version").value(1));
+        var queued = withToken(patch(path), owner).content("{\"version\":1,\"status\":\"FOUND\"}");
+        String current = "SELECT * FROM lost_item_post WHERE post_id=?";
+        String snapshots = "SELECT * FROM lost_post_history WHERE post_id=? ORDER BY version";
+        var before = jdbc.queryForMap(current, postId);
+        var history = jdbc.queryForList(snapshots, postId);
+        assertThat(history).hasSize(1);
+
+        mvc.perform(grant(admin, id("dev-student"), "R3")).andExpect(status().isOk());
+        mvc.perform(queued).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+        assertThat(jdbc.queryForMap(current, postId)).isEqualTo(before);
+        assertThat(jdbc.queryForList(snapshots, postId)).isEqualTo(history);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE target_id=? AND action='LOST_POST_UPDATED'",
+                Integer.class, postId)).isOne();
+    }
+
+    @Test
     void auditFailureRollsBackPostAndExistingHistory() throws Exception {
         var owner = signedIn("dev-student");
         var postId = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
