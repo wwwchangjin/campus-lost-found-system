@@ -15,6 +15,7 @@ const router = createRouter({
   routes: [
     { path: '/', component: Home },
     { path: '/posts/lost', component: () => import('./Publish.vue'), meta: { student: true } },
+    { path: '/posts/found', component: () => import('./Publish.vue'), props: { found: true }, meta: { student: true } },
     { path: '/login', component: Login },
     { path: '/admin/users', component: () => import('./Users.vue'), meta: { admin: true } },
     { path: '/admin/audit', component: () => import('./Audit.vue'), meta: { admin: true } },

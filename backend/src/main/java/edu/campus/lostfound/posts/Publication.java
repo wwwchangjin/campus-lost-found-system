@@ -11,9 +11,11 @@ record Publication(JdbcClient db, PublicSearch search) {
         db.sql("SELECT account_id FROM user_account WHERE account_id=? FOR UPDATE")
                 .param(author).query(UUID.class).single();
         long count = db.sql("""
-                SELECT count(*) FROM lost_item_post
-                WHERE publisher_id=? AND created_at > now()-interval '24 hours'
-                """).param(author).query(Long.class).single();
+                SELECT (SELECT count(*) FROM lost_item_post
+                         WHERE publisher_id=:author AND created_at > now()-interval '24 hours')
+                     + (SELECT count(*) FROM found_item_post
+                         WHERE publisher_id=:author AND created_at > now()-interval '24 hours')
+                """).param("author", author).query(Long.class).single();
         if (count >= 10) throw new PostError(429, "RATE_LIMITED", null, "24 小时内发布已达上限，请稍后重试");
     }
 
