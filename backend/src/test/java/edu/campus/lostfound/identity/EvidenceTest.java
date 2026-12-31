@@ -212,11 +212,18 @@ class EvidenceTest {
         jdbc.update("UPDATE file_object SET purpose='PUBLIC_IMAGE' WHERE file_id=?", id);
         assertThatThrownBy(() -> attach(id, custody)).isInstanceOf(Problem.class);
         jdbc.update("UPDATE file_object SET purpose='EVIDENCE' WHERE file_id=?", id);
-        jdbc.update("INSERT INTO post_image(image_id,file_id,target_type,target_id) VALUES (?,?, 'ITEM_TIP',?)",
-                UUID.randomUUID(), id, UUID.randomUUID());
-        assertThatThrownBy(() -> attach(id, custody)).isInstanceOf(Problem.class);
-        inUse(id);
-        jdbc.update("DELETE FROM post_image WHERE file_id=?", id);
+        // The old fixture permitted an EVIDENCE file to masquerade as a tip image.
+        var post = jdbc.queryForObject("""
+                INSERT INTO lost_item_post(publisher_id,category,lost_at,lost_location,description)
+                VALUES (?,'其他',now(),'教学楼','盒子') RETURNING post_id
+                """, UUID.class, owner);
+        var tip = jdbc.queryForObject("""
+                INSERT INTO item_tip(lost_item_post_id,submitted_by,seen_at,seen_location,description)
+                VALUES (?,?,now(),'教学楼','线索') RETURNING tip_id
+                """, UUID.class, post, owner);
+        assertThatThrownBy(() -> jdbc.update("""
+                INSERT INTO post_image(file_id,target_type,target_id) VALUES (?, 'ITEM_TIP',?)
+                """, id, tip)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
         var evidence = attach(id, custody);
         assertThatThrownBy(() -> attach(id, custody)).isInstanceOf(Problem.class);
         inUse(id);
