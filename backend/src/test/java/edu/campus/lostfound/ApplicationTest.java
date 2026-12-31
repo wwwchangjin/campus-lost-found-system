@@ -146,6 +146,22 @@ class ApplicationTest {
     }
 
     @Test
+    void revokedAdminCannotWriteWithTheSameSessionAndValidCsrf() throws Exception {
+        var admin = signedIn("dev-admin");
+        var student = signedIn("dev-student");
+        String target = id("dev-student");
+        mvc.perform(grant(admin, target, "R4")).andExpect(status().isOk());
+        var queued = grant(student, target, "R4");
+        mvc.perform(grant(admin, target, "R2")).andExpect(status().isOk());
+        mvc.perform(queued).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+        mvc.perform(get(ME).session(student)).andExpect(jsonPath("$.data.roles[0]").value("R2"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action='ROLE_CHANGED'",
+                Integer.class)).isEqualTo(2);
+    }
+
+    @Test
     void auditFailureRollsBackGrants() throws Exception {
         var admin = signedIn("dev-admin");
         jdbc.execute("ALTER TABLE audit_log ADD CONSTRAINT inject_failure CHECK (false)");
