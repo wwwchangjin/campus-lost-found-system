@@ -1,5 +1,5 @@
--- Disposable #93 fixtures only. Not a migration or a decision on #91 (X06/X08).
-SET search_path TO m1_dev;
+-- Local #93 fixture, loaded after R__accounts. V1 owns idempotency_key.
+-- Not a production migration or a decision on #91 (X06/X08).
 CREATE TABLE IF NOT EXISTS handover_staff_scope (
     account_id uuid REFERENCES user_account,
     storage_location_id uuid NOT NULL,
@@ -95,17 +95,4 @@ CREATE TABLE IF NOT EXISTS custody_event (
     action text NOT NULL,
     handled_by uuid NOT NULL REFERENCES user_account,
     occurred_at timestamptz NOT NULL
-);
-CREATE TABLE IF NOT EXISTS idempotency_key (
-    idem_key uuid NOT NULL,
-    endpoint text NOT NULL,
-    actor_id uuid NOT NULL REFERENCES user_account,
-    target_key text NOT NULL,
-    request_hash varchar(64) NOT NULL,
-    result_id uuid,
-    response_status int,
-    response_body jsonb,
-    expires_at timestamptz,
-    PRIMARY KEY (idem_key, endpoint),
-    CHECK (num_nonnulls(result_id, response_status, response_body) IN (0, 3))
 );

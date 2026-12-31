@@ -74,8 +74,13 @@ class Security {
                 }
             }, AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(c -> c
+                .requestMatchers(org.springframework.http.HttpMethod.GET,
+                        "/api/v1/public/items", "/api/v1/public/items/{id}").permitAll()
                 .requestMatchers("/api/v1/auth/login", "/api/v1/auth/me").permitAll()
                 .requestMatchers("/api/v1/auth/logout").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/files").hasAnyRole("R2", "R3", "R4")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/files/{id}").hasAnyRole("R2", "R3", "R4")
+                .requestMatchers(HttpMethod.GET, "/api/v1/files/{id}/content").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("R4")
                 .requestMatchers(HttpMethod.GET, "/api/v1/custody-records/handover-summaries").access(handover)
                 .requestMatchers(HttpMethod.POST, "/api/v1/custody-records/*/handover").access(handover)
