@@ -3615,11 +3615,20 @@
                 "type": "integer",
                 "description": "仅寻物帖发布者本人可见的当前编辑版本"
               },
+              "images": {
+                "type": "array",
+                "description": "当前公开帖子直接关联的 fileId 数组，仅含 ACTIVE 的 PUBLIC_IMAGE，按 sort_order、image_id 依次升序排列。无图返回 []，不含 ITEM_TIP 线索图或证明材料。",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
               "custody": {
                 "$ref": "#/components/schemas/CustodySummary"
               }
             },
             "required": [
+              "images",
               "custody"
             ]
           }

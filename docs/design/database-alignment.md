@@ -12,7 +12,7 @@
 | 2 | `POST /auth/logout` | 注销会话，不删 user_account |
 | 3 | `GET /auth/me` | 同 #1 读取当前角色，authMode 来自认证配置 |
 | 4 | `GET /public/items` | lost_item_post 与 found_item_post 按 category、时间、地点检索。公开描述生成 summary，排除下架、已处置与私有内容 |
-| 5 | `GET /public/items/{id}` | 帖子按 post_id 定位，关联 post_image、可公开的 custody_record 与 storage_location，未接收不推断领取地点。仅寻物帖发布者本人额外取得 lost_item_post.version |
+| 5 | `GET /public/items/{id}` | 帖子按 post_id 定位，关联可公开的 custody_record 与 storage_location，未接收不推断领取地点。仅寻物帖发布者本人额外取得 lost_item_post.version。详情必返 images，按下方规则聚合 post_image.file_id |
 | 6 | `GET /public/storage-locations` | storage_location 仅取 VERIFIED 且 accepts_storage，排除 contacts |
 | 7 | `GET /public/evidence-guidance` | 配置生成 types、privacyNotes，无业务表写入 |
 | 8 | `POST /lost-posts` | lost_item_post 保存 category、lost_at、lost_location、description、contact_visibility，图片 ID 写 post_image |
@@ -55,6 +55,8 @@
 | 45 | `POST /files` | file_object 保存 owner_id、purpose、storage_key、mime_type、size_bytes，原件写私有存储，status → fileStatus |
 | 46 | `GET /files/{id}/content` | file_object 联 post_image 或 ownership_evidence 校验可见性，ITEM_TIP 沿用 #11，未授权返回 404，证明访问逐次写 audit_log |
 | 47 | `DELETE /files/{id}` | 锁 file_object 查两类引用，有引用返回 409 FILE_IN_USE，无引用才写 status、deleted_at |
+
+**#5 详情配图**（FR-03、FR-12，AC-12-2）。以 `post_image.target_id = post_id` 匹配当前帖子，寻物帖限定 `target_type = 'LOST_POST'`，招领帖限定 `'FOUND_POST'`。按 `file_id` 关联 `file_object`，仅保留 `purpose = 'PUBLIC_IMAGE'` 且 `status = 'ACTIVE'` 的行。按 `sort_order ASC, image_id ASC` 聚合为 `images`（文件 UUID 数组），无图返回 `[]`。不混入 `ITEM_TIP` 或证明材料，不返回存储键。列表 #4 不聚合配图，避免一帖多图影响分页和计数。
 
 ## 2 联审结论与依赖
 
