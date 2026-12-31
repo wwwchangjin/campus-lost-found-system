@@ -83,3 +83,32 @@ test('staff verify the original handover after losing the 201 response and their
   await expect(umbrella.getByRole('button')).toHaveCount(0)
   expect(attempts).toHaveLength(2)
 })
+
+test('a key conflict stops retries and directs staff to the administrator even after reload', async ({page}) => {
+  const keys: string[] = []
+  await page.route('**/api/v1/custody-records/handover-summaries', route => route.fulfill({
+    json: { data: [{ custodyRecordId: 'conflict-case', registrationNo: 'M2-conflict', itemName: '笔记本',
+      status: 'IN_STORAGE', canHandover: true, verificationMethod: '校园卡+特征核对' }] },
+  }))
+  await page.route('**/api/v1/custody-records/conflict-case/handover', route => {
+    keys.push(route.request().headers()['idempotency-key'])
+    return keys.length === 1 ? route.abort('failed') : route.fulfill({
+      status: 409, json: { code: 'IDEMPOTENCY_CONFLICT', message: '原请求冲突' },
+    })
+  })
+  await page.goto('/handover')
+  await loginStaff(page)
+  const item = page.getByRole('article').filter({ hasText: 'M2-conflict' })
+  await item.getByRole('button', { name: '登记交付' }).click()
+  await page.getByLabel('已核对领取人身份').check()
+  await page.getByLabel('实物已交给领取人').check()
+  await page.getByRole('button', { name: '确认已交付' }).click()
+  await item.getByRole('button', { name: '核实原结果' }).click()
+  await expect(item).toContainText('联系管理员核对经手记录')
+  await expect(item.getByRole('button')).toHaveCount(0)
+  await page.reload()
+  await expect(item).toContainText('切勿换键重交')
+  await expect(item.getByRole('button')).toHaveCount(0)
+  expect(keys[0]).toBeTruthy()
+  expect(keys).toEqual([keys[0], keys[0]])
+})

@@ -74,7 +74,9 @@ async function send(item: CustodyItem, action: HandoverAction) {
       message.value = `${item.registrationNo} 已登记交付。`
     }
   } catch (e) {
-    if (e instanceof ApiError) message.value = e.message
+    if (e instanceof ApiError && e.code === 'IDEMPOTENCY_CONFLICT') {
+      message.value = `${item.registrationNo} 原请求发生冲突，请联系管理员核对经手记录，切勿换键重交。`
+    } else if (e instanceof ApiError) message.value = e.message
     else if (recoveryState(userId, item.custodyRecordId) === 'pending') {
       message.value = `${item.registrationNo} 交付结果暂未确认，请使用原账号核实。`
     } else {
@@ -122,6 +124,9 @@ async function send(item: CustodyItem, action: HandoverAction) {
           <p v-if="item.recovery === 'pending'" role="alert">
             上次交付结果待核实，切勿重复交付。请在本标签页用原账号核实。
             核实会重发原请求，若上次未登记，本次将完成登记。
+          </p>
+          <p v-else-if="item.recovery === 'conflict'" role="alert">
+            原请求发生冲突，已保留原键。请联系管理员核对经手记录，切勿换键重交。
           </p>
           <p v-else-if="item.recovery === 'blocked'" role="alert">无法读取交付请求，请联系管理员核实。</p>
         </div>

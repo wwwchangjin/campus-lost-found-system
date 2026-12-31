@@ -3,7 +3,7 @@ import type { Session } from './session'
 
 type Confirmation = { verificationMethod: string }
 export type HandoverAction = Confirmation | 'verify'
-type Pending = Confirmation & { key: string }
+type Pending = Confirmation & { key: string; conflict?: true }
 export interface HandoverResult {
   handoverId: string
   custodyRecordId: string
@@ -27,7 +27,9 @@ function read(name: string): Pending | undefined {
 
 export function recoveryState(userId: string, recordId: string) {
   try {
-    return read(slot(userId, recordId)) ? 'pending' : undefined
+    const snapshot = read(slot(userId, recordId))
+    if (snapshot?.conflict) return 'conflict'
+    return snapshot ? 'pending' : undefined
   } catch {
     return 'blocked'
   }
@@ -49,6 +51,7 @@ async function checkOperator(userId: string, signal: AbortSignal) {
 export async function handover(userId: string, recordId: string, action: HandoverAction) {
   const name = slot(userId, recordId)
   let pending = read(name)
+  if (pending?.conflict) throw new Error('请联系管理员核对经手记录，切勿换键重交。')
   if (action !== 'verify') {
     if (pending) throw new Error('请先核实原结果。')
     pending = { key: crypto.randomUUID(), verificationMethod: action.verificationMethod }
@@ -68,6 +71,9 @@ export async function handover(userId: string, recordId: string, action: Handove
     sessionStorage.removeItem(name)
     return result
   } catch (e) {
+    if (e instanceof ApiError && e.code === 'IDEMPOTENCY_CONFLICT') {
+      sessionStorage.setItem(name, JSON.stringify({ ...pending, conflict: true }))
+    }
     // 仅首次提交的明确业务拒绝可解除锁定；核实失败不能否定之前的成功。
     if (action !== 'verify' && e instanceof ApiError && [409, 422].includes(e.status) && [
       'HANDOVER_CONFLICT', 'ALREADY_CLAIMED', 'BLOCKED_BY_DISPUTE', 'BLOCKED_BY_APPLICATION',

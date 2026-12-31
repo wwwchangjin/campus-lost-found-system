@@ -134,7 +134,12 @@ it('does not treat an incomplete response, authorization failure or key conflict
   await expect(handover(userId, recordId, first)).rejects.toThrow()
   await expect(handover(userId, recordId, 'verify')).rejects.toMatchObject({ status: 403 })
   await expect(handover(userId, recordId, 'verify')).rejects.toMatchObject({ code: 'IDEMPOTENCY_CONFLICT' })
-  expect(recoveryState(userId, recordId)).toBe('pending')
+  expect(recoveryState(userId, recordId)).toBe('conflict')
+  const key = new Headers(post.mock.calls[0][1]?.headers).get('Idempotency-Key')
+  expect(JSON.parse([...storage.values()][0])).toEqual({ ...first, key, conflict: true })
+  await expect(handover(userId, recordId, 'verify')).rejects.toThrow('联系管理员')
+  await expect(handover(userId, recordId, first)).rejects.toThrow('联系管理员')
+  expect(post).toHaveBeenCalledTimes(3)
 })
 
 it('does not offer replay for a definitive first-submission rejection', async () => {
