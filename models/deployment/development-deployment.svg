@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img">
+  <title>D02    开发环境部署图</title>
+  <rect x="0" y="0" width="1400" height="100" fill="#122c47" stroke="#122c47" rx="0" stroke-width="1.5" />
+  <text x="46" y="50.15" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start">D02    开发环境部署图</text>
+  <text x="46" y="82.95" fill="#c7e7f4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">Docker Compose     /     localhost 与容器网络     /     实线为主线，虚线为分支增量</text>
+  <rect x="397" y="134" width="954" height="698" fill="#f1f7fc" stroke="#9bb2c8" rx="12" stroke-width="1.5" />
+  <text x="422" y="170.0" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" text-anchor="start">«device»  开发主机   /   Docker Desktop</text>
+  <rect x="40" y="233" width="287" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="57" y="261.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«device»  客户端</text>
+  <text x="57" y="293.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">开发浏览器</text>
+  <text x="57" y="324.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">127.0.0.1:8443</text>
+  <text x="57" y="350.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">自签名 TLS 仅限本机</text>
+  <rect x="438" y="233" width="336" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="455" y="261.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="455" y="293.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">Nginx   /   web</text>
+  <text x="455" y="324.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">静态产物  Vue dist</text>
+  <text x="455" y="350.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">反向代理  /api/  ·  TLS 终止</text>
+  <rect x="974" y="233" width="336" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="991" y="261.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="991" y="293.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">Spring Boot   /   api</text>
+  <text x="991" y="324.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">Java 21  ·  app.jar  ·  local</text>
+  <text x="991" y="350.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">合成账号，隔离数据库</text>
+  <polyline points="327,300 438,300" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="426.40961225346075,305.8875217099279 438,300 426.40961225346075,294.1124782900721" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="331.0" y="260" width="96" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="379" y="279.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">TLS 8443</text>
+  <polyline points="774,300 974,300" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="962.4096122534608,305.8875217099279 974,300 962.4096122534608,294.1124782900721" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="814.0" y="259" width="120" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="874" y="278.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">HTTP 8080</text>
+  <rect x="419" y="558" width="907" height="245" fill="#e3f3f0" stroke="#aacfc8" rx="10" stroke-width="1.5" />
+  <text x="445" y="591.3" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" text-anchor="start">数据服务   /   db 在默认网络，私桶另接 private-storage</text>
+  <rect x="438" y="630" width="336" height="134" fill="#ffffff" stroke="#006b67" rx="9" stroke-width="1.5" />
+  <text x="455" y="658.25" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="455" y="690.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">PostgreSQL 17   /   db</text>
+  <text x="455" y="721.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">lostfound  ·  #87 增加 m1_dev</text>
+  <text x="455" y="747.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">卷  dev-db</text>
+  <rect x="974" y="630" width="336" height="134" fill="#ffffff" stroke="#a44b10" rx="9" stroke-width="1.5" />
+  <text x="991" y="658.25" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="991" y="690.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">SeaweedFS   /   私桶</text>
+  <text x="991" y="721.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">分支 #98  ·  evidence-store</text>
+  <text x="991" y="747.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">卷  dev-evidence  ·  不映射端口</text>
+  <polyline points="1050,367 1050,456 606,456 606,630" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="600.1124782900721,618.4096122534608 606,630 611.8875217099279,618.4096122534608" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="756.0" y="442" width="122" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="817" y="461.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">JDBC 5432</text>
+  <polyline points="1215,367 1215,630" stroke="#a44b10" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="1209.1124782900722,618.4096122534608 1215,630 1220.8875217099278,618.4096122534608" stroke="#a44b10" fill="none" stroke-width="2" />
+  <rect x="1161.0" y="481" width="108" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="1215" y="500.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">S3 8333</text>
+  <rect x="40" y="630" width="287" height="134" fill="#ffffff" stroke="#006b67" rx="9" stroke-width="1.5" />
+  <text x="57" y="658.25" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«device»  主机回环</text>
+  <text x="57" y="690.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">本地调试工具</text>
+  <text x="57" y="721.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">127.0.0.1:55432</text>
+  <text x="57" y="747.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">仅限开发机访问数据库</text>
+  <polyline points="327,697 438,697" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="426.40961225346075,702.8875217099279 438,697 426.40961225346075,691.1124782900721" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="337.0" y="659" width="90" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="382" y="678.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">55432</text>
+  <rect x="0" y="870" width="1400" height="70" fill="#eff5f9" stroke="#eff5f9" rx="0" stroke-width="1.5" />
+  <text x="46" y="910.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">开发映射 8443 → 443，55432 → 5432。私桶初始化成功后再启动 API，公开配图卷由 #113 引入。</text>
+</svg>

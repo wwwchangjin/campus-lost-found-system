@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img">
+  <title>D01    正式部署目标图</title>
+  <rect x="0" y="0" width="1400" height="100" fill="#122c47" stroke="#122c47" rx="0" stroke-width="1.5" />
+  <text x="46" y="50.15" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start">D01    正式部署目标图</text>
+  <text x="46" y="82.95" fill="#c7e7f4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">单台应用服务器     /     同源 HTTPS     /     规划方案，未声明真实校园网络已开放</text>
+  <rect x="397" y="134" width="954" height="698" fill="#f1f7fc" stroke="#9bb2c8" rx="12" stroke-width="1.5" />
+  <text x="422" y="170.0" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" text-anchor="start">«device»  应用服务器   /   容器运行时</text>
+  <rect x="40" y="233" width="287" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="57" y="261.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«device»  客户端</text>
+  <text x="57" y="293.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">电脑与手机浏览器</text>
+  <text x="57" y="324.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">校园网 / 获准接入网络</text>
+  <text x="57" y="350.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">浏览器只访问同源入口</text>
+  <rect x="438" y="233" width="336" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="455" y="261.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="455" y="293.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">Nginx   /   web</text>
+  <text x="455" y="324.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">静态产物  Vue dist</text>
+  <text x="455" y="350.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">反向代理  /api/  ·  TLS 终止</text>
+  <rect x="974" y="233" width="336" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="991" y="261.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="991" y="293.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">Spring Boot   /   api</text>
+  <text x="991" y="324.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">Java 21  ·  app.jar  ·  六个模块</text>
+  <text x="991" y="350.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">服务端会话、授权与事务</text>
+  <polyline points="327,300 438,300" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="426.40961225346075,305.8875217099279 438,300 426.40961225346075,294.1124782900721" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="331.0" y="260" width="96" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="379" y="279.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">TLS 443</text>
+  <polyline points="774,300 974,300" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="962.4096122534608,305.8875217099279 974,300 962.4096122534608,294.1124782900721" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="814.0" y="259" width="120" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="874" y="278.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">HTTP 8080</text>
+  <rect x="419" y="558" width="907" height="245" fill="#e3f3f0" stroke="#aacfc8" rx="10" stroke-width="1.5" />
+  <text x="445" y="591.3" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" text-anchor="start">内部数据网络   /   仅 API 与授权运维任务可达</text>
+  <rect x="438" y="630" width="336" height="134" fill="#ffffff" stroke="#006b67" rx="9" stroke-width="1.5" />
+  <text x="455" y="658.25" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="455" y="690.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">PostgreSQL 17   /   db</text>
+  <text x="455" y="721.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">账户、帖子、登记、审计</text>
+  <text x="455" y="747.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">持久卷  ·  一致性备份</text>
+  <rect x="974" y="630" width="336" height="134" fill="#ffffff" stroke="#006b67" rx="9" stroke-width="1.5" />
+  <text x="991" y="658.25" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«executionEnvironment»</text>
+  <text x="991" y="690.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">SeaweedFS   /   私桶</text>
+  <text x="991" y="721.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">S3 兼容接口，禁止匿名读取</text>
+  <text x="991" y="747.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">对象版本与数据库同批恢复</text>
+  <polyline points="1050,367 1050,456 606,456 606,630" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="600.1124782900721,618.4096122534608 606,630 611.8875217099279,618.4096122534608" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="756.0" y="442" width="122" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="817" y="461.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">JDBC 5432</text>
+  <polyline points="1215,367 1215,630" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="1209.1124782900722,618.4096122534608 1215,630 1220.8875217099278,618.4096122534608" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="1161.0" y="481" width="108" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="1215" y="500.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">S3 8333</text>
+  <rect x="40" y="630" width="287" height="134" fill="#ffffff" stroke="#a44b10" rx="9" stroke-width="1.5" />
+  <text x="57" y="658.25" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«external»  IF-01</text>
+  <text x="57" y="690.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">统一身份源</text>
+  <text x="57" y="721.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">授权、端点及证书待确认</text>
+  <text x="57" y="747.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">不可用时拒绝建立登录态</text>
+  <polyline points="990,367 990,405 185,405 185,630" stroke="#a44b10" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="179.11247829007212,618.4096122534608 185,630 190.88752170992788,618.4096122534608" stroke="#a44b10" fill="none" stroke-width="2" />
+  <rect x="533.5" y="391" width="175" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="621" y="410.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">拟出站 HTTPS 443</text>
+  <rect x="0" y="870" width="1400" height="70" fill="#eff5f9" stroke="#eff5f9" rx="0" stroke-width="1.5" />
+  <text x="46" y="910.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">仅入站 TCP 443 开放给客户端。橙色虚线为待授权外联。备份独立于应用主机保管，恢复时核对文件与登记引用。</text>
+</svg>
