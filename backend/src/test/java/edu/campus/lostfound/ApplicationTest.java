@@ -55,7 +55,7 @@ class ApplicationTest {
                OR (campus_identity_key='dev-student' AND name='R2')
             """);
         jdbc.update("DELETE FROM audit_log");
-        jdbc.execute("TRUNCATE post_image, file_object, item_tip, lost_item_post, found_item_post");
+        jdbc.execute("TRUNCATE ownership_evidence, post_image, file_object, item_tip, lost_item_post, found_item_post");
     }
 
     static final String ROOT = "/api/v1";
@@ -222,14 +222,44 @@ class ApplicationTest {
         var path = ROOT + "/files/" + image;
         mvc.perform(get(path + "/content")).andExpect(status().isNotFound());
         mvc.perform(get(path + "/content").session(user)).andExpect(status().isOk());
+        mvc.perform(withToken(delete(path), signedIn("dev-admin"))).andExpect(status().isNotFound());
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose", "PUBLIC_IMAGE", "EVIDENCE")
+                .session(user).header(TOKEN, token)).andExpect(status().is(422));
         String payload = SAMPLE.replace("}", ",\"images\":[\"" + image + "\"]}");
         var id = createdId(mvc.perform(withToken(post(LOST), user).content(payload)));
         mvc.perform(get(ROOT + "/public/items/" + id)).andExpect(jsonPath("$.data.images[0]").value(image.toString()));
         mvc.perform(get(path + "/content")).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
-        mvc.perform(withToken(delete(path), user)).andExpect(status().isConflict());
+        mvc.perform(withToken(delete(path), user).param("purpose", "EVIDENCE")).andExpect(status().isConflict());
+        jdbc.update("UPDATE lost_item_post SET search_status='TAKEN_DOWN' WHERE post_id=?", id);
+        mvc.perform(get(path + "/content").header("Range", "bytes=0-1")).andExpect(status().isNotFound());
         mvc.perform(withToken(post(LOST), user).content(payload)).andExpect(status().isConflict());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM lost_item_post", Integer.class)).isOne();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM post_image", Integer.class)).isOne();
+    }
+
+    @Test
+    void aPublicPostDoesNotMakeItsTipImagePublic() throws Exception {
+        var user = signedIn("dev-student");
+        var postId = createdId(mvc.perform(withToken(post(LOST), user).content(SAMPLE)));
+        var buffer = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2, 2, 1), "png", buffer);
+        var file = new org.springframework.mock.web.MockMultipartFile("file", "tip.png", "image/png", buffer.toByteArray());
+        var token = mvc.perform(get(ME).session(user)).andReturn().getResponse().getHeader(TOKEN);
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose","PUBLIC_IMAGE").session(user).header(TOKEN,token))
+                .andExpect(status().isCreated());
+        var image = jdbc.queryForObject("SELECT file_id FROM file_object", UUID.class);
+        var tip = jdbc.queryForObject("""
+                INSERT INTO item_tip(lost_item_post_id,submitted_by,seen_at,seen_location,description)
+                VALUES (?,?,now(),'教室','线索') RETURNING tip_id
+                """, UUID.class, postId, UUID.fromString(id("dev-student")));
+        jdbc.update("INSERT INTO post_image(file_id,target_type,target_id) VALUES (?,'ITEM_TIP',?)", image, tip);
+        String url = ROOT + "/files/" + image + "/content";
+        mvc.perform(get(url).session(user)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+        mvc.perform(get(ROOT + "/public/items/" + postId)).andExpect(jsonPath("$.data.images").isEmpty());
+        for (var request : List.of(get(url), get(url).header("Range", "bytes=0-1"))) {
+            mvc.perform(request).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                    .andExpect(header().doesNotExist("Content-Range")).andExpect(jsonPath("$.data").doesNotExist());
+        }
     }
 
     @Test
@@ -276,5 +306,58 @@ class ApplicationTest {
         mvc.perform(get(detail).session(signedIn("dev-student")))
                 .andExpect(header().string("Cache-Control", "private, no-store"))
                 .andExpect(jsonPath("$.data.version").value(5));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void detailKeepsImageOrderAndDoesNotExposeTipImages() throws Exception {
+        var user = UUID.fromString(id("dev-student"));
+        var post = jdbc.queryForObject("""
+                INSERT INTO lost_item_post(publisher_id,category,lost_at,lost_location,description)
+                VALUES (?,'其他',now(),'教室','机房钥匙') RETURNING post_id
+                """, UUID.class, user);
+        var tip = jdbc.queryForObject("""
+                INSERT INTO item_tip(lost_item_post_id,submitted_by,seen_at,seen_location,description)
+                VALUES (?,?,now(),'教室','线索') RETURNING tip_id
+                """, UUID.class, post, user);
+        var files = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        for (int i : List.of(1, 0, 2)) {
+            jdbc.update("""
+                    INSERT INTO file_object(file_id,owner_id,purpose,storage_key,mime_type,size_bytes,sha256_hex)
+                    VALUES (?,?,'PUBLIC_IMAGE',?,'image/png',128,repeat('f',64))
+                    """, files.get(i), user, files.get(i).toString());
+            jdbc.update("INSERT INTO post_image(file_id,target_type,target_id,sort_order) VALUES (?,?,?,?)",
+                    files.get(i), i == 2 ? "ITEM_TIP" : "LOST_POST", i == 2 ? tip : post, i);
+        }
+        mvc.perform(get(ROOT + "/public/items/" + post)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.images.length()").value(2))
+                .andExpect(jsonPath("$.data.images[0]").value(files.get(0).toString()))
+                .andExpect(jsonPath("$.data.images[1]").value(files.get(1).toString()));
+        jdbc.update("UPDATE lost_item_post SET search_status='FOUND' WHERE post_id=?", post);
+        mvc.perform(get(ROOT + "/public/items").param("keyword","机房钥匙"))
+                .andExpect(jsonPath("$.data.total").value(0));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void measuredSearchOnThousandPosts() throws Exception {
+        jdbc.update("""
+                INSERT INTO found_item_post(publisher_id,category,found_at,found_location,public_description)
+                SELECT ?, '电子产品', now(), '图书馆', '检索样本-' || i
+                  FROM generate_series(1,1000) i
+                """, UUID.fromString(id("dev-student")));
+        var latencies = new long[100];
+        for (int i = 0; i < latencies.length; i++) {
+            long start = System.nanoTime();
+            mvc.perform(get(ROOT + "/public/items").param("keyword","检索样本-")
+                    .param("page", String.valueOf(i % 50 + 1)).param("type","found")
+                    .param("sort", i < 50 ? "updatedAt,desc" : "time,desc"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1000))
+                    .andExpect(jsonPath("$.data.items.length()").value(20));
+            latencies[i] = System.nanoTime() - start;
+        }
+        Arrays.sort(latencies);
+        System.out.printf("M1-03 MockMvc 100 searches, 1000 posts, P95 %.2f ms%n", latencies[94] / 1e6);
+        assertThat(latencies[94]).isLessThan(TimeUnit.SECONDS.toNanos(3));
     }
 }
