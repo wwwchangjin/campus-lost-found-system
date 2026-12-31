@@ -55,6 +55,7 @@ class ApplicationTest {
                OR (campus_identity_key='dev-student' AND name='R2')
             """);
         jdbc.update("DELETE FROM audit_log");
+        jdbc.execute("TRUNCATE ownership_evidence, post_image, file_object, item_tip, lost_item_post, found_item_post");
     }
 
     static final String ROOT = "/api/v1";
@@ -176,6 +177,89 @@ class ApplicationTest {
         assertThat(jdbc.queryForObject("""
             SELECT count(*) FROM user_account_role JOIN role USING(role_id) WHERE name='R4'
             """,Integer.class)).isOne();
+    }
+
+    private static final String LOST = ROOT + "/lost-posts";
+    private static final String SAMPLE = """
+            {"category":"生活用品","lostAt":"2025-01-01T00:00:00Z","lostLocation":"图书馆","description":"蓝色折伞"}
+            """.strip();
+
+    private UUID createdId(org.springframework.test.web.servlet.ResultActions result) throws Exception {
+        String text = result.andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        return UUID.fromString(new tools.jackson.databind.ObjectMapper().readTree(text).path("data").path("id").asString());
+    }
+
+    @Test
+    void publishRequiresR2AndFiltersBeforeCommit() throws Exception {
+        var student = signedIn("dev-student");
+        mvc.perform(post(LOST).session(student).content(SAMPLE)).andExpect(status().isForbidden());
+        mvc.perform(withToken(post(LOST), new MockHttpSession()).content(SAMPLE)).andExpect(status().isUnauthorized());
+        mvc.perform(withToken(post(LOST), signedIn("dev-admin")).content(SAMPLE)).andExpect(status().isForbidden());
+        mvc.perform(withToken(post(LOST), student).content(SAMPLE.replace("图书馆", " ")))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.errors[0].field").value("lostLocation"));
+        mvc.perform(withToken(post(LOST), student).content(SAMPLE.replace("蓝色折伞", "000000000000000000")))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("SENSITIVE_CONTENT"));
+        mvc.perform(withToken(post(LOST), student).content(SAMPLE.replace("2025-", "2099-"))).andExpect(status().is(422));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM lost_item_post", Integer.class)).isZero();
+        var postId = createdId(mvc.perform(withToken(post(LOST), student).content(SAMPLE))
+                .andExpect(jsonPath("$.data.status").value("SEARCHING"))
+                .andExpect(jsonPath("$.data.publicPreview.version").doesNotHaveJsonPath()));
+        mvc.perform(get(ROOT + "/public/items").param("keyword","蓝色折伞"))
+                .andExpect(jsonPath("$.data.items[0].id").value(postId.toString()));
+    }
+
+    @Test
+    void imageIsPrivateUntilAttachedAndSecondAttachmentRollsBack() throws Exception {
+        var user = signedIn("dev-student");
+        var buffer = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2, 2, 1), "png", buffer);
+        String token = mvc.perform(get(ME).session(user)).andReturn().getResponse().getHeader(TOKEN);
+        var file = new org.springframework.mock.web.MockMultipartFile("file", "sample.png", "image/png", buffer.toByteArray());
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose","PUBLIC_IMAGE").session(user).header(TOKEN,token))
+                .andExpect(status().isCreated());
+        var image = jdbc.queryForObject("SELECT file_id FROM file_object", UUID.class);
+        var path = ROOT + "/files/" + image;
+        mvc.perform(get(path + "/content")).andExpect(status().isNotFound());
+        mvc.perform(get(path + "/content").session(user)).andExpect(status().isOk());
+        mvc.perform(withToken(delete(path), signedIn("dev-admin"))).andExpect(status().isNotFound());
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose", "PUBLIC_IMAGE", "EVIDENCE")
+                .session(user).header(TOKEN, token)).andExpect(status().is(422));
+        String payload = SAMPLE.replace("}", ",\"images\":[\"" + image + "\"]}");
+        var id = createdId(mvc.perform(withToken(post(LOST), user).content(payload)));
+        mvc.perform(get(ROOT + "/public/items/" + id)).andExpect(jsonPath("$.data.images[0]").value(image.toString()));
+        mvc.perform(get(path + "/content")).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+        mvc.perform(withToken(delete(path), user).param("purpose", "EVIDENCE")).andExpect(status().isConflict());
+        jdbc.update("UPDATE lost_item_post SET search_status='TAKEN_DOWN' WHERE post_id=?", id);
+        mvc.perform(get(path + "/content").header("Range", "bytes=0-1")).andExpect(status().isNotFound());
+        mvc.perform(withToken(post(LOST), user).content(payload)).andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM lost_item_post", Integer.class)).isOne();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM post_image", Integer.class)).isOne();
+    }
+
+    @Test
+    void aPublicPostDoesNotMakeItsTipImagePublic() throws Exception {
+        var user = signedIn("dev-student");
+        var postId = createdId(mvc.perform(withToken(post(LOST), user).content(SAMPLE)));
+        var buffer = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2, 2, 1), "png", buffer);
+        var file = new org.springframework.mock.web.MockMultipartFile("file", "tip.png", "image/png", buffer.toByteArray());
+        var token = mvc.perform(get(ME).session(user)).andReturn().getResponse().getHeader(TOKEN);
+        mvc.perform(multipart(ROOT + "/files").file(file).param("purpose","PUBLIC_IMAGE").session(user).header(TOKEN,token))
+                .andExpect(status().isCreated());
+        var image = jdbc.queryForObject("SELECT file_id FROM file_object", UUID.class);
+        var tip = jdbc.queryForObject("""
+                INSERT INTO item_tip(lost_item_post_id,submitted_by,seen_at,seen_location,description)
+                VALUES (?,?,now(),'教室','线索') RETURNING tip_id
+                """, UUID.class, postId, UUID.fromString(id("dev-student")));
+        jdbc.update("INSERT INTO post_image(file_id,target_type,target_id) VALUES (?,'ITEM_TIP',?)", image, tip);
+        String url = ROOT + "/files/" + image + "/content";
+        mvc.perform(get(url).session(user)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+        mvc.perform(get(ROOT + "/public/items/" + postId)).andExpect(jsonPath("$.data.images").isEmpty());
+        for (var request : List.of(get(url), get(url).header("Range", "bytes=0-1"))) {
+            mvc.perform(request).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                    .andExpect(header().doesNotExist("Content-Range")).andExpect(jsonPath("$.data").doesNotExist());
+        }
     }
 
     @Test

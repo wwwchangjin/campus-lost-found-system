@@ -74,3 +74,20 @@ article p { color:#254e47; margin-bottom:6px; overflow-wrap:anywhere }
   .row>div:nth-child(2) { order:3; width:100% }
   .filters label { min-width:100% }
 }
+
+nav { flex-wrap:wrap; row-gap:0 }
+.post-page { max-width:760px }
+.post-page textarea { display:block; width:100%; margin-top:8px; padding:12px; border:1px solid #c7d6d1; border-radius:9px; resize:vertical; font:inherit; font-weight:400; color:inherit; line-height:1.6 }
+.post-page textarea:focus { outline:3px solid #d4e9df; border-color:#1a6957 }
+.post-page .pair { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+.post-page .pair label { min-width:0; margin-top:0 }
+.post-page .confirm { display:flex; align-items:center; gap:10px }
+.post-page input[type=checkbox] { margin:0; height:18px; width:18px; flex:none }
+.post-page input[type=file] { padding:10px }
+.post-page .photos { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px }
+.post-page img { width:112px; height:90px; object-fit:contain; border-radius:10px; background:#eff6f4 }
+.post-page .preview { overflow-wrap:anywhere; white-space:pre-wrap; font-size:16px; color:#183c37 }
+@media(max-width:640px) {
+  .post-page .pair { grid-template-columns:1fr }
+  nav { column-gap:14px }
+}

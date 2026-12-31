@@ -71,6 +71,7 @@ class Security {
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/files/{id}").hasAnyRole("R2", "R3", "R4")
                 .requestMatchers(HttpMethod.GET, "/api/v1/files/{id}/content").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("R4")
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/lost-posts").hasRole("R2")
                 .anyRequest().denyAll())
             .exceptionHandling(c -> c
                 .authenticationEntryPoint((req,res,e) -> reject(res, json, unauthorized()))

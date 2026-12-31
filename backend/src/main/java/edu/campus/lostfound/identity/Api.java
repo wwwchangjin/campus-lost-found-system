@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 public record Api(String code, String message, Object data, UUID traceId, List<Field> errors) {
-    record Field(String field, String code, String message) {}
+    public record Field(String field, String code, String message) {}
 
     public static Api ok(Object result) {
         return new Api("OK", "成功", result, UUID.randomUUID(), List.of());
