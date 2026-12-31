@@ -63,6 +63,11 @@ export function custodyLabel(state?: string | null): string {
   return (state && CUSTODY_LABELS[state]) || '状态待核实'
 }
 
+/** 是否显示领取指引由当前保管状态决定，与“状态多久未更新”分开判断。 */
+export function pickupGuidanceAvailable(state?: string | null): boolean {
+  return state === 'IN_STORAGE'
+}
+
 export function formatDateTime(value?: string | null): string {
   if (!value) return '—'
   const date = new Date(value)

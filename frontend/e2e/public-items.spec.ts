@@ -3,6 +3,7 @@ import { test, expect, type Page, type Route } from '@playwright/test'
 const envelope = (data: unknown) => JSON.stringify({ code: 'OK', message: '成功', data, traceId: 'e2e-mock' })
 const notFound = JSON.stringify({ code: 'NOT_FOUND', message: '信息不存在', data: null, traceId: 'e2e-mock' })
 
+const oldState = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString()
 const found = {
   id: 'found-1', type: 'found', category: '电子产品', time: '2026-12-30T08:00:00+08:00',
   location: '图书馆', summary: '黑色耳机', status: 'PUBLISHED', updatedAt: '2026-12-30T09:00:00+08:00',
@@ -31,6 +32,25 @@ async function mockPublicApi(page: Page) {
         ...found, custody: { state: 'NOT_RECEIVED' },
       }) })
     }
+    const oldCustody: Record<string, string> = {
+      stateUpdatedAt: oldState, storagePoint: '图书馆服务台', pickupLocation: '二楼服务台',
+      serviceHours: '08:00-17:00', pickupHint: '请携带有效证明',
+    }
+    if (url.pathname === '/api/v1/public/items/found-2') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: envelope({
+        ...found, id: 'found-2', custody: { ...oldCustody, state: 'DISPUTED' },
+      }) })
+    }
+    if (url.pathname === '/api/v1/public/items/found-3') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: envelope({
+        ...found, id: 'found-3', custody: { ...oldCustody, state: 'CLAIMED' },
+      }) })
+    }
+    if (url.pathname === '/api/v1/public/items/found-4') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: envelope({
+        ...found, id: 'found-4', custody: { ...oldCustody, state: 'DISPOSED' },
+      }) })
+    }
     return route.fulfill({ status: 404, contentType: 'application/json', body: notFound })
   })
 }
@@ -52,4 +72,17 @@ test('anonymous visitors can search and open a public item on mobile (UI with mo
   await expect(page.getByText('未确认接收', { exact: true })).toBeVisible()
   await expect(page.getByText('已入库')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /归属证明指引/ })).toBeVisible()
+})
+
+test('stale reminder is independent from pickup guidance and terminal states hide pickup steps', async ({ page }) => {
+  await mockPublicApi(page)
+  for (const [id, label] of [['found-2', '争议待复核'], ['found-3', '已领取'], ['found-4', '已处置']] as const) {
+    await page.goto(`/items/${id}`)
+    await expect(page.getByText(label, { exact: true })).toBeVisible()
+    await expect(page.getByText('状态可能已变化，请查询已核实的暂存点服务信息。', { exact: true })).toBeVisible()
+    await expect(page.getByText('领取地点：', { exact: false })).toHaveCount(0)
+    await expect(page.getByText('暂存点：', { exact: false })).toHaveCount(0)
+    await expect(page.getByText('服务时段：', { exact: false })).toHaveCount(0)
+    await expect(page.getByText('已入库')).toHaveCount(0)
+  }
 })

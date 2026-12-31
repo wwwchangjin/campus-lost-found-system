@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { request } from './api'
 import {
-  custodyLabel, formatDateTime, isStaleState, kindLabel, statusLabel, type PublicCustody, type PublicItem,
+  custodyLabel, formatDateTime, isStaleState, kindLabel, pickupGuidanceAvailable, statusLabel, type PublicCustody, type PublicItem,
 } from './items'
 
 const route = useRoute()
@@ -15,6 +15,7 @@ const NO_CUSTODY: PublicCustody = { state: '' }
 const custody = computed<PublicCustody>(() => item.value?.custody ?? NO_CUSTODY)
 const hasCustody = computed(() => Boolean(item.value?.custody))
 const stale = computed(() => isStaleState(custody.value.stateUpdatedAt))
+const pickupAvailable = computed(() => pickupGuidanceAvailable(custody.value.state))
 
 async function load() {
   loading.value = true
@@ -51,13 +52,13 @@ watch(() => route.params.id, load)
         <template v-if="hasCustody">
           <span class="pill">{{ custodyLabel(custody.state) }}</span>
           <p v-if="custody.stateUpdatedAt">状态更新时间：{{ formatDateTime(custody.stateUpdatedAt) }}</p>
-          <template v-if="custody.state === 'IN_STORAGE'">
+          <p v-if="stale" class="notice">状态可能已变化，请查询已核实的暂存点服务信息。</p>
+          <template v-if="pickupAvailable">
             <p v-if="custody.storagePoint">暂存点：{{ custody.storagePoint }}</p>
             <p v-if="custody.pickupLocation">领取地点：{{ custody.pickupLocation }}</p>
             <p v-if="custody.serviceHours">服务时段：{{ custody.serviceHours }}</p>
             <p v-else>服务时段待核实</p>
             <p v-if="custody.pickupHint">{{ custody.pickupHint }}</p>
-            <p v-if="stale" class="notice">状态可能已变化，请查询已核实的暂存点服务信息。</p>
           </template>
           <p v-else-if="custody.state === 'DISPUTED'">当前存在未结争议，暂停交付，不提供领取指引。</p>
           <p v-else-if="custody.state === 'CLAIMED'">物品已领取，当前不提供领取指引。</p>

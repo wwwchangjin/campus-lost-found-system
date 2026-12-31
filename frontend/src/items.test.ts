@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildSearchParams, custodyLabel, endOfDay, formatDateTime, isStaleState, kindLabel, startOfDay, statusLabel,
+  buildSearchParams, custodyLabel, endOfDay, formatDateTime, isStaleState, kindLabel, pickupGuidanceAvailable,
+  startOfDay, statusLabel,
 } from './items'
 
 describe('public item view helpers', () => {
@@ -32,10 +33,27 @@ describe('public item view helpers', () => {
 
   it('flags state timestamps older than the proposed seven-day reminder threshold', () => {
     const now = Date.UTC(2026, 11, 31)
+    const sevenDays = 7 * 24 * 60 * 60 * 1000
     expect(isStaleState(new Date(now - 8 * 24 * 60 * 60 * 1000).toISOString(), now)).toBe(true)
+    expect(isStaleState(new Date(now - sevenDays - 1).toISOString(), now)).toBe(true)
+    expect(isStaleState(new Date(now - sevenDays).toISOString(), now)).toBe(false)
     expect(isStaleState(new Date(now - 6 * 24 * 60 * 60 * 1000).toISOString(), now)).toBe(false)
     expect(isStaleState(null, now)).toBe(false)
     expect(isStaleState('not-a-date', now)).toBe(false)
+  })
+
+  it('shows pickup guidance only for IN_STORAGE, independently of staleness', () => {
+    expect(pickupGuidanceAvailable('IN_STORAGE')).toBe(true)
+    for (const state of ['NOT_RECEIVED', 'DISPUTED', 'CLAIMED', 'DISPOSED', null, undefined]) {
+      expect(pickupGuidanceAvailable(state)).toBe(false)
+    }
+    // Old stateUpdatedAt yields a stale reminder even when pickup guidance is not available.
+    const now = Date.UTC(2026, 11, 31, 12)
+    const oldState = new Date(now - 8 * 24 * 60 * 60 * 1000).toISOString()
+    for (const state of ['DISPUTED', 'CLAIMED', 'DISPOSED', 'NOT_RECEIVED']) {
+      expect(isStaleState(oldState, now)).toBe(true)
+      expect(pickupGuidanceAvailable(state)).toBe(false)
+    }
   })
 
   it('keeps an unparseable date text instead of throwing', () => {
