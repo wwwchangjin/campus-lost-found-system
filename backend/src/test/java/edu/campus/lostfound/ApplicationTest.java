@@ -55,7 +55,7 @@ class ApplicationTest {
                OR (campus_identity_key='dev-student' AND name='R2')
             """);
         jdbc.update("DELETE FROM audit_log");
-        jdbc.execute("TRUNCATE ownership_evidence, post_image, file_object, item_tip, lost_item_post, found_item_post");
+        jdbc.execute("TRUNCATE lost_post_history, ownership_evidence, post_image, file_object, item_tip, lost_item_post, found_item_post");
     }
 
     static final String ROOT = "/api/v1";
@@ -292,6 +292,145 @@ class ApplicationTest {
             mvc.perform(withToken(post(LOST), student).content(SAMPLE)).andExpect(status().isCreated());
         }
         mvc.perform(withToken(post(endpoint), student).content(input)).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void maintenanceChecksOwnershipAndKeepsOnlyFivePreviousVersions() throws Exception {
+        var owner = signedIn("dev-student");
+        var postId = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
+        String endpoint = LOST + "/" + postId;
+        jdbc.update("""
+                INSERT INTO user_account_role(account_id,role_id)
+                SELECT account_id,role_id FROM user_account CROSS JOIN role
+                WHERE campus_identity_key='dev-staff' AND name='R2'
+                """);
+        var other = signedIn("dev-staff");
+        mvc.perform(get(LOST).session(other)).andExpect(jsonPath("$.data.items").isEmpty());
+        mvc.perform(get(LOST).session(owner)).andExpect(jsonPath("$.data.items[0].id").value(postId.toString()));
+        var original = jdbc.queryForMap("SELECT * FROM lost_item_post WHERE post_id=?", postId);
+        String found = "{\"status\":\"FOUND\",\"version\":0}";
+        mvc.perform(withToken(patch(endpoint), other).content(found))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("NOT_OWNER"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"status\":\"FOUND\"}"))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.errors[0].field").value("version"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"version\":0,\"description\":\"证件000000000000000000\"}"))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("SENSITIVE_CONTENT"));
+        assertThat(jdbc.queryForMap("SELECT * FROM lost_item_post WHERE post_id=?", postId)).isEqualTo(original);
+
+        for (int v = 0; v < 6; v++) {
+            String input = "{\"description\":\"折伞" + v + "\",\"version\":" + v + "}";
+            mvc.perform(withToken(patch(endpoint), owner).content(input))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.version").value(v + 1));
+        }
+        mvc.perform(withToken(patch(endpoint), owner).content(found))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"status\":\"FOUND\",\"version\":6}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.version").value(7));
+        mvc.perform(get(ROOT + "/public/items")).andExpect(jsonPath("$.data.total").value(0));
+        mvc.perform(get(ROOT + "/public/items/" + postId)).andExpect(jsonPath("$.data.status").value("FOUND"))
+                .andExpect(jsonPath("$.data.summary").value("折伞5"));
+        mvc.perform(withToken(patch(endpoint), owner).content("{\"status\":\"SEARCHING\",\"version\":7,\"confirm\":true}"))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_TRANSITION"));
+        assertThat(jdbc.queryForList("SELECT version FROM lost_post_history ORDER BY version", Integer.class))
+                .containsExactly(2, 3, 4, 5, 6);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM audit_log WHERE actor_id=? AND target_id=? AND action='LOST_POST_UPDATED'
+                """, Integer.class, UUID.fromString(id("dev-student")), postId)).isEqualTo(7);
+        jdbc.update("UPDATE lost_item_post SET search_status='TAKEN_DOWN' WHERE post_id=?", postId);
+        mvc.perform(withToken(patch(endpoint), owner).content(found))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ALREADY_TAKEN_DOWN"));
+    }
+
+    @Test
+    void auditFailureRollsBackPostAndExistingHistory() throws Exception {
+        var owner = signedIn("dev-student");
+        var postId = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
+        String path = LOST + "/" + postId;
+        // Fill the history first: the failed sixth edit must undo both INSERT and pruning.
+        for (int v = 0; v < 5; v++) {
+            mvc.perform(withToken(patch(path), owner).content(
+                    "{\"description\":\"雨伞" + v + "\",\"version\":" + v + "}")).andExpect(status().isOk());
+        }
+        String current = "SELECT * FROM lost_item_post WHERE post_id=?";
+        String snapshots = "SELECT * FROM lost_post_history WHERE post_id=? ORDER BY version";
+        String audit = "SELECT * FROM audit_log WHERE target_type='LOST_POST' AND target_id=? ORDER BY occurred_at";
+        var before = jdbc.queryForMap(current, postId);
+        var history = jdbc.queryForList(snapshots, postId);
+        var records = jdbc.queryForList(audit, postId);
+        assertThat(history).hasSize(5);
+        assertThat(records).hasSize(5);
+        jdbc.execute("ALTER TABLE audit_log ADD CONSTRAINT fail_lost_audit CHECK (action <> 'LOST_POST_UPDATED') NOT VALID");
+        try {
+            mvc.perform(withToken(patch(path), owner)
+                    .content("{\"description\":\"不应保存\",\"status\":\"FOUND\",\"version\":5}"))
+                    .andExpect(status().is(503)).andExpect(jsonPath("$.code").value("AUDIT_FAILED"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
+            assertThat(jdbc.queryForMap(current, postId)).isEqualTo(before);
+            assertThat(jdbc.queryForList(snapshots, postId)).isEqualTo(history);
+            assertThat(jdbc.queryForList(audit, postId)).isEqualTo(records);
+        } finally {
+            jdbc.execute("ALTER TABLE audit_log DROP CONSTRAINT fail_lost_audit");
+        }
+    }
+
+    @Test
+    void mineFiltersBeforePaginationAndUsesStableOrdering() throws Exception {
+        var owner = signedIn("dev-student");
+        jdbc.update("""
+                INSERT INTO user_account_role(account_id,role_id)
+                SELECT account_id,role_id FROM user_account CROSS JOIN role
+                WHERE campus_identity_key='dev-staff' AND name='R2'
+                """);
+        var other = signedIn("dev-staff");
+        var otherPost = createdId(mvc.perform(withToken(post(LOST), other).content(SAMPLE)));
+        jdbc.update("""
+                INSERT INTO lost_item_post(post_id,publisher_id,category,lost_at,lost_location,description,
+                                           search_status,updated_at)
+                SELECT ('00000000-0000-0000-0000-' || lpad(n::text,12,'0'))::uuid, ?, '学习', now(), '教室',
+                       '笔记本' || n, CASE n WHEN 12 THEN 'TAKEN_DOWN' WHEN 11 THEN 'FOUND'
+                       WHEN 10 THEN 'CLOSED' ELSE 'SEARCHING' END,
+                       CASE WHEN n>=11 THEN '2025-02-01'::timestamptz ELSE '2025-01-01'::timestamptz END
+                  FROM generate_series(1,12) n ORDER BY n DESC
+                """, UUID.fromString(id("dev-student")));
+        mvc.perform(get(LOST).session(owner)).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control","no-store"))
+                .andExpect(jsonPath("$.data.items.length()").value(10))
+                .andExpect(jsonPath("$.data.items[0].summary").value("笔记本11"))
+                .andExpect(jsonPath("$.data.items[1].summary").value("笔记本1"))
+                .andExpect(jsonPath("$.data.items[9].summary").value("笔记本9"))
+                .andExpect(jsonPath("$.data.hasNext").value(true));
+        mvc.perform(get(LOST).session(owner).param("page","2"))
+                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].summary").value("笔记本10"))
+                .andExpect(jsonPath("$.data.hasNext").value(false));
+        mvc.perform(get(LOST).session(owner).param("page","3"))
+                .andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.hasNext").value(false));
+        mvc.perform(get(LOST).session(other).param("publisherId", id("dev-student")))
+                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(otherPost.toString()))
+                .andExpect(jsonPath("$.data.hasNext").value(false));
+        mvc.perform(get(LOST).session(owner).param("page","0")).andExpect(status().is(422));
+        mvc.perform(get(LOST).session(owner).param("page","abc")).andExpect(status().isBadRequest());
+        mvc.perform(get(LOST)).andExpect(status().isUnauthorized());
+        mvc.perform(get(LOST).session(signedIn("dev-admin"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void competingEditsOnlyCommitOnce() throws Exception {
+        var owner = signedIn("dev-student");
+        var id = createdId(mvc.perform(withToken(post(LOST), owner).content(SAMPLE)));
+        var requests = List.of(
+            withToken(patch(LOST + "/" + id), owner).content("{\"status\":\"FOUND\",\"version\":0}"),
+            withToken(patch(LOST + "/" + id), owner).content("{\"status\":\"CLOSED\",\"version\":0}"));
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var results = requests.stream().map(request -> pool.submit(() -> {
+                start.await(10,TimeUnit.SECONDS);
+                return mvc.perform(request).andReturn().getResponse().getStatus();
+            })).toList();
+            assertThat(List.of(results.getFirst().get(), results.getLast().get())).containsExactlyInAnyOrder(200,409);
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM lost_post_history", Integer.class)).isOne();
     }
 
     @Test

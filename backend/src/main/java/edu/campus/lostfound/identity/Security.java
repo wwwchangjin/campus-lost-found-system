@@ -63,6 +63,8 @@ class Security {
                 }
             }, AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(c -> c
+                .requestMatchers(HttpMethod.GET, "/api/v1/lost-posts").hasRole("R2")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/lost-posts/{id}").hasRole("R2")
                 .requestMatchers(org.springframework.http.HttpMethod.GET,
                         "/api/v1/public/items", "/api/v1/public/items/{id}").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/found-posts").hasRole("R2")
