@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Check documentation and editable diagrams
+        run: python3 scripts/check-docs.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,12 +27,15 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Backend and PostgreSQL integration tests
-        run: mvn -B -ntp -f backend/pom.xml verify
+        run: mvn -B -ntp -f backend/pom.xml clean verify
+      - name: Check feature suites and report line coverage
+        run: python3 scripts/check-verify.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: jacoco
           path: backend/target/site/jacoco/
+          if-no-files-found: error
       - name: Frontend checks, tests and build
         working-directory: frontend
         run: |
