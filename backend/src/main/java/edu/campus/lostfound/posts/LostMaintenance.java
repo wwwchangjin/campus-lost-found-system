@@ -1,6 +1,7 @@
 package edu.campus.lostfound.posts;
 
 import edu.campus.lostfound.identity.Api;
+import edu.campus.lostfound.identity.Audit;
 import edu.campus.lostfound.identity.Principal;
 import java.time.OffsetDateTime;
 import java.util.*;
@@ -15,8 +16,11 @@ import org.springframework.web.bind.annotation.*;
 class LostMaintenance {
     private final JdbcClient db;
 
-    LostMaintenance(JdbcClient db) {
+    private final Audit audit;
+
+    LostMaintenance(JdbcClient db, Audit audit) {
         this.db = db;
+        this.audit = audit;
     }
 
     record Summary(UUID id, String category, String summary, String status, OffsetDateTime updatedAt) {}
@@ -75,11 +79,8 @@ class LostMaintenance {
                 UPDATE lost_item_post SET description=?, search_status=?, version=version+1, updated_at=clock_timestamp()
                 WHERE post_id=? RETURNING post_id AS id, search_status AS status, updated_at, version
                 """).params(text, state, id).query(Result.class).single();
-        db.sql("""
-                INSERT INTO audit_log(log_id,actor_id,action,target_type,target_id,result,detail,occurred_at)
-                VALUES (gen_random_uuid(),?,'LOST_POST_UPDATED','LOST_POST',?,'SUCCESS',
-                        jsonb_build_object('from',?::text,'to',?::text,'version',?::int),?)
-                """).params(user.userId(), id, current.status(), state, result.version(), result.updatedAt()).update();
+        audit.append(user.userId(), "LOST_POST_UPDATED", "LOST_POST", id, "SUCCESS",
+                Map.of("from", current.status(), "to", state, "version", result.version()));
         return Api.ok(result);
     }
 }

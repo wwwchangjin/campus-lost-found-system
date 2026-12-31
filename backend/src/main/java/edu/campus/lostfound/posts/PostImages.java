@@ -12,14 +12,11 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-@RestController
-@RequestMapping("/api/v1/files")
-class PostImages {
+@org.springframework.stereotype.Service
+public class PostImages {
     private final JdbcClient db;
     private final Path directory;
 
@@ -59,14 +56,8 @@ class PostImages {
         }
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, params = "purpose=PUBLIC_IMAGE")
-    ResponseEntity<Api> upload(@AuthenticationPrincipal Principal user,
-                               org.springframework.web.multipart.MultipartHttpServletRequest request)
-            throws NoSuchAlgorithmException {
-        var files = request.getFiles("file");
-        if (files.size() != 1 || request.getMultiFileMap().size() != 1
-                || request.getParameterValues("purpose").length != 1) throw invalid();
-        var photo = clean(files.getFirst());
+    public ResponseEntity<Api> upload(Principal user, MultipartFile file) throws NoSuchAlgorithmException {
+        var photo = clean(file);
         var id = UUID.randomUUID();
         var path = directory.resolve(id.toString());
         var hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(photo.bytes()));
@@ -88,34 +79,37 @@ class PostImages {
         return ResponseEntity.status(201).body(Api.ok(Map.of("fileId", id, "purpose", "PUBLIC_IMAGE", "fileStatus", "ACTIVE")));
     }
 
-    @GetMapping("/{id}/content")
-    ResponseEntity<?> content(@PathVariable UUID id, @AuthenticationPrincipal Principal user) {
+    public ResponseEntity<?> content(UUID id, Principal user) {
+        boolean staff = user != null && (user.roles().contains("R3") || user.roles().contains("R4"));
         var mime = db.sql("""
                 SELECT f.mime_type FROM file_object f
                 LEFT JOIN post_image i USING(file_id)
                 LEFT JOIN public_item p ON p.post_id=i.target_id AND i.target_type=upper(p.kind)||'_POST'
+                LEFT JOIN item_tip t ON i.target_type='ITEM_TIP' AND t.tip_id=i.target_id
+                LEFT JOIN lost_item_post l ON l.post_id=t.lost_item_post_id
                 WHERE f.file_id=:id AND f.status='ACTIVE' AND f.purpose='PUBLIC_IMAGE'
-                  AND f.mime_type IN ('image/jpeg','image/png') AND i.target_type IS DISTINCT FROM 'ITEM_TIP'
-                  AND (f.owner_id=:viewer OR p.post_id IS NOT NULL)
-                """).param("id", id).param("viewer", user == null ? null : user.userId()).query(String.class).optional();
+                  AND f.mime_type IN ('image/jpeg','image/png')
+                  AND CASE WHEN i.target_type='ITEM_TIP' THEN l.publisher_id=:viewer OR :staff
+                           ELSE f.owner_id=:viewer OR p.post_id IS NOT NULL OR :staff END
+                """).param("id", id).param("viewer", user == null ? null : user.userId())
+                .param("staff", staff).query(String.class).optional();
         if (mime.isPresent()) {
             try {
-                return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                return ResponseEntity.ok().cacheControl(CacheControl.noStore().cachePrivate())
                         .contentType(MediaType.parseMediaType(mime.get())).body(Files.readAllBytes(directory.resolve(id.toString())));
             } catch (IOException ignored) {
                 // Missing bytes must not reveal storage details.
             }
         }
-        throw new PostError(404, "NOT_FOUND", null, "图片不可用");
+        throw new PostError(404, "NOT_FOUND", null, "文件不存在");
     }
 
-    @DeleteMapping("/{id}")
     @Transactional
-    public ResponseEntity<Void> withdraw(@PathVariable UUID id, @AuthenticationPrincipal Principal user) {
+    public ResponseEntity<Void> withdraw(UUID id, Principal user) {
         var owner = db.sql("""
                 SELECT owner_id FROM file_object WHERE file_id=? AND purpose='PUBLIC_IMAGE' AND status='ACTIVE' FOR UPDATE
                 """).param(id).query(UUID.class).optional();
-        if (owner.filter(user::owns).isEmpty()) throw new PostError(404, "NOT_FOUND", null, "图片不存在");
+        if (owner.filter(user::owns).isEmpty()) throw new PostError(404, "NOT_FOUND", null, "文件不存在");
         if (db.sql("SELECT EXISTS(SELECT FROM post_image WHERE file_id=?)").param(id).query(Boolean.class).single()) {
             throw new PostError(409, "FILE_IN_USE", null, "图片已关联信息");
         }

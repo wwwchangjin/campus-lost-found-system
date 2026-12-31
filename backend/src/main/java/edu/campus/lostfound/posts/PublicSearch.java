@@ -80,7 +80,7 @@ class PublicSearch {
                 SELECT p.*, l.version, ARRAY(
                     SELECT i.file_id FROM post_image i JOIN file_object f USING(file_id)
                     WHERE i.target_id=p.post_id AND i.target_type=upper(p.kind)||'_POST'
-                      AND f.purpose='PUBLIC_IMAGE' AND f.status='ACTIVE' ORDER BY i.sort_order
+                      AND f.purpose='PUBLIC_IMAGE' AND f.status='ACTIVE' ORDER BY i.sort_order, i.image_id
                 ) AS images
                   FROM public_item p
                   LEFT JOIN lost_item_post l ON p.kind = 'lost' AND l.post_id = p.post_id
