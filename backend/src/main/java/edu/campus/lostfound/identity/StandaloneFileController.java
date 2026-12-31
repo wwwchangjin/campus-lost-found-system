@@ -1,6 +1,7 @@
 package edu.campus.lostfound.identity;
 
 import edu.campus.lostfound.posts.PostImages;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import java.io.IOException;
 import java.util.List;
@@ -12,14 +13,17 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+// The standalone M1 build has no audited evidence reader. Once the unified
+// controller is present it alone must own all file routes, including Range.
+@ConditionalOnMissingClass("edu.campus.lostfound.identity.FileController")
 @RestController
 @RequestMapping("/api/v1/files")
-class FileController {
+class StandaloneFileController {
     private final PostImages images;
     private final JdbcClient jdbc;
     private final EvidenceFiles files;
 
-    FileController(EvidenceFiles files, PostImages images, JdbcClient jdbc) {
+    StandaloneFileController(EvidenceFiles files, PostImages images, JdbcClient jdbc) {
         this.images = images;
         this.jdbc = jdbc;
         this.files = files;
