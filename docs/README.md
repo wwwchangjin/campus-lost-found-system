@@ -4,11 +4,13 @@
 
 优先阅读：[需求分析规约](requirements/requirements-analysis-specification.md) → [SRS v3.0](requirements/srs-v3.0.md) → [追溯矩阵 v1](requirements/traceability-matrix-v1.md) → [设计输入](design/design-input-v0.1.md)。模型源文件统一从[模型导航](../models/README.md)进入。
 
+第 16 周联审从[详细设计规约（整合评审稿）](design/detailed-design-specification.md)进入，核对身份、交付两个核心构件及待补证据。
+
 ```text
 docs/
 ├── research/       调研计划、报告、竞品分析与原始访谈
 ├── requirements/   当前需求、用户故事、用例与追溯矩阵
-├── design/         概要设计、接口、数据库、技术选型与 ADR
+├── design/         概要与详细设计、接口、数据库、技术选型与 ADR
 ├── reviews/        当前模型一致性问题
 ├── process/        迭代计划、需求变更、建模约定与 AI 使用记录
 ├── testing/        测试计划、测试用例与验证记录
