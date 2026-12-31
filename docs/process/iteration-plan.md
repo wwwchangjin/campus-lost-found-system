@@ -54,7 +54,7 @@
 
 ### 2.2 第 16 周任务与进度核对
 
-核对日期为 2026-12-30，主线为 [5f8de0e](https://github.com/wwwchangjin/campus-lost-found-system/commit/5f8de0e2dfc4ea16c5d123ab52a2629dff54f97c)。工程开发已有 [12 月 24 日的提交](https://github.com/wwwchangjin/campus-lost-found-system/commit/b96cb098db7244891e8bd7b5ff3e85f3b6727881)。尚未查到团队对 T0 的统一确认，里程碑暂按相对天数安排，待确认后再登记具体到期日。
+2026-12-30 首次核对时的主线为 [5f8de0e](https://github.com/wwwchangjin/campus-lost-found-system/commit/5f8de0e2dfc4ea16c5d123ab52a2629dff54f97c)。工程开发已有 [12 月 24 日的提交](https://github.com/wwwchangjin/campus-lost-found-system/commit/b96cb098db7244891e8bd7b5ff3e85f3b6727881)。尚未查到团队对 T0 的统一确认，里程碑暂按相对天数安排，待确认后再登记具体到期日。
 
 | GitHub 里程碑 | 首要验收目标 | 核对入口 |
 | --- | --- | --- |
@@ -64,15 +64,17 @@
 
 **任务交接**
 
+本次复核以 [主线 8caa101](https://github.com/wwwchangjin/campus-lost-found-system/commit/8caa1015b933a3f8baab1b8e7eb7f8c20f92cb8e) 为准。身份会话和私有材料的主线接入仍在评审，实际合入后再登记对应的主线提交号。
+
 | 工作 | 负责人及依据 | 进展与下一步 |
 | --- | --- | --- |
 | 设计整合与计划 | 王长今 · [#72](https://github.com/wwwchangjin/campus-lost-found-system/issues/72)、[#105](https://github.com/wwwchangjin/campus-lost-found-system/issues/105) | #76 已入主线。概要设计签字凭证仍由 #72 跟踪，构件联审及部署图核对转入 #105 |
-| M1-01 身份与工程 | 徐千顺 · #85、#86、[#87](https://github.com/wwwchangjin/campus-lost-found-system/issues/87) | #88、#89 已入主线，[工程 CI 已通过](https://github.com/wwwchangjin/campus-lost-found-system/actions/runs/52716136958)。[#90](https://github.com/wwwchangjin/campus-lost-found-system/pull/90) 合入 `feature/86-engineering`，需先核实登录代码进入主线，再验证会话和权限 |
-| M1-02 发布及本人维护 | 王长今 · [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) | 复用 #19、#22、#34。寻物发布、拾物发布、本人维护分开提交，联调前核对 #87 的会话和 #103 的迁移 |
+| M1-01 身份与工程 | 徐千顺 · #85、#86、[#87](https://github.com/wwwchangjin/campus-lost-found-system/issues/87) | #88、#89 已入主线，[工程 CI 已通过](https://github.com/wwwchangjin/campus-lost-found-system/actions/runs/52716136958)。[#90](https://github.com/wwwchangjin/campus-lost-found-system/pull/90) 合入 `feature/86-engineering`。跟踪 [#125](https://github.com/wwwchangjin/campus-lost-found-system/pull/125) 进入主线后再验证会话和权限 |
+| M1-02 发布及本人维护 | 王长今 · [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) | 复用 #19、#22、#34。[寻物发布](https://github.com/wwwchangjin/campus-lost-found-system/pull/113)、[拾物发布](https://github.com/wwwchangjin/campus-lost-found-system/pull/114)、[本人维护](https://github.com/wwwchangjin/campus-lost-found-system/pull/115) 分别评审，联调前核对 #87 的会话和 #103 的迁移 |
 | M1-03 数据与检索 | 宋新悦 · [#103](https://github.com/wwwchangjin/campus-lost-found-system/issues/103)、[#104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104) | #103 由宋新悦提交，核查时尚未填受理人。#104 以登录分支为基线，合入主线前核对目标分支、空库迁移与本人版本字段 |
 | M1-04 页面、M1-05 验收 | 孟圣雨 · [#108](https://github.com/wwwchangjin/campus-lost-found-system/issues/108)、[#107](https://github.com/wwwchangjin/campus-lost-found-system/issues/107) | #108 跟踪分类检索和列表、详情页面，待 #103 与 #106 就绪后联调。#107 跟踪测试计划、用例库及需求编号映射。按 T02、T03、T05、T06 交叉验收，页面实现由非作者复核 |
 | M2-04 交付 | 徐千顺 · #91、#93、#95 | [#97](https://github.com/wwwchangjin/campus-lost-found-system/pull/97) 已合入联审建议。#99、#100 跟踪实现和恢复，X06、X08 及 HLD-02/03 仍需裁决 |
-| M2-05 私有材料 | 徐千顺 · #92、#94、#96 | [#98](https://github.com/wwwchangjin/campus-lost-found-system/pull/98) 合入 `feature/87-identity`，主线尚未包含该实现。#101、#102 分别跟踪逐次授权和成对恢复 |
+| M2-05 私有材料 | 徐千顺 · #92、#94、#96 | [#98](https://github.com/wwwchangjin/campus-lost-found-system/pull/98) 合入 `feature/87-identity`。由 [#126](https://github.com/wwwchangjin/campus-lost-found-system/pull/126) 跟踪主线接入。#101、#102 分别跟踪逐次授权和成对恢复 |
 
 一个故事跨两轮时，只在首次验收的里程碑挂载一次。#21 和 #30 在 M1 核对公开状态与字段隔离，M2 通过 M2-T02、T06 复验实际接收数据和私有材料。#35 仅在 FR-17 获准且具备资源后排期。故事负责人、开发任务受理人和独立验收人分别核对，保留原故事的责任记录。
 
