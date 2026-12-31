@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img">
+  <title>C02    私有证明材料读取协作</title>
+  <rect x="0" y="0" width="1400" height="100" fill="#122c47" stroke="#122c47" rx="0" stroke-width="1.5" />
+  <text x="46" y="50.15" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start">C02    私有证明材料读取协作</text>
+  <text x="46" y="82.95" fill="#c7e7f4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">操作 46     /     每次请求独立鉴权，含预览、下载与 Range 续传     /     对照 #94、#123</text>
+  <rect x="39" y="137" width="222" height="78" fill="#f1f7fc" stroke="#195499" rx="7" stroke-width="1.5" />
+  <text x="150" y="167.65" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">核验页面</text>
+  <text x="150" y="196.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" text-anchor="middle">«boundary»</text>
+  <polyline points="150,215 150,837" stroke="#9bb2c8" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <rect x="314" y="137" width="222" height="78" fill="#f1f7fc" stroke="#195499" rx="7" stroke-width="1.5" />
+  <text x="425" y="167.65" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">统一文件入口</text>
+  <text x="425" y="196.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" text-anchor="middle">FileController</text>
+  <polyline points="425,215 425,837" stroke="#9bb2c8" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <rect x="589" y="137" width="222" height="78" fill="#f1f7fc" stroke="#195499" rx="7" stroke-width="1.5" />
+  <text x="700" y="167.65" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">核验授权</text>
+  <text x="700" y="196.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" text-anchor="middle">EvidenceAccess</text>
+  <polyline points="700,215 700,837" stroke="#9bb2c8" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <rect x="864" y="137" width="222" height="78" fill="#f1f7fc" stroke="#195499" rx="7" stroke-width="1.5" />
+  <text x="975" y="167.65" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">审计</text>
+  <text x="975" y="196.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" text-anchor="middle">Audit</text>
+  <polyline points="975,215 975,837" stroke="#9bb2c8" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <rect x="1139" y="137" width="222" height="78" fill="#f1f7fc" stroke="#195499" rx="7" stroke-width="1.5" />
+  <text x="1250" y="167.65" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">私有对象</text>
+  <text x="1250" y="196.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" text-anchor="middle">EvidenceStore</text>
+  <polyline points="1250,215 1250,837" stroke="#9bb2c8" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="150,276 425,276" stroke="#195499" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="413.40961225346075,281.8875217099279 425,276 413.40961225346075,270.1124782900721" stroke="#195499" fill="none" stroke-width="2" />
+  <rect x="189.5" y="242" width="196" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="287.5" y="261.6" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1   GET 文件内容</text>
+  <polyline points="425,357 700,357" stroke="#195499" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="688.4096122534608,362.8875217099279 700,357 688.4096122534608,351.1124782900721" stroke="#195499" fill="none" stroke-width="2" />
+  <rect x="455.0" y="323" width="215" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="562.5" y="342.6" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">2   核对主体与范围</text>
+  <polyline points="700,444 975,444" stroke="#195499" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="963.4096122534608,449.8875217099279 975,444 963.4096122534608,438.1124782900721" stroke="#195499" fill="none" stroke-width="2" />
+  <rect x="735.0" y="410" width="205" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="837.5" y="429.6" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">3   提交访问审计</text>
+  <polyline points="975,524 700,524" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="711.5903877465392,518.1124782900721 700,524 711.5903877465392,529.8875217099279" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="759.5" y="490" width="156" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="837.5" y="509.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">4   审计成功</text>
+  <polyline points="700,604 425,604" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="436.59038774653925,598.1124782900721 425,604 436.59038774653925,609.8875217099279" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="449.5" y="570" width="226" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="562.5" y="589.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">5   返回键、长度及摘要</text>
+  <polyline points="425,687 1250,687" stroke="#195499" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="1238.4096122534606,692.8875217099279 1250,687 1238.4096122534606,681.1124782900721" stroke="#195499" fill="none" stroke-width="2" />
+  <rect x="599.5" y="653" width="476" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="837.5" y="672.6" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">6   按内部存储键读取，核对长度及 SHA-256</text>
+  <polyline points="1250,756 425,756" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="436.59038774653925,750.1124782900721 425,756 436.59038774653925,761.8875217099279" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="707.5" y="722" width="260" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="837.5" y="741.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">7   返回经校验的字节</text>
+  <polyline points="425,823 150,823" stroke="#006b67" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="161.59038774653928,817.1124782900721 150,823 161.59038774653928,828.8875217099279" stroke="#006b67" fill="none" stroke-width="2" />
+  <rect x="173.5" y="789" width="228" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="287.5" y="808.6" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">8   禁止缓存  200 / 206</text>
+  <rect x="673.0" y="251" width="550" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="948" y="270.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">仅服务端决定文件用途。公开图片走关联可见性检查。</text>
+  <rect x="850.0" y="333" width="340" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="1020" y="352.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">授权失败返回 404，停止读取。</text>
+  <rect x="1040.0" y="492" width="240" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="1160" y="511.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">审计失败返回 503。</text>
+  <rect x="875.0" y="575" width="310" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="1030" y="594.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">授权成功不代表传输完成。</text>
+  <rect x="0" y="870" width="1400" height="70" fill="#eff5f9" stroke="#eff5f9" rx="0" stroke-width="1.5" />
+  <text x="46" y="910.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">蓝色实线为调用，绿色虚线为返回。对象存储不向客户端发放地址。审计成功后读取失败仍保留授权记录。</text>
+</svg>
