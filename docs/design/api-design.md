@@ -295,25 +295,28 @@
 
 仅已登录的寻物帖发布者本人读取该帖时返回 version，供 #9 首次编辑使用。访客、非本人和招领帖响应省略该字段。详情响应使用 Cache-Control: private, no-store，禁止共享缓存。
 
-响应 `200`：
+**详情配图**（[任务 #103](https://github.com/wwwchangjin/campus-lost-found-system/issues/103)、[实现 #104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104)）：成功响应的 `data.images` 必返，元素为 `fileId`（UUID）。仅返回该帖直接关联且状态为 `ACTIVE`、用途为 `PUBLIC_IMAGE` 的文件，按 `sort_order` 升序，同序按 `image_id` 升序。无符合条件的配图时返回 `[]`。列表（#4）不返回该字段。
+
+即使父帖公开，详情也不返回线索图（`ITEM_TIP`）、证明材料、存储键或直链。读取图片内容走 #46，按当前可见性重新鉴权。
+
+响应 `200` 的 `data` 示例：
 
 ```json
 {
-  "id": "LP-…或FP-…",
+  "id": "4f4c6bd0-df90-4e17-90fe-078b5a49d03a",
   "type": "found",
   "category": "电子产品",
   "time": "2026-12-14T09:00:00+08:00",
   "location": "图书馆二楼",
-  "summary": "…公开描述…",
-  "status": "SEARCHING",
+  "summary": "拾到一副黑色耳机",
+  "status": "PUBLISHED",
   "updatedAt": "2026-12-15T09:30:00+08:00",
+  "images": [
+    "bc9e34c2-20f7-4be1-a8d6-3aee85205515",
+    "161080ac-cbc5-445c-ab3a-77c0206c54f8"
+  ],
   "custody": {
-    "state": "NOT_RECEIVED | IN_STORAGE | DISPUTED | CLAIMED | DISPOSED",
-    "stateUpdatedAt": "…",
-    "storagePoint": null,
-    "pickupLocation": null,
-    "serviceHours": null,
-    "pickupHint": null
+    "state": "NOT_RECEIVED"
   }
 }
 ```
