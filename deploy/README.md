@@ -54,7 +54,7 @@ serve 复用上一步构建的文件。后端测试经 Testcontainers 创建独�
 
 - 前端使用 src/api.ts 的 request 和 src/session.ts 的 useSession，写操作应先由 GET /api/v1/auth/me 初始化会话与 X-CSRF-TOKEN。退出及重新登录后重新获取令牌。令牌过期时重新加载页面，不自动重放业务写入。
 - 后端从 Spring Security 的 @AuthenticationPrincipal 取得当前 Principal。接入新路径时在 Security 中显式声明访问规则，额外用服务端对象的属主和授权点位判断范围。不要直接信任请求携带的用户 ID 或点位权限。
-- 正式环境仅运行 db/migration 中的 Flyway 脚本。V1 建账户、角色、权限、审计和幂等表，仅初始化 R2～R4 角色。V2 建文件、寻物帖、招领帖、线索、图片关联、索引和公开查询视图。local 在 m1_dev 内执行相同的迁移，额外加载 local/R__accounts.sql 中的合成账户和登录计数。
+- 正式环境仅运行 db/migration 中的 Flyway 脚本。V1 建账户、角色、权限、审计和幂等表，仅初始化 R2～R4 角色。V2 建文件、寻物帖、招领帖、线索、图片关联、索引和公开查询视图。local 在 m1_dev 内执行相同的迁移，额外加载 local/R__accounts.sql 中的合成账户和登录计数。`local/R__handover.sql` 在账号夹具之后执行，沿用 V1 幂等表；重复启动不会重置交付、撤权或核验记录。
 
 ### 从旧开发库切换
 

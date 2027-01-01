@@ -27,3 +27,13 @@ it('never retries a rejected mutation automatically', async () => {
   await expect(request('admin/users/1/roles','PUT',{roles:['R2']})).rejects.toMatchObject({code:'LAST_ADMIN'})
   expect(fetch).toHaveBeenCalledOnce()
 })
+
+it('sends a handover key only on the explicitly keyed request', async () => {
+  const fetch = vi.fn().mockImplementation(() => Promise.resolve(Response.json({data:{}})))
+  vi.stubGlobal('fetch', fetch)
+  const key = crypto.randomUUID()
+  await request('custody-records/1/handover', 'POST', {secondConfirm:true}, { idempotencyKey: key })
+  await request('auth/me')
+  expect(fetch.mock.calls[0][1].headers['Idempotency-Key']).toBe(key)
+  expect(fetch.mock.calls[1][1].headers).not.toHaveProperty('Idempotency-Key')
+})

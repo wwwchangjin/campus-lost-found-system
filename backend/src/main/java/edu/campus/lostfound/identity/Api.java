@@ -21,26 +21,6 @@ public record Api(String code, String message, Object data, UUID traceId, List<F
     }
 }
 
-class Problem extends RuntimeException {
-    final int status;
-    final Api body;
-
-    Problem(int status, String code, String message) {
-        this.status = status;
-        this.body = Api.error(code, message);
-    }
-
-    Problem(String field, String message) {
-        this.status = 422;
-        this.body = new Api("VALIDATION_FAILED", message, null, UUID.randomUUID(),
-                List.of(new Api.Field(field, "INVALID", message)));
-    }
-
-    static Problem unavailable() {
-        return new Problem(503, "DEPENDENCY_UNAVAILABLE", "服务暂不可用，请稍后重试");
-    }
-}
-
 @RestControllerAdvice
 class ApiErrors {
     @ExceptionHandler
