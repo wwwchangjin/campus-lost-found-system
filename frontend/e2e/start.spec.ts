@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 async function login(page: Page, identity: string) {
-  await page.goto('/')
+  await page.goto('/login')
   await page.getByLabel('账号', { exact: true }).fill(identity)
   await page.getByLabel('口令', { exact: true }).fill(process.env.DEV_PASSWORD!)
   await page.getByRole('button', { name: '登录', exact: true }).click()
