@@ -9,7 +9,7 @@ async function loginStudent(page: Page) {
 }
 
 test('private version is owner-only and a published lost post is searchable with its public image', async ({ page }) => {
-  const marker = 'M1集成检索-' + Date.now()
+  const marker = 'M1集成检索-' + Date.now().toString(36).replace(/\d/g, digit => String.fromCharCode(97 + Number(digit)))
   await loginStudent(page)
 
   await page.getByRole('link', { name: '发布寻物' }).click()
