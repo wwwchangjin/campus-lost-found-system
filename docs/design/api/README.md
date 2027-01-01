@@ -2,13 +2,13 @@
 
 第 15 周 · 2026-12-22 · 负责人：孟圣雨（API 接口设计）
 
-本目录是 API 接口的**正式契约**。设计理由与统一约定见 [API 接口设计与正式契约](../api-design.md)（v1.2）；逐端点的字段、必填、类型、响应结构与权限以本目录的 OpenAPI 文件为准。
+本目录是 API 接口的**正式契约**。设计理由与统一约定见 [API 接口设计与正式契约](../api-design.md)（v1.3 候选稿，基于 v1.2）；逐端点的字段、必填、类型、响应结构与权限以本目录的 OpenAPI 文件为准。
 
 ## 1. 文件
 
 | 文件 | 说明 |
 |---|---|
-| [`openapi.yaml`](openapi.yaml) | OpenAPI 3.0.3 契约（47 个操作、43 条路径、148 个 Schema），推荐阅读/引用 |
+| [`openapi.yaml`](openapi.yaml) | OpenAPI 3.0.3 契约（48 个操作、43 条路径、151 个 Schema），推荐阅读/引用 |
 | [`openapi.json`](openapi.json) | 同一份契约的 JSON 形式，供工具链与脚本校验 |
 | [`../api-design.md`](../api-design.md) | 设计说明、统一约定、错误码清单（§1.3）、幂等/并发与关键业务语义（§1.4、§4）、与 ER/架构的一致性检查（§6） |
 
@@ -56,6 +56,7 @@
 | X06 | 现场核验无线上申请时，核验记录/证据与登记的关联 | `claimId` 可空；无申请现场核验按 `verificationMethod` + 服务端核验记录 |
 | X08 | 「其他阻塞申请」的分类 | `409 BLOCKED_BY_APPLICATION` 已定义，集合待裁决 |
 | X12 | 通知记录粒度（事件/接收人/渠道） | 按渠道分记录预留（`channel` + `deliveryStatus` 每条记录一组） |
+| TBC-08 | 寻物结束后是否重开 | 操作 9 禁止重开，操作 48 保留本人的结束记录，详见[本人维护](../api-design.md#my-lost-posts) |
 | TBC-01/02/03/04/06/11/12 | 认证来源、发布资格、处置期限、通知开关、在线认领、举报范围、点位联系方式 | 以功能开关、默认关闭与可选字段保留；未批准不启用 |
 
 ## 6. 校验与变更
@@ -63,7 +64,7 @@
 提交前至少完成：
 
 1. `openapi.yaml` 可被 Swagger Editor/OpenAPI 工具解析，且与 `openapi.json` 语义等价；
-2. 47 个操作与 [api-design.md §2](../api-design.md#2-端点总表) 的 47 行逐条对应，`operationId` 唯一；
+2. 48 个操作与 [api-design.md §2](../api-design.md#2-端点总表) 的 48 行逐条对应，`operationId` 唯一；
 3. 所有 `$ref` 可解析、路径参数齐全、每个操作有 2xx 响应；
 4. 非 GET 操作均带 `X-CSRF-TOKEN`；幂等操作均带 `Idempotency-Key`；
 5. 权限与错误码与 api-design.md §1.2、§1.3 及 ER/架构设计一致。

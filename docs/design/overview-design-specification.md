@@ -113,7 +113,7 @@ ADR 已记录 2026-12-17 经 #67 批准的六项决定为 Accepted。#73 已合�
 
 ### 4.1 接口总体约定
 
-[API 接口设计 v1.2](api-design.md)及 [OpenAPI YAML](api/openapi.yaml) / [JSON](api/openapi.json) 已随 [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) 更新，含 47 个操作、43 条路径与 148 个 Schema，仍待正式评审签字。附录 B 为端点索引；逐端点字段、必填、结构与权限以正式契约文件为准，本文不擅改路径、字段、错误码或待决项。
+[API 接口设计 v1.2](api-design.md)及 [OpenAPI YAML](api/openapi.yaml) / [JSON](api/openapi.json) 已随 [PR #81](https://github.com/wwwchangjin/campus-lost-found-system/pull/81) 更新，含 47 个操作、43 条路径与 148 个 Schema，仍待正式评审签字。附录 B 在上述历史版本基础上追加 #106 本人列表候选操作 48；逐端点字段、必填、结构与权限以正式契约文件为准，本文不擅改路径、字段、错误码或待决项。
 
 | 类型 | 约定 |
 | --- | --- |
@@ -594,9 +594,9 @@ erDiagram
     NOTIFICATION ||--o| NOTIFICATION_OUTBOX : "待投递"
 ```
 
-## 附录 B. 完整 API 端点索引（47 个）
+## 附录 B. API 端点索引（原 47 个及 M1 候选操作 48）
 
-来源：[API v1.2 §2](api-design.md#2-端点总表)，已与 [OpenAPI YAML](api/openapi.yaml) 的操作清单核对；此处保留编号、方法、原相对路径、权限及追溯映射，详细请求、响应与错误码见契约。
+来源：[API v1.3 候选稿 §2](api-design.md#2-端点总表)，已与 [OpenAPI YAML](api/openapi.yaml) 的操作清单核对；此处保留编号、方法、原相对路径、权限及追溯映射，详细请求、响应与错误码见契约。
 
 | # | 方法 | 路径 | 权限 | 对应 UC / FR |
 |---|---|---|---|---|
@@ -647,6 +647,7 @@ erDiagram
 | 45 | POST | `/files` | R2/R3/R4 | 通用 |
 | 46 | GET | `/files/{id}/content` | 按关联授权（公开帖子配图 R1；线索按 #11；材料 R3/R4 逐次审计） | UC-10 / FR-12 |
 | 47 | DELETE | `/files/{id}` | 本人 | 通用 |
+| 48 | GET | `/lost-posts` | R2（仅本人） | UC-16 / FR-16、FR-23 |
 
 ## 附录 C. 设计资料索引
 

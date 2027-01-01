@@ -1,10 +1,10 @@
-# 由 docs/design/api-design.md v1.2 生成；字段与错误码以本契约为准
+# 由 docs/design/api-design.md v1.3 候选稿 生成；字段与错误码以本契约为准
 ---
 "openapi": "3.0.3"
 "info":
   "title": "校园失物招领与暂存认领系统 API 契约"
-  "version": "1.2.0"
-  "description": "依据 SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、docs/design/api-design.md v1.2 与 ER 设计 v1.0 生成。\n\n约定：基础路径 /api/v1；JSON（UTF-8）；时间为 ISO 8601；统一响应 {code,message,data,traceId}；错误使用 HTTP 状态 + 业务 code；声明幂等键的操作须带 Idempotency-Key，非 GET 请求须带 X-CSRF-TOKEN；认证为同源 Cookie 会话（JSESSIONID）。逐端点权限见 x-required-roles、描述与 docs/design/api-design.md。待决项：X06 现场无申请核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12 等。申请、补证、审核、争议、交付和处置先锁同一登记，再复查状态与关联。"
+  "version": "1.3.0-rc.1"
+  "description": "依据 SRS v3.0、需求分析规约与追溯矩阵 v1、设计输入 v0.1、docs/design/api-design.md v1.3 候选稿 与 ER 设计 v1.0 生成。\n\n约定：基础路径 /api/v1；JSON（UTF-8）；时间为 ISO 8601；统一响应 {code,message,data,traceId}；错误使用 HTTP 状态 + 业务 code；声明幂等键的操作须带 Idempotency-Key，非 GET 请求须带 X-CSRF-TOKEN；认证为同源 Cookie 会话（JSESSIONID）。逐端点权限见 x-required-roles、描述与 docs/design/api-design.md。待决项：X06 现场无申请核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/08/11/12 等。申请、补证、审核、争议、交付和处置先锁同一登记，再复查状态与关联。"
 "servers":
   -
     "url": "/api/v1"
@@ -320,13 +320,59 @@
           "$ref": "#/components/responses/Error429"
         "500":
           "$ref": "#/components/responses/Error500"
+    "get":
+      "tags":
+        - "寻物信息"
+      "summary": "分页查看我的寻物信息"
+      "operationId": "listMyLostPosts"
+      "description": "仅 R2。由当前会话确定发布者，忽略外部 publisherId。先排除已下架及他人帖子，再按 updated_at DESC、post_id ASC 排序，每页 10 条。超出末页返回空数组和 hasNext=false。编辑版本从本人详情读取。400 BAD_REQUEST（页码解析失败），401 AUTH_REQUIRED，403 FORBIDDEN，422 VALIDATION_FAILED（页码非正），503 DEPENDENCY_UNAVAILABLE。"
+      "x-required-roles":
+        - "R2"
+      "parameters":
+        -
+          "name": "page"
+          "in": "query"
+          "required": false
+          "description": "从 1 开始，缺省或空串取 1。"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+            "maximum": 2147483647
+            "default": 1
+      "responses":
+        "200":
+          "description": "本人可维护的寻物记录"
+          "headers":
+            "Cache-Control":
+              "required": true
+              "schema":
+                "type": "string"
+                "enum":
+                  - "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/MyLostPostPageEnvelope"
+        "400":
+          "$ref": "#/components/responses/Error400"
+        "401":
+          "$ref": "#/components/responses/Error401"
+        "403":
+          "$ref": "#/components/responses/Error403"
+        "422":
+          "$ref": "#/components/responses/Error422"
+        "500":
+          "$ref": "#/components/responses/Error500"
+        "503":
+          "$ref": "#/components/responses/Error503"
   "/lost-posts/{id}":
     "patch":
       "tags":
         - "寻物信息"
       "summary": "本人维护寻物信息与寻找进度"
       "operationId": "updateLostPost"
-      "description": "仅信息发布者本人可改；已下架不可修改；非本人返回 403 NOT_OWNER；重开（已关闭→寻找中）需 confirm=true 并留痕。必传 #5 读取的 version，缺失返回 422 VALIDATION_FAILED，过期返回 409 VERSION_CONFLICT。\n\n所需角色：R2。"
+      "description": "仅 R2 本人。必传本人详情读取的 version，缺失或负数返回 422 VALIDATION_FAILED，过期返回 409 VERSION_CONFLICT。非本人 403 NOT_OWNER，已下架 409 ALREADY_TAKEN_DOWN。允许保持原状态更新描述，状态变更仅允许 SEARCHING 转 FOUND 或 CLOSED。M1 不支持重开，即使 confirm=true 也返回 422 INVALID_TRANSITION（TBC-08 待确认）。敏感描述返回 422 SENSITIVE_CONTENT。审计失败返回 503 AUDIT_FAILED 并回滚。"
       "x-required-roles":
         - "R2"
       "parameters":
@@ -366,6 +412,8 @@
           "$ref": "#/components/responses/Error422"
         "500":
           "$ref": "#/components/responses/Error500"
+        "503":
+          "$ref": "#/components/responses/Error503"
   "/lost-posts/{id}/tips":
     "post":
       "tags":
@@ -2551,6 +2599,8 @@
         "description":
           "type": "string"
           "description": "新描述"
+          "minLength": 1
+          "maxLength": 1000
         "status":
           "type": "string"
           "enum":
@@ -2560,12 +2610,85 @@
         "version":
           "type": "integer"
           "description": "乐观锁版本号"
+          "minimum": 0
         "confirm":
           "type": "boolean"
-          "description": "已关闭→寻找中重开时需确认"
+          "description": "保留兼容字段，M1 不据此放行重开（TBC-08）"
       "description": "仅本人维护；只可修改描述与寻找进度"
       "required":
         - "version"
+      "additionalProperties": false
+      "anyOf":
+        -
+          "required":
+            - "description"
+        -
+          "required":
+            - "status"
+    "MyLostPostSummary":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "category":
+          "type": "string"
+        "summary":
+          "type": "string"
+        "status":
+          "type": "string"
+          "enum":
+            - "SEARCHING"
+            - "FOUND"
+            - "CLOSED"
+        "updatedAt":
+          "type": "string"
+          "format": "date-time"
+      "required":
+        - "id"
+        - "category"
+        - "summary"
+        - "status"
+        - "updatedAt"
+      "additionalProperties": false
+    "MyLostPostPage":
+      "type": "object"
+      "properties":
+        "items":
+          "type": "array"
+          "maxItems": 10
+          "items":
+            "$ref": "#/components/schemas/MyLostPostSummary"
+        "hasNext":
+          "type": "boolean"
+      "required":
+        - "items"
+        - "hasNext"
+      "additionalProperties": false
+    "MyLostPostPageEnvelope":
+      "type": "object"
+      "properties":
+        "code":
+          "type": "string"
+          "description": "固定为 OK"
+          "enum":
+            - "OK"
+        "message":
+          "type": "string"
+        "data":
+          "$ref": "#/components/schemas/MyLostPostPage"
+        "traceId":
+          "type": "string"
+        "errors":
+          "type": "array"
+          "maxItems": 0
+          "items":
+            "$ref": "#/components/schemas/FieldError"
+      "required":
+        - "code"
+        - "message"
+        - "data"
+        - "traceId"
       "additionalProperties": false
     "LostPostUpdateResult":
       "type": "object"
