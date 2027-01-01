@@ -72,20 +72,22 @@
 
 **现场核验候选方案（未计入 25 张表）**。建议新增 onsite_verification，使用 verification_id UUID 主键，登记、核验人外键非空，记录受控的领取人引用、方式、决定、理由和时间。用 verification_id 关联本次证据和交付，复合外键验证同一登记。交付时复核领取人一致、核验有效且未撤销。确认前禁止仅凭 verificationMethod 放行或伪造申请。需同步约定本点 R3 写入与读取接口、撤销留痕、个人信息最小范围和保留期限。
 
-X06 若采纳上述方案，在 V4 后追加迁移，同步表数、ER 图、R3 读写权限及 D06/D07 关联，并验证无线上申请的现场交付。
+X06 若采纳上述方案，在 M2 核验批次追加迁移，同步表数、ER 图、R3 读写权限及 D06/D07 关联，并验证无线上申请的现场交付。
 
 ## 3 Flyway 迁移顺序建议
 
-按 [迭代计划](../process/iteration-plan.md) 分批实施。版本号为建议，迁移文件落地时核对已有历史。
+按 [迭代计划](../process/iteration-plan.md) 分批实施。物理脚本与后续依赖见[全系统数据库详细设计 §5](database-detailed-design.md)。下表的版本号对应开发分支，后续批次在合入时分配版本。
 
 | 版本 | 依赖顺序 | 验证重点 |
 |---|---|---|
 | V1 · M1 | user_account、role、user_account_role、role_permission、audit_log、idempotency_key | 身份唯一、复合键、人工操作人 |
 | V2 · M1 | file_object、lost_item_post、found_item_post、post_image、item_tip | 文件用途、帖子版本和公开检索索引 |
-| V3 · M2 | storage_location、custody_record、custody_event | 可空唯一帖子引用、不可复用登记号 |
-| V4 · M2 | claim_application、ownership_evidence、claim_review、handover_record | 先建申请复合唯一键，后建交付复合外键。X06 裁决后补现场决定与引用，再开放现场交付 |
-| V5 · M2 | claim_dispute、claim_dispute_claim、item_disposition_record | 关联表建好后再添加选中项复合外键，功能关闭也复查已有争议 |
-| V6 · 扩展 | content_report、moderation_record、notification | 举报可空与事件去重。notification_outbox 仅在方案获批后另加迁移 |
+| V2.1 · M1 | 图片目标生成外键、检索与属主索引 | #104 分支，校验历史引用 |
+| V3 · M1 | lost_post_history | #115 分支，依赖寻物帖和账户 |
+| M2 第一批 | storage_location、custody_record、custody_event | 可空唯一帖子引用、不可复用登记号 |
+| M2 第二批 | claim_application、ownership_evidence、claim_review、handover_record | 先建申请复合唯一键，后建交付复合外键。X06 裁决后补现场决定与引用，再开放现场交付 |
+| M2 第三批 | claim_dispute、claim_dispute_claim、item_disposition_record | 关联表建好后再添加选中项复合外键，功能关闭也复查已有争议 |
+| 扩展 | content_report、moderation_record、notification | 举报可空与事件去重。notification_outbox 仅在方案获批后另加迁移 |
 
 每批在 PostgreSQL 17 空库及上一版合成数据副本执行 migrate、validate，再次 migrate 应无待执行项。升级存量表先加可空列，核对缺失值、重复编号与跨登记引用后再回填和收紧约束，禁止伪造历史核验。已应用脚本保持不变。失败先检查事务回滚及历史，已提交版本用新迁移修正。恢复演练使用同一恢复点的库和对象存储，核验授权读取、撤权拒绝及访问审计。
 
