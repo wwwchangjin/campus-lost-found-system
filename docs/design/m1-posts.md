@@ -1,22 +1,22 @@
 # M1-02 寻物与拾物发布、本人维护联调清单
 
-王长今负责 [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106)。本清单依据 [SRS v3.0](../requirements/srs-v3.0.md)、[追溯矩阵](../requirements/traceability-matrix-v1.md)、[API v1.2](api-design.md)、[ER 设计](er-design.md) 和[迭代计划 §4](../process/iteration-plan.md) 编制。以下场景均未执行。验收时须标明分支和提交号。
+王长今负责 [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106)。本清单依据 [SRS v3.0](../requirements/srs-v3.0.md)、[追溯矩阵](../requirements/traceability-matrix-v1.md)、[API v1.3 候选稿](api-design.md)、[ER 设计](er-design.md) 和[迭代计划 §4](../process/iteration-plan.md) 编制。联合验收结果见[M1 验收记录](../testing/m1-acceptance.md)。验收时须标明分支和提交号。
 
 ## 1. 联调准备
 
 - 与 [M1-01](m1-identity.md) 核对会话。准备两名合成 R2 用户甲、乙和一个访客窗口。分别登录并取得各自的 CSRF 令牌。写请求从会话认定发布者，不接受客户端指定属主。R3 发布权限待 TBC-02 确认。
-- 与 [M1-03 的迁移和查询任务](https://github.com/wwwchangjin/campus-lost-found-system/issues/103) 核对空库迁移、图片外键、本人版本和公开响应。先确认 [#90](https://github.com/wwwchangjin/campus-lost-found-system/pull/90) 的登录实现与 [#104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104) 的查询和迁移在同一提交中可用。截至 2026-12-30，#90 合入工程分支，尚不能据此判定主线联调通过。
+- 与 [M1-03 的迁移和查询任务](https://github.com/wwwchangjin/campus-lost-found-system/issues/103) 核对空库迁移、图片外键、本人版本和公开响应。登录已随 [#125](https://github.com/wwwchangjin/campus-lost-found-system/pull/125) 入主线，迁移、查询与发布已随 [#128](https://github.com/wwwchangjin/campus-lost-found-system/pull/128) 集成。联合验收时还须核对公开检索页面所用的实际提交。
 - 使用真实测试数据库，记录执行前的帖子数、配图关联数和目标记录的更新时间。选用带唯一检索词的合成物品，如“蓝色折伞 M1A”。敏感串测试只用合成占位数据，截图和日志不保留凭据。
 
 ## 2. 分功能提交与验收
 
 下表的接口路径统一以 `/api/v1` 为前缀。三个功能分别提交实现、页面及自动化测试，复用已有故事。
 
-| 后续 PR | 需求与故事 | 写接口及输入 | 对应验收 |
+| 功能 | 需求与故事 | 接口及输入 | 对应验收 |
 | --- | --- | --- | --- |
 | 寻物发布 | [#19](https://github.com/wwwchangjin/campus-lost-found-system/issues/19) · US-01 / FR-01 / UC-01 | `POST /lost-posts`，必填 `category, lostAt, lostLocation, description`，选填 `images, contactVisibility` | M1-T01、T05 |
 | 拾物发布 | [#22](https://github.com/wwwchangjin/campus-lost-found-system/issues/22) · US-04 / FR-04 / UC-04 | `POST /found-posts`，必填 `category, foundAt, foundLocation, publicDescription`，选填 `privateFeatures, images` | M1-T01，联调 T02、T03、T05 |
-| 本人维护 | [#34](https://github.com/wwwchangjin/campus-lost-found-system/issues/34) · US-16 / FR-16 / UC-16 | `PATCH /lost-posts/{id}`，传 `version` 及需更新的 `description` 或 `status` | M1-T04、T05 |
+| 本人维护 | [#34](https://github.com/wwwchangjin/campus-lost-found-system/issues/34) · US-16 / FR-16 / UC-16 | [操作 48](api-design.md#my-lost-posts) 选帖，操作 5 读取本人版本，再 `PATCH /lost-posts/{id}`，传 `version` 及需更新的 `description` 或 `status` | M1-T04、T05 |
 
 | 追溯依据 | 操作 | 验收观察点 |
 | --- | --- | --- |
@@ -33,7 +33,7 @@
 
 API 操作 12 区分已公开和仅登记两种成功结果。自动公开仅在 local 演示配置中默认开启，正式策略及是否需要预审仍待 TBC-11 确认。地点或描述与独有特征疑似重合时返回 422，修正后重提。
 
-重开规则在 SRS 中涉及“已找回”，API 操作 9 示例则为“已关闭”。由 TBC-08 核定允许的起始状态和二次确认规则，暂不放行重开。已下架记录在服务端也须拒绝修改，返回 409 `ALREADY_TAKEN_DOWN`。
+M1 拒绝结束后重开及结束状态互转。分别用 `FOUND`、`CLOSED` 帖子附带 `confirm=true` 尝试重开，均应返回 422 `INVALID_TRANSITION`，版本及更新时间不变。下架后直接修改仍应返回 409 `ALREADY_TAKEN_DOWN`。SRS 与 v1.2 历史示例中的可重开起点不同，留待 TBC-08 评审。
 
 ## 3. 跨功能回归与交接
 

@@ -94,3 +94,7 @@ Codex 对照 #63 的评审意见、#58 合并提交及 #65 的 API 草稿，更�
 - 发布、维护与检索 [#113](https://github.com/wwwchangjin/campus-lost-found-system/pull/113#pullrequestreview-6574322529)、[#114](https://github.com/wwwchangjin/campus-lost-found-system/pull/114#pullrequestreview-6574322946)、[#115](https://github.com/wwwchangjin/campus-lost-found-system/pull/115#pullrequestreview-6574323287)、[#116](https://github.com/wwwchangjin/campus-lost-found-system/pull/116#pullrequestreview-6574323651)。核对分支冲突、文件路由、私有特征、审计回滚与时效提示。
 
 [建模修订 #136](https://github.com/wwwchangjin/campus-lost-found-system/issues/136) 由 Codex 辅助整理 #18、#56 的后续意见并同步图源。依据现行审批流程，处理时间在申请阶段留空，通过或驳回后必填。已自动核对两处变更的图源、SVG 内嵌模型及可见标签。人工交叉评审待完成，采纳情况和理由以关联 PR 的实际记录为准。
+
+## M1 接口、追溯与验收准备 · 2027-01-01
+
+王长今负责 [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) 与 [#72](https://github.com/wwwchangjin/campus-lost-found-system/issues/72)。使用 Codex 对照仓库代码、合成样例、PR 状态与主线 CI 汇总，补录本人列表、状态约束和实现追溯，编写[验收记录](../testing/m1-acceptance.md)。自动校验 OpenAPI、端点索引及链接。非作者复核和真实页面联调结果待登记。

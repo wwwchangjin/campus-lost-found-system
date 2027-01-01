@@ -4,6 +4,8 @@
 
 沿用[历史矩阵 v0](https://github.com/wwwchangjin/campus-lost-found-system/blob/d9f81b6a4e2e83c3a829f2db7369855c7d1f9629/docs/traceability-matrix-v0.md)的同号映射，按 [SRS v3.0](srs-v3.0.md) §§3～5、9 和[故事](user-stories-v0.2.md)、[用例](use-cases.md)交叉核对。每行来源按列固定，见[设计输入](../design/design-input-v0.1.md)首表。E 对应 main 的[类图约定](../process/uml-modeling-conventions.md)，S、L、争议表对应 main 的[状态说明](../../models/state/README.md)，D 对应已合入 main 的 [#58](https://github.com/wwwchangjin/campus-lost-found-system/pull/58)（394b004），遗留分支单列在最后一栏。X 见[冲突表](../reviews/model-consistency.md)。斜线后的两位数字沿用前一 TBC 前缀。
 
+[M1 实现与测试索引](#m1-coverage) · [联合验收记录](../testing/m1-acceptance.md) · [本人维护接口](../design/api-design.md#my-lost-posts)
+
 ## 1. 业务及非功能型故事
 
 25 组同号关联，78 条 AC。P0 核心 12 项，P1 一般 6 项，P2 扩展 7 项。均待批准，前两档可供草图使用，P2 不排期。BR 列给出本条规则范围，跨项另受 CON-07、08、10 和 FR-12、23 约束。24 行有关联类和交互，仅表示场景覆盖。FR-24 保留 SRS P0 与 US-24 P1 差异。
@@ -25,7 +27,7 @@
 | FR-13 关键节点通知 | US-13 / UC-13 | P2 待验证（TBC-04） | 认领申请人、工作人员 · 通知 | 预留，BR-13-1～BR-13-3 | E-07、E-14 | S02 C1～C6通知动作；S01 T4通知动作（不是Notification状态机） | D04、D07、D08、D11、D13 | AC-13-1～AC-13-2 | 记录粒度冲突；TBC-04/12；X12 |
 | FR-14 多人认领争议复核 | US-14 / UC-14 | P2 待确认（TBC-02） | 工作人员（发起）、管理员（裁定） · 争议 | 预留，BR-14-1～BR-14-3 | E-06、E-07、E-11、E-12、E-14、E-17 | S01 T2/T3/T3b；ClaimDispute D1～D4 | D08 | AC-14-1～AC-14-2 | 缺维持分支；TBC-02/06/12；X09 |
 | FR-15 长期无人认领物品处置留痕 | US-15 / UC-15 | P2 待确认（TBC-03） | 工作人员（发起）、管理员（审批） · 处置 | 预留，BR-15-1～BR-15-4 | E-06、E-07、E-12、E-13、E-17 | S01 T5/T6/T8 | D09 | AC-15-1～AC-15-4 | 缺延长和审计；TBC-03/10；X10 |
-| FR-16 更新寻物信息及处理状态 | US-16 / UC-16 | P0 草稿·TBC-08 | 失主 · 寻物 | 候选，BR-16-1～BR-16-3 | E-01、E-03 | LostItemPost L2/L3/L4（原表错标FR-05，见X17） | D13 | AC-16-1～AC-16-3 | 只读仅界面；TBC-08/12；X14、X16、X17 |
+| FR-16 更新寻物信息及处理状态 | US-16 / UC-16 | P0 草稿·TBC-08 | 失主 · 寻物 | 候选，BR-16-1～BR-16-3 | E-01、E-03 | LostItemPost L2/L3/L4（原表错标FR-05，见X17） | D13 | AC-16-1～AC-16-3 | 模型只读提示见 X14、X16、X17。M1 服务端校验属主、权限和版本，拒绝重开。操作 48 → 5 → 9，TBC-08/12 |
 | FR-17 向失主反馈物品线索 | US-17 / UC-17 | P1 待确认（TBC-04） | 师生 · 线索 | 候选，BR-17-1～BR-17-3 | E-03、E-15、E-14 | LostItemPost当前寻找状态约束（线索本身不触发状态转换） | D13 | AC-17-1～AC-17-2 | 遮蔽仅界面；TBC-04/12；X16 |
 | FR-18 提交在线认领申请 | US-18 / UC-18 | P2 待验证（TBC-06） | 失主 · 申请 | 预留，BR-18-1～BR-18-3 | E-01、E-06、E-07、E-08 | S02 C1；S01/S02 §3.6终态受理限制 | D06 | AC-18-1～AC-18-3 | 并行规则待定；TBC-06；X11 |
 | FR-19 按审核要求补充归属证明 | US-19 / UC-19 | P2 待验证（TBC-06） | 认领申请人 · 补证 | 预留，BR-19-1～BR-19-3 | E-07、E-08、E-09 | S02 C2/C3/C4 | D06 | AC-19-1～AC-19-3 | 期限未批；TBC-06/12；X11 |
@@ -96,3 +98,22 @@
 | [D11](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D11-notification-and-external-channel.mmd) | FR-13、FR-25、NFR-INT-01 |
 | [D12](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D12-report-and-takedown.mmd) | FR-22、FR-23、NFR-SEC-03、NFR-SEC-04 |
 | [D13](https://github.com/wwwchangjin/campus-lost-found-system/blob/394b0041f675a269db69cb3a3fdd94cd68084b76/models/sequence-diagrams/D13-lost-post-update-and-tip.mmd) | FR-13、FR-16、FR-17、NFR-PRIV-01、NFR-COMP-01 |
+
+<a id="m1-coverage"></a>
+
+## 4. M1 实现与测试索引（2027-01-01，待复核）
+
+沿用 §1 的 US、UC、AC 和 §2 的质量要求。下表按[迭代计划 §4.3](../process/iteration-plan.md)列出 M1 适用范围，测试编号来自[用例库](../testing/test-cases-v0.1.md)。实现按 [main@c82aa34](https://github.com/wwwchangjin/campus-lost-found-system/commit/c82aa34c8516e027d5e482977fe9a9bca06b1fc1) 核对。公开页面另列 [#140](https://github.com/wwwchangjin/campus-lost-found-system/pull/140) 候选代码。实际执行证据和未通过项见[M1 验收记录](../testing/m1-acceptance.md)。
+
+| 需求与故事 Issue | 实现 PR 和代码入口 | 验收与测试 | 核对边界 |
+| --- | --- | --- | --- |
+| FR-01 · #19 | [#113](https://github.com/wwwchangjin/campus-lost-found-system/pull/113) · [Publish.vue](../../frontend/src/Publish.vue)、[LostPosts](../../backend/src/main/java/edu/campus/lostfound/posts/LostPosts.java) | M1-T01 · TC-01-01～03、E2E-M1-03 | 必填、遮蔽、真实写入与重启复查 |
+| FR-04 · #22 | [#114](https://github.com/wwwchangjin/campus-lost-found-system/pull/114)、[#141](https://github.com/wwwchangjin/campus-lost-found-system/pull/141) · [FoundPosts](../../backend/src/main/java/edu/campus/lostfound/posts/FoundPosts.java)、[FoundAutoPublishTest](../../backend/src/test/java/edu/campus/lostfound/FoundAutoPublishTest.java) | M1-T01、M1-T05 · TC-04-01～02、E2E-M1-03 | 文字按开关公开，带图整帖不公开。演示设置不裁决 TBC-11 |
+| FR-02 · #20 | [#104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104)、[#128](https://github.com/wwwchangjin/campus-lost-found-system/pull/128) · [PublicItems](../../backend/src/main/java/edu/campus/lostfound/posts/PublicItems.java)、[PublicSearch](../../backend/src/main/java/edu/campus/lostfound/posts/PublicSearch.java)，#140 的 PublicItems.vue | M1-T02 · TC-02-01～03、IT-SEARCH-01、E2E-M1-02 | 空结果、下架过滤、稳定分页和真实页面待交叉复测 |
+| FR-03、FR-09 · #21、#27 | [#138](https://github.com/wwwchangjin/campus-lost-found-system/pull/138) · 操作 5 详情配图，#140 的 [ItemDetail.vue](https://github.com/wwwchangjin/campus-lost-found-system/blob/2338f596218e680549dba18a49c969e64701188d/frontend/src/ItemDetail.vue)、[Guidance.vue](https://github.com/wwwchangjin/campus-lost-found-system/blob/2338f596218e680549dba18a49c969e64701188d/frontend/src/Guidance.vue) | M1-T03 · TC-03-01～05、TC-09-01～02、IT-SEARCH-02 | M1 只核对未接收及公开指引。静态说明未验证操作 7，实际入库数据在 M2 复验 |
+| FR-16 · #34 | [#115](https://github.com/wwwchangjin/campus-lost-found-system/pull/115) · [Maintain.vue](../../frontend/src/Maintain.vue)、[LostMaintenance](../../backend/src/main/java/edu/campus/lostfound/posts/LostMaintenance.java) | M1-T04 · TC-16-01～03、IT-CONTRACT-01、E2E-M1-03 | [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) 补录本人列表和状态转换。非本人、旧版本、重开均拒绝 |
+| FR-23 · #41 | [#125](https://github.com/wwwchangjin/campus-lost-found-system/pull/125)、[#127](https://github.com/wwwchangjin/campus-lost-found-system/pull/127) · [Security](../../backend/src/main/java/edu/campus/lostfound/identity/Security.java)、Principal | M1-T04、M1-T05 · TC-23-01～06、IT-PERM-01、E2E-M1-01 | NFR-SEC-03。核对会话、撤权及对象归属，未启用角色路径单列 |
+| FR-12 · #30 | #128 · [FileController](../../backend/src/main/java/edu/campus/lostfound/identity/FileController.java)、PostImages、PostRules | M1-T05 · TC-12-01～04、IT-SEARCH-02、NFR-TC-03/04/07 | NFR-SEC-01/02、NFR-PRIV-01。核对公开字段及受限图。私有材料完整流程转 M2 验证 |
+| FR-24 · #42 | #104、#140 · PublicSearch、ApplicationTest.measuredSearchOnThousandPosts、公开页面 | M1-T06 · TC-24-01～04、NFR-TC-01/02/08/11 | NFR-PERF-01/02、NFR-USE-01、NFR-COMP-01。权限用例 NFR-TC-05 由 T04 复用。性能阈值仍为拟议 |
+
+**反查入口**　[ApplicationTest](../../backend/src/test/java/edu/campus/lostfound/ApplicationTest.java) 覆盖检索、版本、撤权、事务、配图与性能。[posts.spec.ts](../../frontend/e2e/posts.spec.ts) 覆盖发布、移图及本人维护，#140 的 [public-items.spec.ts](https://github.com/wwwchangjin/campus-lost-found-system/blob/2338f596218e680549dba18a49c969e64701188d/frontend/e2e/public-items.spec.ts) 使用模拟响应，需补真实联调。NFR-MAINT-01 由 UT-DB-01、IT-CONTRACT-01 和 CI 记录验证。FR-17 仍依赖范围批准，不因共用 E2E-M1-03 自动纳入。

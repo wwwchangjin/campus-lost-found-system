@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档编号 | IP-CLF-2026 |
-| 版本 | v0.2（执行跟踪稿，待复核） |
+| 版本 | v0.3（执行跟踪稿，待复核） |
 | 编制日期 | 2026-12-22 |
 | 编制人 | 王长今 |
 | 项目成员 | 王长今、徐千顺、宋新悦、孟圣雨 |
@@ -16,7 +16,7 @@
 计划依据：
 
 - [需求分析规约](../requirements/requirements-analysis-specification.md)、[SRS v3.0](../requirements/srs-v3.0.md)及[需求追溯矩阵 v1](../requirements/traceability-matrix-v1.md)；
-- [概要设计规约](../design/overview-design-specification.md)、[架构设计](../design/architecture-design.md)、[ER 设计](../design/er-design.md)、[API 契约 v1.2](../design/api-design.md)、[OpenAPI](../design/api/README.md)及 [ADR-0001](../design/adr/0001-modular-monolith.md)；
+- [概要设计规约](../design/overview-design-specification.md)、[架构设计](../design/architecture-design.md)、[ER 设计](../design/er-design.md)、[API 契约 v1.3 候选稿](../design/api-design.md)、[OpenAPI](../design/api/README.md)及 [ADR-0001](../design/adr/0001-modular-monolith.md)；
 - [模型一致性记录](../reviews/model-consistency.md)及[需求变更管理流程](change-management.md)；
 - 第14周《第06课—教师与学生的对话》第3页：第一个里程碑应在一到两周内产出可运行的功能切片，并明确验收方式。
 
@@ -58,23 +58,24 @@
 
 | GitHub 里程碑 | 首要验收目标 | 核对入口 |
 | --- | --- | --- |
-| [M1 信息发布与检索](https://github.com/wwwchangjin/campus-lost-found-system/milestone/1) | 第 7 天从发帖走到检索、查看及本人维护 | §4.3 的 M1-T01～06。先核对 #87、#103 能否在同一基线上运行 |
+| [M1 信息发布与检索](https://github.com/wwwchangjin/campus-lost-found-system/milestone/1) | 第 7 天从发帖走到检索、查看及本人维护 | §4.3 的 M1-T01～06。核对[主线证据及公开页面联调](../testing/m1-acceptance.md) |
 | [M2 暂存与归属核验](https://github.com/wwwchangjin/campus-lost-found-system/milestone/2) | 第 14 天演示接收、核验、唯一交付及失败回滚 | §5.2 的 M2-T01～07。#91 记录交付前置条件与未决项 |
 | [M3 异常处理与系统集成](https://github.com/wwwchangjin/campus-lost-found-system/milestone/3) | 第 14 天前选定可独立演示的范围，第 17 天验收 | §6。#40 只跟踪治理范围评审。须取得业务确认再实施，未批准的 P2 保留在候选清单 |
 
 **任务交接**
 
-本次复核以 [主线 8caa101](https://github.com/wwwchangjin/campus-lost-found-system/commit/8caa1015b933a3f8baab1b8e7eb7f8c20f92cb8e) 为准。身份会话和私有材料的主线接入仍在评审，实际合入后再登记对应的主线提交号。
+2027-01-01 复核 [main@c82aa34](https://github.com/wwwchangjin/campus-lost-found-system/commit/c82aa34c8516e027d5e482977fe9a9bca06b1fc1) 与 [#140@2338f59](https://github.com/wwwchangjin/campus-lost-found-system/pull/140)。[主线 CI](https://github.com/wwwchangjin/campus-lost-found-system/actions/runs/53131689804) 已通过。M1 尚待公开页面集成、独立验收和发布。以下为提交快照，后续进展以对应 PR 的实际目标和提交为准。
 
 | 工作 | 负责人及依据 | 进展与下一步 |
 | --- | --- | --- |
-| 设计整合与计划 | 王长今 · [#72](https://github.com/wwwchangjin/campus-lost-found-system/issues/72)、[#105](https://github.com/wwwchangjin/campus-lost-found-system/issues/105) | #76 已入主线。概要设计签字凭证仍由 #72 跟踪，构件联审及部署图核对转入 #105 |
-| M1-01 身份与工程 | 徐千顺 · #85、#86、[#87](https://github.com/wwwchangjin/campus-lost-found-system/issues/87) | #88、#89 已入主线，[工程 CI 已通过](https://github.com/wwwchangjin/campus-lost-found-system/actions/runs/52716136958)。[#90](https://github.com/wwwchangjin/campus-lost-found-system/pull/90) 合入 `feature/86-engineering`。跟踪 [#125](https://github.com/wwwchangjin/campus-lost-found-system/pull/125) 进入主线后再验证会话和权限 |
-| M1-02 发布及本人维护 | 王长今 · [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) | 复用 #19、#22、#34。[寻物发布](https://github.com/wwwchangjin/campus-lost-found-system/pull/113)、[拾物发布](https://github.com/wwwchangjin/campus-lost-found-system/pull/114)、[本人维护](https://github.com/wwwchangjin/campus-lost-found-system/pull/115) 分别评审，联调前核对 #87 的会话和 #103 的迁移 |
-| M1-03 数据与检索 | 宋新悦 · [#103](https://github.com/wwwchangjin/campus-lost-found-system/issues/103)、[#104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104) | #103 由宋新悦提交，核查时尚未填受理人。#104 以登录分支为基线，合入主线前核对目标分支、空库迁移与本人版本字段 |
-| M1-04 页面、M1-05 验收 | 孟圣雨 · [#108](https://github.com/wwwchangjin/campus-lost-found-system/issues/108)、[#107](https://github.com/wwwchangjin/campus-lost-found-system/issues/107) | #108 跟踪分类检索和列表、详情页面，待 #103 与 #106 就绪后联调。#107 跟踪测试计划、用例库及需求编号映射。按 T02、T03、T05、T06 交叉验收，页面实现由非作者复核 |
+| 设计整合与计划 | 王长今 · [#72](https://github.com/wwwchangjin/campus-lost-found-system/issues/72)、[#105](https://github.com/wwwchangjin/campus-lost-found-system/issues/105) | #76、#109、#139 已入主线。#105 补登记教师签署日期及凭证位置，概要设计凭证另由 #72 跟踪 |
+| M1-01 身份与工程 | 徐千顺 · #85、#86、[#87](https://github.com/wwwchangjin/campus-lost-found-system/issues/87) | [#125](https://github.com/wwwchangjin/campus-lost-found-system/pull/125)、[#127](https://github.com/wwwchangjin/campus-lost-found-system/pull/127) 已入主线，#134 已补 CI。联合复验现有会话撤权、匿名访问及审计回滚 |
+| M1-02 发布及本人维护 | 王长今 · [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) | #113、#114、#115 及 [#141](https://github.com/wwwchangjin/campus-lost-found-system/pull/141) 经 [#128](https://github.com/wwwchangjin/campus-lost-found-system/pull/128) 入主线，覆盖 #19、#22、#34。补录本人列表和状态约束，待与公开页面复验 |
+| M1-03 数据与检索 | 宋新悦 · [#103](https://github.com/wwwchangjin/campus-lost-found-system/issues/103)、[#104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104) | #104 经 #128 入主线。[#138](https://github.com/wwwchangjin/campus-lost-found-system/pull/138) 已补详情图片契约。复核空库迁移、重启持久化、稳定分页、图片顺序及本人版本隔离 |
+| M1-04 公开页面 | 孟圣雨 · [#108](https://github.com/wwwchangjin/campus-lost-found-system/issues/108) | [#140](https://github.com/wwwchangjin/campus-lost-found-system/pull/140) 原分支检查通过，与 #128 合入后的主线有冲突。合并导航、路由、样式，核对配图及登录守卫，接真实后端并重新提交非作者评审 |
+| M1-05 联合验收 | 孟圣雨组织，全员参与 · [#107](https://github.com/wwwchangjin/campus-lost-found-system/issues/107) | #112 已交付测试计划和用例库。按[验收记录](../testing/m1-acceptance.md)回填 T01～06，王长今核对覆盖，徐千顺、宋新悦交叉复核，验收后再发布 |
 | M2-04 交付 | 徐千顺 · #91、#93、#95 | [#97](https://github.com/wwwchangjin/campus-lost-found-system/pull/97) 已合入联审建议。#99、#100 跟踪实现和恢复，X06、X08 及 HLD-02/03 仍需裁决 |
-| M2-05 私有材料 | 徐千顺 · #92、#94、#96 | [#98](https://github.com/wwwchangjin/campus-lost-found-system/pull/98) 合入 `feature/87-identity`。由 [#126](https://github.com/wwwchangjin/campus-lost-found-system/pull/126) 跟踪主线接入。#101、#102 分别跟踪逐次授权和成对恢复 |
+| M2-05 私有材料 | 徐千顺 · #92、#94、#96 | [#126](https://github.com/wwwchangjin/campus-lost-found-system/pull/126) 已入主线，#128 统一文件授权入口。M2 继续跟踪逐次授权与成对恢复演练 |
 
 一个故事跨两轮时，只在首次验收的里程碑挂载一次。#21 和 #30 在 M1 核对公开状态与字段隔离，M2 通过 M2-T02、T06 复验实际接收数据和私有材料。#35 仅在 FR-17 获准且具备资源后排期。故事负责人、开发任务受理人和独立验收人分别核对，保留原故事的责任记录。
 
@@ -85,7 +86,7 @@
 | 需求与概要设计收尾 | 王长今 | 登记实际评审、签字及遗留问题；确定 M1 纳入范围和验收口径 |
 | 构件级详细设计、工程骨架 | 徐千顺 | 明确模块职责、输入输出、内部协作接口；锁定 Java/Vue、数据库、对象存储及框架依赖版本 |
 | 数据库详细设计与迁移方案 | 宋新悦 | 确认 ER 约束、字段、状态枚举和 Flyway 迁移顺序；与 API 对照 |
-| API 正式契约与测试计划 | 孟圣雨 | 明确请求、响应、权限和错误码；OpenAPI YAML/JSON 已随 #81 更新到 v1.2，核对剩余跨文档差异及评审签字；编写首批验收用例 |
+| API 正式契约与测试计划 | 孟圣雨 | #81 交付 v1.2，#112 已交付首批用例。复核 v1.3 候选稿的操作 48 和操作 9，补充真实接口比对结果 |
 | 外部身份源与权限确认 | 王长今（协调）、徐千顺（技术） | 确认 IF-01 是否获授权；未获授权不得使用真实身份数据或自动降级，获批演示认证须独立校验 |
 | CI 与协作环境 | 徐千顺、孟圣雨 | 统一启动方式、测试数据、分支保护及自动构建测试；各成员可按 README 启动 |
 
@@ -229,7 +230,7 @@ FR-17 若被正式纳入 M1，附加 AC-17-1～2 验收线索提交、授权可�
 
 | 风险 | 对应阶段 | 处理方式 | 责任人（建议） |
 | --- | --- | --- | --- |
-| 概要设计未签署、API v1.2 仍有待联审的跨文档差异 | 开工前及各迭代 | 按 HLD/TBC 清单联审；正式签字留档；优先解决当前切片阻塞 | 王长今协调，全员评审 |
+| 概要设计签署凭证及 API 补充契约待核对 | 开工前及各迭代 | 按 HLD/TBC 清单联审；正式签字留档；优先解决当前切片阻塞 | 王长今协调，全员评审 |
 | 框架/数据库版本、迁移或存储兼容性问题 | M1 | 统一 HLD-01 与依赖版本，验证最小真实数据库读写及 CI；锁定启动环境 | 徐千顺、宋新悦 |
 | 校园身份或外部通知服务未授权 | M1～M3 | 先验证授权与适配方案；拒绝不安全降级，无法真实联调时及早确认教师认可的替代 | 王长今、徐千顺 |
 | 现场核验结构和交付幂等边界不一致 | M2 | 先裁决 X06/X08、HLD-02/03/04，再实现；针对并发、宕机、回滚建立独立测试 | 徐千顺、宋新悦、孟圣雨 |
@@ -251,3 +252,4 @@ FR-17 若被正式纳入 M1，附加 AC-17-1～2 验收线索提交、授权可�
 | --- | --- | --- | --- |
 | v0.1 | 2026-12-22 | 确立三个增量、任务分工、验收与风险；按两周半开发周期明确日程、并行开发、范围冻结及缓冲 | 团队评审通过，待课堂评审 |
 | v0.2 | 2026-12-30 | 按 #72 核对三个里程碑及任务分工，区分主线、分支和联审状态，更新 API v1.2 依据 | 本次修订待非作者复核，课堂签字待登记 |
+| v0.3 | 2027-01-01 | 同步 #128 合入、#140 依赖和 M1 验收证据，沿用原相对日程 | 进度更新待复核，未宣告 M1 通过 |

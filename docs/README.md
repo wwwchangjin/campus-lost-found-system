@@ -49,7 +49,7 @@ docs/
 | [M1-01 身份与权限构件设计](design/m1-identity.md) | 认证、授权、审计及协作边界 |
 | [M1-02 发布与本人维护联调清单](design/m1-posts.md) | 寻物、拾物、本人维护的输入、异常和验收场景 |
 | [ADR-0001](design/adr/0001-modular-monolith.md) | 模块化单体的架构决策记录 |
-| [API 正式契约 v1.2](design/api-design.md)、[OpenAPI YAML/JSON](design/api/README.md) | 47 个操作，已入库、待评审签字 |
+| [API 契约 v1.3 候选稿](design/api-design.md)、[OpenAPI YAML/JSON](design/api/README.md) | 48 个操作，补录本人寻物列表及状态约束，待复核 |
 | [数据库设计](design/er-design.md) | ER、表结构、主外键和约束草稿 |
 | [全系统数据库详细设计](design/database-detailed-design.md) | 25 表数据字典、事务与索引、迁移依赖及验收证据 |
 
@@ -61,7 +61,7 @@ docs/
 |---|---|
 | [模型一致性检查](reviews/model-consistency.md) | 当前待裁决冲突及覆盖边界 |
 | [M2-04 现场交付契约联审建议](design/handover-contract.md) | #91 决策表、合成场景与待裁决事项，非正式放行依据 |
-| [迭代计划 v0.2](process/iteration-plan.md) | 三个里程碑、任务与 PR 进展、团队分工及验收 |
+| [迭代计划 v0.3](process/iteration-plan.md) | 三个里程碑、任务与 PR 进展、团队分工及验收 |
 | [需求变更管理](process/change-management.md) | 正式需求变更的 Issue、PR、评审与验证流程 |
 | [建模约定](process/uml-modeling-conventions.md) | 跨图命名、编号及规则 |
 | [AI 使用台账](process/ai-usage-log.md) | 使用与人工复核记录，历史操作路径保留原样 |
@@ -71,6 +71,7 @@ docs/
 
 | 文档 | 用途 |
 |---|---|
+| [M1 验收记录](testing/m1-acceptance.md) | 主线 CI 证据、演示与复测步骤、联合验收回填及发布条件 |
 | [测试计划 v0.1](testing/test-plan.md) | 单元/集成/验收测试的范围、方法、环境、通过标准与里程碑安排 |
 | [测试用例库 v0.1](testing/test-cases-v0.1.md) | M1 AC 级详细用例、M2/M3 用例编号与全量 AC 索引、技术/NFR 用例、需求编号关联 |
 
