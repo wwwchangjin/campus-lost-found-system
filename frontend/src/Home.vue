@@ -11,14 +11,9 @@ const session = useSession()
       <h2>当前权限</h2>
       <span v-for="role in session.user.roles" :key="role" class="pill">{{ labels[role] }}</span>
       <p>{{ session.user.authMode === 'PASSWORD' ? '本地开发账户 · 仅使用合成数据' : '校园身份认证' }}</p>
-      <div class="links">
-        <RouterLink to="/items">公开检索 →</RouterLink>
-        <RouterLink to="/guidance">证明指引 →</RouterLink>
-        <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/lost">发布寻物 →</RouterLink>
-        <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/found">登记拾物 →</RouterLink>
-        <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/mine">我的寻物 →</RouterLink>
-        <RouterLink v-if="session.admin" to="/admin/users">管理用户角色 →</RouterLink>
-        <RouterLink v-if="session.admin" to="/admin/audit">查看审计记录 →</RouterLink>
+      <div v-if="session.admin" class="links">
+        <RouterLink to="/admin/users">管理用户角色 →</RouterLink>
+        <RouterLink to="/admin/audit">查看审计记录 →</RouterLink>
       </div>
     </div>
   </section>
