@@ -2,10 +2,10 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 版本与状态 | v0.1，2026-12-30，整合评审稿 |
+| 版本与状态 | v0.1，2026-12-30，小组评审通过 |
 | 整合负责人 | 王长今 · [任务 #105](https://github.com/wwwchangjin/campus-lost-found-system/issues/105) |
 | 评审范围 | 身份与权限、现场交付两个核心构件，以及发布、查询和证明材料的协作接口 |
-| 评审结论 | 待组内联审，正式签字待登记 |
+| 评审结论 | 小组评审通过，项目负责人已署名确认，教师已签字（见 §4.1） |
 
 ## 1. 阅读与核对方法
 
@@ -60,4 +60,15 @@
 | 数据与事务 | 宋新悦 | 对照[数据库核对记录](database-alignment.md)，核实正式迁移、唯一约束和回滚证据 |
 | 契约和测试 | 孟圣雨 | 对照[迭代验收场景](../process/iteration-plan.md)，补测试计划、用例编号及独立验收记录 |
 
-整合稿形成后，由非作者在 PR 上记录检查范围、问题与处理结论。正式评审时在 [#105](https://github.com/wwwchangjin/campus-lost-found-system/issues/105) 留存日期、评审版本或提交号、参与人、决定、遗留项负责人及签字凭证，再回填到本节。当前尚未登记正式评审结果，表中场景均为验收设计。
+### 4.1 评审与签字记录
+
+| 项目 | 记录 |
+| --- | --- |
+| 评审版本 | 详细设计规约 v0.1（[f67e5f6](https://github.com/wwwchangjin/campus-lost-found-system/blob/f67e5f6be8e9eefc80a58bb4d333370f9ca9c092/docs/design/detailed-design-specification.md)） |
+| 评审结论 | 小组已审核通过，同意按已明确的设计开展开发与测试。 |
+| 项目负责人签字（文字署名） | **王长今** |
+| 项目负责人签署日期 | 2026-12-31 |
+| 教师签字 | 已签字（据项目负责人王长今确认）。教师签署日期及凭证归档位置尚未登记。 |
+| 评审记录 | [PR #110](https://github.com/wwwchangjin/campus-lost-found-system/pull/110) 已复核跨点操作与线索配图的拒绝响应，并补充构件及部署设计引用。关联 [任务 #105](https://github.com/wwwchangjin/campus-lost-found-system/issues/105)。 |
+
+第 3 节的 X06、X08、HLD-02/03 仍由徐千顺牵头在 [#91](https://github.com/wwwchangjin/campus-lost-found-system/issues/91) 跟踪。
