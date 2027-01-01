@@ -2660,12 +2660,13 @@
           "description": "公开描述"
         "privateFeatures":
           "type": "string"
-          "description": "非公开独有特征"
+          "description": "非公开独有特征，不填写证件号码、完整学号、联系方式或口令。不得在公开描述或地点重复此内容。"
         "images":
           "type": "array"
           "items":
             "type": "string"
             "description": "PUBLIC_IMAGE 的 fileId"
+          "description": "只接受本人的有效且未关联的 PUBLIC_IMAGE。M1 带图时整条暂不公开。"
       "required":
         - "category"
         - "foundAt"
@@ -2677,14 +2678,31 @@
       "properties":
         "id":
           "type": "string"
-        "status":
-          "$ref": "#/components/schemas/PublicationStatus"
-        "publicPreview":
-          "$ref": "#/components/schemas/PublicItemSummary"
       "required":
         - "id"
         - "status"
         - "publicPreview"
+      "oneOf":
+        - "type": "object"
+          "properties":
+            "status":
+              "type": "string"
+              "enum":
+                - "PUBLISHED"
+            "publicPreview":
+              "$ref": "#/components/schemas/PublicItemSummary"
+        - "type": "object"
+          "properties":
+            "status":
+              "type": "string"
+              "enum":
+                - "PENDING_VERIFY"
+            "publicPreview":
+              "type": "object"
+              "nullable": true
+              "enum":
+                - null
+      "description": "通过校验且启用自动公开的无图登记返回公开预览。其他成功登记的 publicPreview 必须为 null，不代表实物已接收。"
     "ReceiptDetail":
       "type": "object"
       "properties":

@@ -17,10 +17,14 @@ final class PostRules {
     static void publicText(String field, String text, String label, int max) {
         if (text == null || text.isBlank()) throw invalid(field, label + "必填");
         if (text.length() > max || text.indexOf(0) >= 0) throw invalid(field, label + "长度或格式不符");
+        rejectSensitive(field, text, label);
+    }
+
+    static void rejectSensitive(String field, String text, String label) {
         String compact = Normalizer.normalize(text, Normalizer.Form.NFKC)
                 .replaceAll("[\\s\\p{Z}\\p{Cf}\\p{Pd}()·.]+", "");
         if (SENSITIVE.matcher(compact).find()) {
-            throw new PostError(422, "SENSITIVE_CONTENT", field, "请遮蔽" + label + "中的证件号、联系方式或口令");
+            throw new PostError(422, "SENSITIVE_CONTENT", field, "请删除或遮蔽" + label + "中的长数字、联系方式或口令");
         }
     }
 

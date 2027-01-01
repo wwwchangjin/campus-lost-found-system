@@ -29,7 +29,7 @@ class FoundPosts {
                 .replaceAll("[\\p{Z}\\p{Cf}\\p{P}\\s]+", "");
     }
 
-    // AC-04-1: a partial match needs review even when the entire private field is not copied.
+    // Match individual marks and copied phrases even when punctuation differs.
     private static boolean overlaps(String features, String visible) {
         for (String part : features.split("[、，,。；;！!？?：:/|\\r\\n]+")) {
             String token = compact(part);
@@ -54,14 +54,19 @@ class FoundPosts {
         if (features.length() > 1000 || features.indexOf(0) >= 0) {
             throw PostRules.invalid("privateFeatures", "独有特征长度或格式不符");
         }
-        String visible = compact(input.foundLocation() + input.publicDescription());
-        String privateText = compact(features);
-        if (!privateText.isEmpty() && visible.contains(privateText)) {
-            throw new PostError(422, "SENSITIVE_CONTENT", "publicDescription", "请从公开内容中移除独有特征");
+        PostRules.rejectSensitive("privateFeatures", features, "独有特征");
+        PostRules.rejectSensitive("publicDescription", input.foundLocation() + input.publicDescription(),
+                "发现地点或公开描述");
+        String location = compact(input.foundLocation());
+        String description = compact(input.publicDescription());
+        // Check both fields together too: a mark can straddle their boundary.
+        if (overlaps(features, location + description)) {
+            String field = overlaps(features, location) ? "foundLocation" : "publicDescription";
+            throw new PostError(422, "SENSITIVE_CONTENT", field,
+                    "发现地点或公开描述可能包含独有特征，请移除后再提交");
         }
-        // TBC-11 is unresolved. A photo needs independent review even when text publication is enabled.
-        boolean publish = autoPublish && (input.images() == null || input.images().isEmpty())
-                && !overlaps(features, visible);
+        // An uploader's confirmation cannot establish that the photo is safe to publish.
+        boolean publish = autoPublish && (input.images() == null || input.images().isEmpty());
         String state = publish ? "PUBLISHED" : "PENDING_VERIFY";
         publication.reserve(user.userId());
         var id = publication.db().sql("""
