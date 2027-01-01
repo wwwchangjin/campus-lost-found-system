@@ -93,9 +93,9 @@
 |---|---|
 | 调研资料 | [调研计划](docs/research/research-plan.md)、[调研报告](docs/research/research-report.md)、[竞品分析](docs/research/competitive-analysis.md)与访谈原始记录 |
 | 当前需求 | [需求分析规约](docs/requirements/requirements-analysis-specification.md)、[SRS v3.0](docs/requirements/srs-v3.0.md)、[追溯矩阵 v1](docs/requirements/traceability-matrix-v1.md) |
-| 设计文档 | [概要设计规约（整合评审稿）](docs/design/overview-design-specification.md)、[设计输入](docs/design/design-input-v0.1.md)、[架构设计](docs/design/architecture-design.md)、[API v1.2](docs/design/api-design.md)、[OpenAPI](docs/design/api/README.md)、[数据库设计](docs/design/er-design.md)与 ADR |
+| 设计文档 | [概要设计规约（整合评审稿）](docs/design/overview-design-specification.md)、[设计输入](docs/design/design-input-v0.1.md)、[架构设计](docs/design/architecture-design.md)、[API v1.3 候选稿](docs/design/api-design.md)、[OpenAPI](docs/design/api/README.md)、[数据库设计](docs/design/er-design.md)与 ADR |
 | 模型图源 | [模型导航](models/README.md)：类图、CRC 卡、活动图、状态图、顺序图、系统架构图、ER 图 |
-| 评审与流程 | [模型一致性](docs/reviews/model-consistency.md)、[需求变更流程](docs/process/change-management.md)、[建模约定](docs/process/uml-modeling-conventions.md)、[AI 台账](docs/process/ai-usage-log.md)、[迭代计划 v0.2](docs/process/iteration-plan.md) |
+| 评审与流程 | [模型一致性](docs/reviews/model-consistency.md)、[需求变更流程](docs/process/change-management.md)、[建模约定](docs/process/uml-modeling-conventions.md)、[AI 台账](docs/process/ai-usage-log.md)、[迭代计划 v0.3](docs/process/iteration-plan.md) |
 | 历史资料 | [固定 Git 历史入口](docs/archive/README.md)，旧副本不与当前工作文件并列维护 |
 
 版本号与评审状态以各文档原文为准；课程个人作业位于 `homework/`。
@@ -113,7 +113,7 @@
 6. 软件测试与质量验证
 7. 系统集成、验收与项目总结
 
-具体里程碑、分工和验收见 [迭代计划 v0.2](docs/process/iteration-plan.md)。实际进度以课程教学安排和团队执行情况为准。
+[M1 验收记录](docs/testing/m1-acceptance.md)汇总主线测试证据和待复测项。具体里程碑、分工和验收见 [迭代计划 v0.3](docs/process/iteration-plan.md)。实际进度以课程教学安排和团队执行情况为准。
 
 ---
 
