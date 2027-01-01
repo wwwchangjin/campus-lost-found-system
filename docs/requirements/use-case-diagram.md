@@ -8,6 +8,6 @@
 - 紫色椭圆标记非功能用例（UC-12、UC-23、UC-24）。
 - 琥珀色椭圆标记仍需验证或确认的 P2 用例。
 
-用例名称、编号和流程以[《用例场景描述 v0.2》](https://github.com/wwwchangjin/campus-lost-found-system/blob/bc86d5db7bec95d205032d50fb9a7cfda77bd953/docs/use-cases.md)为依据。
+用例名称、编号和流程以[《用例场景描述 v0.2》](use-cases.md)为依据。
 
 [下载可编辑的 PowerPoint 图源](use-case-diagram.pptx) · [查看 SVG 原图](use-case-diagram.svg)
