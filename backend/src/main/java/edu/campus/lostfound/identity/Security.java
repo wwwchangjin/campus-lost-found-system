@@ -68,6 +68,7 @@ class Security {
                 .requestMatchers(HttpMethod.POST, "/api/v1/files").hasAnyRole("R2", "R3", "R4")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/files/{id}").hasAnyRole("R2", "R3", "R4")
                 .requestMatchers(HttpMethod.GET, "/api/v1/files/{id}/content").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/claims/{id}/evidences").hasAnyRole("R3", "R4")
                 .requestMatchers("/api/v1/admin/**").hasRole("R4")
                 .anyRequest().denyAll())
             .exceptionHandling(c -> c
