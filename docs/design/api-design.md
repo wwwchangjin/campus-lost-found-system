@@ -375,9 +375,19 @@
 
 #### POST /found-posts（#12，R2；R3 按 TBC-02）
 
-请求体：`{ category, foundAt, foundLocation, publicDescription, privateFeatures?, images? }`。
-成功 `201 { id, status: "PUBLISHED", publicPreview }`；`422 SENSITIVE_CONTENT`（公开描述含敏感串）；`429`。
-**发布不创建** `CustodyRecord`（FR-04 ↔ FR-07 各自推进）。
+<a id="found-policy-m1"></a>
+
+M1 演示方案（#22、#106，FR-04、FR-12）。请求体 `{ category, foundAt, foundLocation, publicDescription, privateFeatures?, images? }`。仅 R2 可提交，禁止客户端指定公开状态。公开前先检查地点与描述，独有特征也不得包含禁止收集的内容。
+
+| 提交条件 | 响应及访客可见范围 |
+| --- | --- |
+| 敏感信息或疑似泄露独有特征 | 422 `SENSITIVE_CONTENT`，提示修改字段，不返回原文，不创建帖子 |
+| 无图且自动公开开启，校验通过 | 201，`data.status=PUBLISHED`，`data.publicPreview` 为白名单预览；访客可检索与查看详情 |
+| 保留图片或关闭自动公开，校验通过 | 201，`data.status=PENDING_VERIFY`，`data.publicPreview=null`；不进入公开检索，访客访问详情和图片均为 404 |
+
+两种成功结果均返回 `data.id`。未登录 401，无 R2 权限 403，字段错误 422，文件已关联 409，超过寻物与拾物合计 10 条/24 小时返回 429。公开开关只影响新登记。登记不创建 `CustodyRecord`，未接收时 `custody.state=NOT_RECEIVED`。人工预审与正式公开策略仍待 TBC-11。
+
+验证入口：`FoundPosts` / `PostRules` → `FoundAutoPublishTest`（M1-T01/T02/T03）、`ApplicationTest`（关闭策略和权限）、`frontend/e2e/posts.spec.ts`（移图、匿名检索及带图隔离，M1-T05）。
 
 #### GET /found-posts/{id}/receipt（#13，本人）
 
