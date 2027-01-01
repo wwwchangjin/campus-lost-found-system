@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img">
+  <title>C01    系统构件图</title>
+  <rect x="0" y="0" width="1400" height="100" fill="#122c47" stroke="#122c47" rx="0" stroke-width="1.5" />
+  <text x="46" y="50.15" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start">C01    系统构件图</text>
+  <text x="46" y="82.95" fill="#c7e7f4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">校园失物招领与暂存认领系统     /     应用接口与数据写入责任     /     API v1.2</text>
+  <rect x="50" y="162" width="320" height="134" fill="#ffffff" stroke="#a44b10" rx="9" stroke-width="1.5" />
+  <text x="67" y="190.25" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«component»    05</text>
+  <text x="67" y="222.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">信息治理</text>
+  <text x="67" y="253.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">核查、处置与恢复  ·  33–37</text>
+  <text x="67" y="279.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">保存决定和处置理由</text>
+  <rect x="327" y="178" width="23" height="30" fill="#ffffff" stroke="#a44b10" rx="0" stroke-width="1.5" />
+  <rect x="321" y="183" width="13" height="6" fill="#ffffff" stroke="#a44b10" rx="0" stroke-width="1.5" />
+  <rect x="321" y="195" width="13" height="6" fill="#ffffff" stroke="#a44b10" rx="0" stroke-width="1.5" />
+  <rect x="540" y="162" width="320" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="557" y="190.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«component»    02</text>
+  <text x="557" y="222.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">寻物、招领与查询</text>
+  <text x="557" y="253.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">发布、检索、维护  ·  4–5 / 8–13</text>
+  <text x="557" y="279.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">维护帖子、线索及配图关联</text>
+  <rect x="817" y="178" width="23" height="30" fill="#ffffff" stroke="#195499" rx="0" stroke-width="1.5" />
+  <rect x="811" y="183" width="13" height="6" fill="#ffffff" stroke="#195499" rx="0" stroke-width="1.5" />
+  <rect x="811" y="195" width="13" height="6" fill="#ffffff" stroke="#195499" rx="0" stroke-width="1.5" />
+  <rect x="1030" y="162" width="320" height="134" fill="#ffffff" stroke="#195499" rx="9" stroke-width="1.5" />
+  <text x="1047" y="190.25" fill="#195499" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«component»    04</text>
+  <text x="1047" y="222.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">证明材料与文件</text>
+  <text x="1047" y="253.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">上传、读取、撤回  ·  45–47</text>
+  <text x="1047" y="279.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">文件元数据、私桶代理与校验</text>
+  <rect x="1307" y="178" width="23" height="30" fill="#ffffff" stroke="#195499" rx="0" stroke-width="1.5" />
+  <rect x="1301" y="183" width="13" height="6" fill="#ffffff" stroke="#195499" rx="0" stroke-width="1.5" />
+  <rect x="1301" y="195" width="13" height="6" fill="#ffffff" stroke="#195499" rx="0" stroke-width="1.5" />
+  <rect x="50" y="506" width="320" height="134" fill="#ffffff" stroke="#a44b10" rx="9" stroke-width="1.5" />
+  <text x="67" y="534.25" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«component»    06</text>
+  <text x="67" y="566.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">通知</text>
+  <text x="67" y="597.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">偏好、收件箱  ·  30–32</text>
+  <text x="67" y="623.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">独立记录投递结果，按批准启用</text>
+  <rect x="327" y="522" width="23" height="30" fill="#ffffff" stroke="#a44b10" rx="0" stroke-width="1.5" />
+  <rect x="321" y="527" width="13" height="6" fill="#ffffff" stroke="#a44b10" rx="0" stroke-width="1.5" />
+  <rect x="321" y="539" width="13" height="6" fill="#ffffff" stroke="#a44b10" rx="0" stroke-width="1.5" />
+  <rect x="540" y="506" width="320" height="134" fill="#ffffff" stroke="#006b67" rx="9" stroke-width="1.5" />
+  <text x="557" y="534.25" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«component»    03</text>
+  <text x="557" y="566.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">暂存与现场认领</text>
+  <text x="557" y="597.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">登记、核验、交付  ·  6–7 / 14–29</text>
+  <text x="557" y="623.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">点位 41–44、库存、经手、证据</text>
+  <rect x="817" y="522" width="23" height="30" fill="#ffffff" stroke="#006b67" rx="0" stroke-width="1.5" />
+  <rect x="811" y="527" width="13" height="6" fill="#ffffff" stroke="#006b67" rx="0" stroke-width="1.5" />
+  <rect x="811" y="539" width="13" height="6" fill="#ffffff" stroke="#006b67" rx="0" stroke-width="1.5" />
+  <rect x="1030" y="506" width="320" height="134" fill="#ffffff" stroke="#006b67" rx="9" stroke-width="1.5" />
+  <text x="1047" y="534.25" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" text-anchor="start">«component»    01</text>
+  <text x="1047" y="566.7" fill="#122c47" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start">账户、授权与审计</text>
+  <text x="1047" y="597.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">会话与管理  ·  1–3 / 38–40</text>
+  <text x="1047" y="623.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">当前角色、账号、审计追加</text>
+  <rect x="1307" y="522" width="23" height="30" fill="#ffffff" stroke="#006b67" rx="0" stroke-width="1.5" />
+  <rect x="1301" y="527" width="13" height="6" fill="#ffffff" stroke="#006b67" rx="0" stroke-width="1.5" />
+  <rect x="1301" y="539" width="13" height="6" fill="#ffffff" stroke="#006b67" rx="0" stroke-width="1.5" />
+  <polyline points="370,229 540,229" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="528.4096122534608,234.88752170992788 540,229 528.4096122534608,223.11247829007212" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="380.0" y="189" width="150" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="455" y="208.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">请求下架或恢复</text>
+  <polyline points="860,229 1030,229" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="1018.4096122534608,234.88752170992788 1030,229 1018.4096122534608,223.11247829007212" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="870.0" y="189" width="150" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="945" y="208.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">校验并锁定文件</text>
+  <polyline points="700,296 700,506" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="694.1124782900721,494.40961225346075 700,506 705.8875217099279,494.40961225346075" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="596.0" y="377" width="208" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="700" y="396.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">查询收件与可公开状态</text>
+  <polyline points="540,573 370,573" stroke="#a44b10" fill="none" stroke-width="2" stroke-dasharray="7 6" />
+  <polyline points="381.59038774653925,567.1124782900721 370,573 381.59038774653925,578.8875217099279" stroke="#a44b10" fill="none" stroke-width="2" />
+  <rect x="389.0" y="532" width="132" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="455" y="551.6" fill="#a44b10" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">提交后事件</text>
+  <polyline points="860,573 1030,573" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="1018.4096122534608,578.8875217099279 1030,573 1018.4096122534608,567.1124782900721" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="877.5" y="532" width="135" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="945" y="551.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">授权及审计</text>
+  <polyline points="830,506 830,348 1110,348 1110,296" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="1115.8875217099278,307.59038774653925 1110,296 1104.1124782900722,307.59038774653925" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="888.0" y="334" width="156" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="966" y="353.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">校验材料并关联</text>
+  <polyline points="1240,296 1240,506" stroke="#47647a" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <polyline points="1234.1124782900722,494.40961225346075 1240,506 1245.8875217099278,494.40961225346075" stroke="#47647a" fill="none" stroke-width="2" />
+  <rect x="1166.0" y="397" width="148" height="28" fill="#ffffff" stroke="#ffffff" rx="0" stroke-width="1.5" />
+  <text x="1240" y="416.6" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" text-anchor="middle">逐次访问审计</text>
+  <polyline points="62,701 1338,701" stroke="#e6eef5" fill="none" stroke-width="2" stroke-dasharray="none" />
+  <text x="700" y="759.3" fill="#006b67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" text-anchor="middle">公共约束   /   所有入口读取当前身份，业务构件复核对象归属与点位。仅绘制两条审计依赖。</text>
+  <text x="700" y="815.3" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">模块化单体：六个构件共享一个进程和数据库。跨模块调用使用应用接口，表写入由所属构件负责。</text>
+  <rect x="0" y="870" width="1400" height="70" fill="#eff5f9" stroke="#eff5f9" rx="0" stroke-width="1.5" />
+  <text x="46" y="910.95" fill="#47647a" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" text-anchor="start">箭头指向服务提供方，橙色虚线表示提交后调用。橙色构件含待批准范围，具体开放状态见构件设计分册。</text>
+</svg>

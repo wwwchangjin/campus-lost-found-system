@@ -1,6 +1,8 @@
 # 校园失物招领与暂存认领系统 UML 建模命名与协作约定
 
-**版本** v0.2 · 已经 sxy0616 在 [#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56) 批准后合并　　**日期** 2026-12-10
+**版本** v0.3 · [#136](https://github.com/wwwchangjin/campus-lost-found-system/issues/136) 待评审　　**日期** 2026-12-31
+
+上一版 v0.2（2026-12-10）由 sxy0616 在 [#56](https://github.com/wwwchangjin/campus-lost-found-system/pull/56) 批准后合并。
 
 本约定供 UML 类图、状态图、顺序图及 SRS 整合使用。类名沿用 SRS v3.0 第 7.1 节的 `E-01` 至 `E-17`。需求的优先级、范围和确认状态以团队评审后的 SRS 为准。[SRS v3.0 草稿](../requirements/srs-v3.0.md) · [用例场景](../requirements/use-cases.md)
 
@@ -50,7 +52,7 @@
 | 支持现场登记和现场领取 | 已发布的招领信息可尚无暂存登记，现场登记可无招领信息。现场交付经核验确认，交付记录可无认领申请。 | FR-06、FR-07、FR-11 · UC-06、UC-07、UC-11 |
 | 核验通过后确认一次有效交付 | 审核通过由 `ClaimReview` 留痕，实际交付结果由 `HandoverRecord` 留痕。确认交付后 `CustodyRecord` 进入「已领取」。再次确认时保留原交付记录。 | FR-10、FR-11 · UC-10、UC-11 |
 | 未结争议期间暂停交付 | `ClaimDispute` 跟踪待复核状态和裁定结果。状态图标注交付的守卫条件，顺序图展示有未结争议时拒绝交付的分支。 | FR-14 · UC-14 |
-| 到期物品按已确认规则处置 | 规则已确认且具备审批条件时，由授权人员处理并写入 `ItemDispositionRecord`。有未结争议或进行中的认领申请时，暂缓处置。 | FR-15 · UC-15 |
+| 到期物品按已确认规则处置 | 规则已确认后，由授权人员发起处置申请并创建 `ItemDispositionRecord`，另一名授权人员审批。有未结争议或进行中的认领申请时，暂缓处置。 | FR-15 · UC-15 |
 | 归属证据只对授权人员开放 | 顺序图里的核验步骤按角色检查访问权限。公开检索和招领详情只使用允许公开的字段。 | FR-02、FR-04、FR-10、FR-23、NFR-SEC-01 · UC-02、UC-12、UC-23 |
 | 通知按渠道记录投递结果 | 按事件、接收人、渠道分别建立 `Notification`，同一事件共用 `eventId`。外部渠道未配置或未获授权时只生成适用的站内记录。外部失败时，站内记录、阅读状态和业务结论照常保留。 | FR-13、FR-25、AC-13-2、AC-25-2 · UC-13、UC-25 |
 
@@ -65,9 +67,16 @@
 | `CustodyRecord` | `1` | `0..1` | `HandoverRecord` | 每条有效交付对应一件已登记物品，一件物品最多有一次有效交付。 |
 | `ClaimApplication` | `0..1` | `0..1` | `HandoverRecord` | 一份申请最多对应一次交付，现场核验后的交付可无申请。 |
 
+### 下架恢复与处置审批
+
+- **招领信息（S03 P5）**　下架时将原可见性 `PUBLISHED` 或 `PENDING_VERIFY` 存入 `FoundItemPost.previousStatus: PublicationStatus [0..1]`。恢复时按该值还原，缺少依据时返回 `422 RESTORE_STATE_UNKNOWN`。管理端的下架和恢复响应包含此字段，公开详情不返回。见 [API 设计](../design/api-design.md)。
+- **逾期处置（UC-15）**　按 [API 操作 28、29](../design/api-design.md) 和 [ER 表约束](../design/er-design.md)，`ItemDispositionRecord` 的 `approver` 与 `processedAt` 均标为 `[0..1]`。待审批时两者均为空，审批通过或驳回时两者均必填，审批人须与发起人不同。仅审批通过时将物品置为已处置。
+
 ### 通知属性
 
-`deliveryStatus` 表示当前渠道的投递结果，取值为待投递、成功、失败、退订。站内成功表示通知可查询，`readAt` 只在站内已读时填写。外部成功表示服务方已受理，`receiptId` 保存服务方返回的回执标识。外部渠道选型见 TBC-04。顺序图 D11 的单记录更新与这里的按渠道记录方案有差异，待跨图评审同步。
+`Notification.deliveryStatus` 使用 [API 枚举 DeliveryStatus](../design/api-design.md)，取值为 `PENDING`（待投递）、`SENT`（成功）、`FAILED`（失败）、`RETRYING`（重试中）。退订属于订阅偏好，发送及重试前须核对授权。站内成功表示通知可查询，已读时间由 `readAt` 单独记录。外部成功表示服务方已受理，`receiptId` 保存服务方返回的回执标识。外部渠道选型见 TBC-04。
+
+顺序图 D11 在同一条记录上更新各渠道结果，类图 E-14 按事件、接收人和渠道分别建记录。两种方案的差异由[模型一致性冲突表 X12](../reviews/model-consistency.md) 跟踪，记录粒度待组内裁决。
 
 ## 4. 组内确认与追溯
 
