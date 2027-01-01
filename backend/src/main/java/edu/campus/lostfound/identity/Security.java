@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -62,9 +63,19 @@ class Security {
                 }
             }, AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(c -> c
+                .requestMatchers(HttpMethod.GET, "/api/v1/lost-posts").hasRole("R2")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/lost-posts/{id}").hasRole("R2")
+                .requestMatchers(org.springframework.http.HttpMethod.GET,
+                        "/api/v1/public/items", "/api/v1/public/items/{id}").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/found-posts").hasRole("R2")
                 .requestMatchers("/api/v1/auth/login", "/api/v1/auth/me").permitAll()
                 .requestMatchers("/api/v1/auth/logout").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/files").hasAnyRole("R2", "R3", "R4")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/files/{id}").hasAnyRole("R2", "R3", "R4")
+                .requestMatchers(HttpMethod.GET, "/api/v1/files/{id}/content").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/claims/{id}/evidences").hasAnyRole("R3", "R4")
                 .requestMatchers("/api/v1/admin/**").hasRole("R4")
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/lost-posts").hasRole("R2")
                 .anyRequest().denyAll())
             .exceptionHandling(c -> c
                 .authenticationEntryPoint((req,res,e) -> reject(res, json, unauthorized()))

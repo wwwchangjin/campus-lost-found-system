@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { request } from './api'
+import { apiPath, request } from './api'
 import {
   createLatestRequestSequencer, custodyLabel, formatDateTime, isStaleState, kindLabel, pickupGuidanceAvailable,
   statusLabel, type PublicCustody, type PublicItem,
@@ -19,6 +19,10 @@ const stale = computed(() => isStaleState(custody.value.stateUpdatedAt))
 const pickupAvailable = computed(() => pickupGuidanceAvailable(custody.value.state))
 
 const requests = createLatestRequestSequencer()
+
+function imagePath(fileId: string): string {
+  return apiPath(`files/${encodeURIComponent(fileId)}/content`)
+}
 
 async function load() {
   const requestToken = requests.begin()
@@ -50,6 +54,10 @@ watch(() => route.params.id, load)
     <div v-else-if="item" class="card">
       <span class="kicker">{{ kindLabel(item.type) }} · {{ item.category }}</span>
       <h1>{{ item.summary }}</h1>
+      <div v-if="item.images?.length" class="item-images">
+        <img v-for="(fileId, index) in item.images" :key="fileId" :src="imagePath(fileId)"
+          :alt="`物品配图 ${index + 1}`" loading="lazy">
+      </div>
       <p>地点：{{ item.location || '地点未提供' }}</p>
       <p>发生时间：{{ formatDateTime(item.time) }}　更新于：{{ formatDateTime(item.updatedAt) }}</p>
       <span class="pill">{{ statusLabel(item.status) }}</span>

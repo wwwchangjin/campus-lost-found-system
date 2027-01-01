@@ -14,6 +14,9 @@ const session = useSession()
       <div class="links">
         <RouterLink to="/items">公开检索 →</RouterLink>
         <RouterLink to="/guidance">证明指引 →</RouterLink>
+        <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/lost">发布寻物 →</RouterLink>
+        <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/found">登记拾物 →</RouterLink>
+        <RouterLink v-if="session.user.roles.includes('R2')" to="/posts/mine">我的寻物 →</RouterLink>
         <RouterLink v-if="session.admin" to="/admin/users">管理用户角色 →</RouterLink>
         <RouterLink v-if="session.admin" to="/admin/audit">查看审计记录 →</RouterLink>
       </div>

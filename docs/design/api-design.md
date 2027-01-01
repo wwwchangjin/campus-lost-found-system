@@ -2,14 +2,16 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v1.2（正式接口契约，2026-12-23；按宋新悦复审修正 UserSession 必填与审核版本要求） |
-| 日期 | 2026-12-22 |
+| 文档版本 | v1.3 候选稿（OpenAPI 1.3.0-rc.1），基于 2026-12-23 的 v1.2 |
+| 日期 | 初稿 2026-12-22，本次核对 2027-01-01 |
 | 负责人 | 孟圣雨（API 接口设计） |
 | 依据 | SRS v3.0、分析规约与矩阵 v1、[设计输入](design-input-v0.1.md)、[技术选型](technical-options.md)、[架构设计](architecture-design.md)、[ER 设计](er-design.md)、`models/sequence/README.md`（D01～D13）、`docs/requirements/use-cases.md`；历史 Review：宋新悦（sxy0616，PR #65） |
 | 技术栈 | Vue 3 + TypeScript / Java 21 + Spring Boot / PostgreSQL / Spring Security（同源会话 + CSRF）/ OpenAPI 3 |
-| 状态 | **正式接口契约（待评审）**。机器可读契约：[docs/design/api/openapi.yaml](api/openapi.yaml) / [openapi.json](api/openapi.json)；逐端点的字段、必填与响应结构以 OpenAPI 为准，本文保留设计理由、统一约定与关键业务语义 |
+| 状态 | **M1 补充契约（待评审）**。机器可读契约：[docs/design/api/openapi.yaml](api/openapi.yaml) / [openapi.json](api/openapi.json)；逐端点的字段、必填与响应结构以 OpenAPI 为准，本文保留设计理由、统一约定与关键业务语义 |
 
 > **v0.2 修订说明（response to review）：** ① 证明材料改为**服务端代理、逐次鉴权与审计**（去除签名直链）；② `GET /public/storage-locations` 改为 R2+；③ 补 R3 本点维护点位权限；④ 修正争议 `MAINTAIN` 的状态/响应矛盾并移除误加的 `422 RULE_DISABLED`；⑤ 补管理员直接核查/下架入口（不伪造举报单）；⑥ 补 R3/R4 的申请列表；⑦ 补全错误码表与英文枚举约定；⑧ 补公布过滤规则、发布权限说明、补证不限次说明、角色变更审计字段。
+> **v1.3 候选稿** 依据 [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106)、[#115](https://github.com/wwwchangjin/campus-lost-found-system/pull/115) 与 [#128](https://github.com/wwwchangjin/campus-lost-found-system/pull/128) 的 `LostMaintenance`，追加操作 48，并对齐操作 9 的状态约束。沿用前 47 个编号和服务前缀。由王长今补录，待接口负责人及非作者复核，TBC-08 尚无正式结论。
+
 > **v1.0 修订说明（第15周）：** 由草稿升级为正式契约：生成 OpenAPI 3.0.3（47 个操作、145 个 Schema）与同内容 JSON；逐端点补齐请求参数/请求体、成功响应与错误响应；权限以 `x-required-roles` 与说明双重标注；非 GET 请求统一声明 `X-CSRF-TOKEN`，幂等写操作声明 `Idempotency-Key`；字段与英文枚举同 `docs/design/er-design.md`、架构设计核对。
 
 > **v1.1 修订说明（宋新悦二轮 Review 后续）：** 补 `displayName`（对应 ER `display_name`，替换原 `name`）；补 `FileStatus`/`fileStatus`、`previousStatus`（ER `previous_status`）、`StorageVerificationStatus`、`ItemTipStatus`、`FilePurpose`、`RoleCode` 枚举；`ClaimSummary`/`ClaimDetail` 暴露 `version`，审核请求可带 `version`（不一致 `409 VERSION_CONFLICT`）；ERP `file_object` 软删语义（`DELETED` 不可再取内容）写入契约；补全 §1.8 枚举表。
@@ -244,8 +246,9 @@
 | 45 | POST | `/files` | R2/R3/R4 | 通用 |
 | 46 | GET | `/files/{id}/content` | 按关联授权（公开帖子配图 R1；线索按 #11；材料 R3/R4 逐次审计） | UC-10 / FR-12 |
 | 47 | DELETE | `/files/{id}` | 本人 | 通用 |
+| 48 | GET | `/lost-posts` | R2（仅本人） | UC-16 / FR-16、FR-23 |
 
-> **端点数 47。** 管理员直接核查/下架用 #37（不依赖举报单、不伪造 `ContentReport`）；举报处置仍用 #35。R3 能维护本点点位信息，**核实只能 R4**（#44）。`/admin/**` 仅 R4。
+> **端点数 48。** 管理员直接核查/下架用 #37（不依赖举报单、不伪造 `ContentReport`）；举报处置仍用 #35。R3 能维护本点点位信息，**核实只能 R4**（#44）。`/admin/**` 仅 R4。
 
 ---
 
@@ -295,25 +298,28 @@
 
 仅已登录的寻物帖发布者本人读取该帖时返回 version，供 #9 首次编辑使用。访客、非本人和招领帖响应省略该字段。详情响应使用 Cache-Control: private, no-store，禁止共享缓存。
 
-响应 `200`：
+**详情配图**（[任务 #103](https://github.com/wwwchangjin/campus-lost-found-system/issues/103)、[实现 #104](https://github.com/wwwchangjin/campus-lost-found-system/pull/104)）：成功响应的 `data.images` 必返，元素为 `fileId`（UUID）。仅返回该帖直接关联且状态为 `ACTIVE`、用途为 `PUBLIC_IMAGE` 的文件，按 `sort_order` 升序，同序按 `image_id` 升序。无符合条件的配图时返回 `[]`。列表（#4）不返回该字段。
+
+即使父帖公开，详情也不返回线索图（`ITEM_TIP`）、证明材料、存储键或直链。读取图片内容走 #46，按当前可见性重新鉴权。
+
+响应 `200` 的 `data` 示例：
 
 ```json
 {
-  "id": "LP-…或FP-…",
+  "id": "4f4c6bd0-df90-4e17-90fe-078b5a49d03a",
   "type": "found",
   "category": "电子产品",
   "time": "2026-12-14T09:00:00+08:00",
   "location": "图书馆二楼",
-  "summary": "…公开描述…",
-  "status": "SEARCHING",
+  "summary": "拾到一副黑色耳机",
+  "status": "PUBLISHED",
   "updatedAt": "2026-12-15T09:30:00+08:00",
+  "images": [
+    "bc9e34c2-20f7-4be1-a8d6-3aee85205515",
+    "161080ac-cbc5-445c-ab3a-77c0206c54f8"
+  ],
   "custody": {
-    "state": "NOT_RECEIVED | IN_STORAGE | DISPUTED | CLAIMED | DISPOSED",
-    "stateUpdatedAt": "…",
-    "storagePoint": null,
-    "pickupLocation": null,
-    "serviceHours": null,
-    "pickupHint": null
+    "state": "NOT_RECEIVED"
   }
 }
 ```
@@ -355,12 +361,48 @@
 成功：`201 { id, status: "SEARCHING", publicPreview: {…} }`。
 错误：`422 VALIDATION_FAILED`（逐字段）；`422 SENSITIVE_CONTENT`（描述含证件号/完整学号，须先遮蔽，`errors[].field="description"`）；`429 RATE_LIMITED`（24h >10 条）；`401`。
 
+<a id="my-lost-posts"></a>
+
+#### GET /lost-posts（#48，R2 本人）
+
+“我的寻物”使用会话中的用户 ID。请求示例 `GET /api/v1/lost-posts?page=1`。只读请求沿用 Cookie 会话，不用 CSRF 令牌。即使附加他人的 `publisherId`，也只能读取本人记录。
+
+| 项目 | 规则 |
+| --- | --- |
+| 分页 | `page` 为正 int32，省略或空串取 1。每页固定 10 条，不接受自定义页长 |
+| 范围 | 先过滤本人、排除 `TAKEN_DOWN`，保留寻找中、已找回和已关闭。按 `updated_at DESC, post_id ASC` 排序后分页 |
+| 正常响应 | 200，`Cache-Control: no-store`。在统一响应的 `data` 中返回 `items` 和布尔值 `hasNext`。最多取 11 条判断下一页，最多返回 10 条。越过末页返回空数组和 false |
+| 字段 | 每条仅含 `id`（UUID）、`category`、`summary`、`status`、`updatedAt`。不返回联系方式、图片、发布者标识或编辑版本 |
+| 异常 | 页码解析失败或 int32 溢出返回 400 `BAD_REQUEST`，非正数返回 422 `VALIDATION_FAILED`。未登录 401 `AUTH_REQUIRED`，无 R2 权限 403 `FORBIDDEN`，数据依赖不可用 503 `DEPENDENCY_UNAVAILABLE` |
+
+示例仅展示 `data` 部分。
+
+```json
+{
+  "items": [
+    {"id":"00000000-0000-0000-0000-000000000011","category":"学习","summary":"蓝色笔记本","status":"FOUND","updatedAt":"2027-01-01T08:00:00Z"}
+  ],
+  "hasNext": false
+}
+```
+
+操作 48 负责选帖，操作 5 读取本人详情的 `version`，再以操作 9 保存。访客搜索仍使用操作 4，其分页及状态过滤与本接口不同。
+
 #### PATCH /lost-posts/{id}（#9，本人）
 
 请求体：`{ "description"?, "status"?, "version" }`；`status ∈ SEARCHING/FOUND/CLOSED`。
 `version` 必填，首次编辑取 #5 返回值，缺失返回 `422 VALIDATION_FAILED`。后续编辑使用最近成功更新的版本。
 
-成功 `200 { id, status, updatedAt, version }`；非本人 `403 NOT_OWNER`；已下架 `409 ALREADY_TAKEN_DOWN`；非法状态转移 `422 INVALID_TRANSITION`；重开「已关闭→寻找中」需 `confirm=true` 并留痕（TBC-08）；并发 `409 VERSION_CONFLICT`（可带最新 `version`）。
+请求至少提供描述或状态之一。成功返回 `200 { id, status, updatedAt, version }`，保留最近 5 个历史版本。失去 R2 权限返回 403 `FORBIDDEN`，非本人返回 403 `NOT_OWNER`，记录不存在返回 404 `NOT_FOUND`。以下按本人持有效会话和 CSRF 令牌说明。
+
+| 当前状态或条件 | 操作与结果 |
+| --- | --- |
+| `SEARCHING` | 可改为 `FOUND` 或 `CLOSED`。结束后退出默认检索，仍在本人列表中 |
+| `SEARCHING`、`FOUND`、`CLOSED` | 可保持原状态更新描述。描述须非空、最多 1000 字符，敏感内容返回 422 `SENSITIVE_CONTENT` |
+| `FOUND`、`CLOSED` | 禁止重开和两个结束状态互转。即使附带兼容字段 `confirm=true` 也返回 422 `INVALID_TRANSITION`。v1.2 的重开示例仅为 TBC-08 待评审方案 |
+| `TAKEN_DOWN` | 拒绝修改，409 `ALREADY_TAKEN_DOWN` |
+| 版本错误 | 负数或缺失返回 422 `VALIDATION_FAILED`，过期返回 409 `VERSION_CONFLICT`。重读详情后再编辑 |
+| 审计失败 | 503 `AUDIT_FAILED`，正文、状态、版本、历史和审计同事务回滚 |
 
 #### POST /lost-posts/{id}/tips（#10）
 
@@ -375,9 +417,19 @@
 
 #### POST /found-posts（#12，R2；R3 按 TBC-02）
 
-请求体：`{ category, foundAt, foundLocation, publicDescription, privateFeatures?, images? }`。
-成功 `201 { id, status: "PUBLISHED", publicPreview }`；`422 SENSITIVE_CONTENT`（公开描述含敏感串）；`429`。
-**发布不创建** `CustodyRecord`（FR-04 ↔ FR-07 各自推进）。
+<a id="found-policy-m1"></a>
+
+M1 演示方案（#22、#106，FR-04、FR-12）。请求体 `{ category, foundAt, foundLocation, publicDescription, privateFeatures?, images? }`。仅 R2 可提交，禁止客户端指定公开状态。公开前先检查地点与描述，独有特征也不得包含禁止收集的内容。
+
+| 提交条件 | 响应及访客可见范围 |
+| --- | --- |
+| 敏感信息或疑似泄露独有特征 | 422 `SENSITIVE_CONTENT`，提示修改字段，不返回原文，不创建帖子 |
+| 无图且自动公开开启，校验通过 | 201，`data.status=PUBLISHED`，`data.publicPreview` 为白名单预览；访客可检索与查看详情 |
+| 保留图片或关闭自动公开，校验通过 | 201，`data.status=PENDING_VERIFY`，`data.publicPreview=null`；不进入公开检索，访客访问详情和图片均为 404 |
+
+两种成功结果均返回 `data.id`。未登录 401，无 R2 权限 403，字段错误 422，文件已关联 409，超过寻物与拾物合计 10 条/24 小时返回 429。公开开关只影响新登记。登记不创建 `CustodyRecord`，未接收时 `custody.state=NOT_RECEIVED`。人工预审与正式公开策略仍待 TBC-11。
+
+验证入口：`FoundPosts` / `PostRules` → `FoundAutoPublishTest`（M1-T01/T02/T03）、`ApplicationTest`（关闭策略和权限）、`frontend/e2e/posts.spec.ts`（移图、匿名检索及带图隔离，M1-T05）。
 
 #### GET /found-posts/{id}/receipt（#13，本人）
 
@@ -675,19 +727,19 @@
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
-| [docs/design/api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.0.3 机器可读契约（47 个操作、43 条路径、148 个 Schema） | 正式契约（待评审） |
+| [docs/design/api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.0.3 机器可读契约（48 个操作、43 条路径、151 个 Schema） | 正式契约（待评审） |
 | [docs/design/api/openapi.json](api/openapi.json) | 同内容 JSON（工具链与校验使用） | 正式契约（待评审） |
 | [docs/design/api/README.md](api/README.md) | 契约查看方式、权限/错误/变更约定 | 说明 |
 
-**契约覆盖（自检结果，2026-12-22）**：
+**契约覆盖（v1.3 候选稿自检，2027-01-01）**：
 
-- 47 个操作与 §2 端点总表 47 行一一对应；operationId 唯一；
+- 48 个操作与 §2 端点总表 48 行一一对应；operationId 唯一；
 - 所有 `$ref` 可解析；路径参数均已声明；YAML 与 JSON 解析等价（自检脚本逐项比对）；
 - 安全方案：同源 Cookie（`JSESSIONID`）；所有非 GET 操作声明 `X-CSRF-TOKEN`；§1.4 所列写操作声明 `Idempotency-Key`；
 - 权限：每个操作同时给出 `x-required-roles` 与说明；公开接口显式 `security: []`，`/files/{id}/content` 允许匿名或会话（按文件用途判定）；
 - 错误：统一 `ErrorResponse`（`code`/`message`/`traceId`/`errors`），错误码清单见 §1.3；
 - 与相关文档：字段与英文枚举对齐 [ER 设计](er-design.md) 与 §1.8；模块、事务、材料代理与审计顺序对齐 [架构设计](architecture-design.md) 与 [ADR-0001](adr/0001-modular-monolith.md)；需求编号沿用 SRS/矩阵 v1。
-- 未决项（X06 现场核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/11/12）在契约中以描述、可选字段与通用错误保留，未写成硬约束。
+- 未决项（X06 现场核验关联、X08 阻塞申请集合、X12 通知记录粒度、TBC-01/02/03/04/06/08/11/12）在契约中以描述、可选字段与通用错误保留，未写成硬约束。
 
 ## 8 后续步骤
 

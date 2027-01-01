@@ -20,6 +20,7 @@ export interface PublicItem {
   updatedAt: string
   custody?: PublicCustody
   version?: number
+  images?: string[]
 }
 
 export interface SearchForm {

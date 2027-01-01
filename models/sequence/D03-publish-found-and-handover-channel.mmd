@@ -9,10 +9,26 @@ sequenceDiagram
     participant L as storage:StorageLocation
     Fd->>UI: 填写公开描述 + 独有特征（非公开）
     UI->>UI: 提示隐去证件信息与独有标记
-    UI->>S: publishFoundPost(publicDesc, privateFeatures)
-    S->>P: create(公开状态=已发布, 私有字段=受限)
-    P-->>S: foundId
-    S-->>UI: 发布成功
+    opt 选择了图片
+        UI-->>Fd: 可移除全部图片，保留图片只登记
+    end
+    UI->>S: publishFoundPost(类别、时间、地点、描述、独有特征、文件标识)
+    S->>S: 核对 R2、字段、敏感信息与独有特征重合
+    break 校验失败
+        S-->>UI: 拒绝创建，提示修改字段
+        UI-->>Fd: 修改后重新提交
+    end
+    S->>S: 核对发布限额及文件属主、用途与引用
+    alt M1 自动公开已启用且无图
+        S->>P: 保存已发布记录，独有特征受限
+        P-->>S: foundId
+        S-->>UI: 201 PUBLISHED 与公开预览
+    else 带图或关闭自动公开
+        S->>P: 保存待核实记录和可选图片关联
+        P-->>S: foundId
+        S-->>UI: 201 PENDING_VERIFY，公开预览为空
+    end
+    UI-->>Fd: 展示编号与可见性，登记不代表实物已入库
     Fd->>UI: 查看移交渠道
     UI->>CS: listStorageLocations()
     CS->>L: list(核实状态=已核实, 排除不接收暂存)

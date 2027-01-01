@@ -29,7 +29,7 @@ async function mockPublicApi(page: Page) {
     }
     if (url.pathname === '/api/v1/public/items/found-1') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: envelope({
-        ...found, custody: { state: 'NOT_RECEIVED' },
+        ...found, custody: { state: 'NOT_RECEIVED' }, images: [],
       }) })
     }
     const oldCustody: Record<string, string> = {
@@ -71,6 +71,7 @@ test('anonymous visitors can search and open a public item on mobile (UI with mo
   await expect(page.getByRole('heading', { name: '黑色耳机' })).toBeVisible()
   await expect(page.getByText('未确认接收', { exact: true })).toBeVisible()
   await expect(page.getByText('已入库')).toHaveCount(0)
+  await expect(page.locator('.item-images img')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /归属证明指引/ })).toBeVisible()
 })
 
@@ -85,4 +86,37 @@ test('stale reminder is independent from pickup guidance and terminal states hid
     await expect(page.getByText('服务时段：', { exact: false })).toHaveCount(0)
     await expect(page.getByText('已入库')).toHaveCount(0)
   }
+})
+
+test('long unbroken text does not overflow the public list or detail on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.route('**/api/v1/auth/me', route => route.fulfill({
+    status: 401, contentType: 'application/json',
+    body: JSON.stringify({ code: 'AUTH_REQUIRED', message: '请先登录', data: null, traceId: 'e2e-mock' }),
+  }))
+  const longText = 'A'.repeat(65)
+  const longItem = {
+    id: 'long-1', type: 'found', category: '电子产品', time: '2026-12-30T08:00:00+08:00',
+    location: longText, summary: longText, status: 'PUBLISHED', updatedAt: '2026-12-30T09:00:00+08:00',
+  }
+  await page.route('**/api/v1/public/items**', route => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/v1/public/items') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: envelope({
+        items: [longItem], page: 1, pageSize: 10, total: 1,
+      }) })
+    }
+    if (url.pathname === '/api/v1/public/items/long-1') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: envelope({
+        ...longItem, custody: { state: 'NOT_RECEIVED' }, images: [],
+      }) })
+    }
+    return route.fulfill({ status: 404, contentType: 'application/json', body: notFound })
+  })
+  await page.goto('/items')
+  await expect(page.getByRole('link', { name: longText, exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('link', { name: longText, exact: true }).click()
+  await expect(page.getByRole('heading', { name: longText, exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
 })

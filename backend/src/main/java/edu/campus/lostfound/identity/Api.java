@@ -9,14 +9,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-record Api(String code, String message, Object data, UUID traceId, List<Field> errors) {
-    record Field(String field, String code, String message) {}
+public record Api(String code, String message, Object data, UUID traceId, List<Field> errors) {
+    public record Field(String field, String code, String message) {}
 
-    static Api ok(Object result) {
+    public static Api ok(Object result) {
         return new Api("OK", "成功", result, UUID.randomUUID(), List.of());
     }
 
-    static Api error(String code, String message) {
+    public static Api error(String code, String message) {
         return new Api(code, message, null, UUID.randomUUID(), List.of());
     }
 }
@@ -51,6 +51,11 @@ class ApiErrors {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     ResponseEntity<Api> malformed() {
         return ResponseEntity.badRequest().body(Api.error("BAD_REQUEST", "请求格式错误"));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<Api> oversized() {
+        return handle(EvidenceFiles.invalidFile());
     }
 
     @ExceptionHandler(DataAccessException.class)

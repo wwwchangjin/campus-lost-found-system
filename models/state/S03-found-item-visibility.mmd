@@ -3,7 +3,10 @@ stateDiagram-v2
     state "待核实" as PendingCheck
     state "已下架" as TakenDown
 
-    [*] --> Published: 发布招领信息 [通过发布校验] / 记录 previousStatus=已发布
+    %% M1 演示策略。校验失败不创建记录。公开状态与实物接收独立。
+    [*] --> Published: 通过校验且无图且自动公开已开启
+    [*] --> PendingCheck: 通过校验且（带图或自动公开关闭）（整条暂不公开）
+    %% 以下治理与人工核查路径仍待 TBC-11，M1 不提供自动放行。
     Published --> PendingCheck: 被举报或巡查标记 [审核流程 TBC-11] / 记录 previousStatus
     PendingCheck --> Published: 核查通过 / 恢复可见
     Published --> TakenDown: 管理员下架 / 记录原因与 previousStatus

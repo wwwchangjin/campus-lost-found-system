@@ -9,6 +9,19 @@ import static org.mockito.Mockito.*;
 
 class ScopeTest {
     @Test
+    void maintainingPostsRequiresBothPublisherAndCurrentRole() {
+        var id = UUID.randomUUID();
+        var roles = new java.util.ArrayList<>(List.of("R2"));
+        var student = new Principal(id, null, roles, "PASSWORD");
+        roles.clear();
+        assertThat(student.canMaintainLostPost(id)).isTrue();
+        assertThat(student.canMaintainLostPost(null)).isFalse();
+        assertThat(student.canMaintainLostPost(UUID.randomUUID())).isFalse();
+        assertThat(new Principal(id, null, List.of("R4"), "PASSWORD").canMaintainLostPost(id)).isFalse();
+        assertThat(new Principal(id, null, roles, "PASSWORD").canMaintainLostPost(id)).isFalse();
+    }
+
+    @Test
     void ownerAndPointMustMatchAuthoritativeData() {
         UUID account = UUID.randomUUID(), location = UUID.randomUUID();
         var user = new Principal(account, null, List.of("R3"),"PASSWORD");

@@ -8,13 +8,18 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
-record Audit(JdbcTemplate jdbc, ObjectMapper json) {
+public record Audit(JdbcTemplate jdbc, ObjectMapper json) {
     void append(UUID actor, String action, UUID target, String result, Map<String, ?> detail) {
+        append(actor, action, "USER_ACCOUNT", target, result, detail);
+    }
+
+    public void append(UUID actor, String action, String type, UUID target, String result, Map<String, ?> detail) {
         try {
-            jdbc.update("""
+            int written = jdbc.update("""
                 INSERT INTO audit_log(log_id,actor_id,action,target_type,target_id,result,detail,occurred_at)
-                VALUES (?,?,?,'USER_ACCOUNT',?,?,?::jsonb,clock_timestamp())
-                """, UUID.randomUUID(), actor, action, target, result, json.writeValueAsString(detail));
+                VALUES (?,?,?,?,?,?,?::jsonb,clock_timestamp())
+                """, UUID.randomUUID(), actor, action, type, target, result, json.writeValueAsString(detail));
+            if (written != 1) throw new Problem(503, "AUDIT_FAILED", "审计写入失败，操作未完成");
         } catch (DataAccessException ex) {
             throw new Problem(503, "AUDIT_FAILED", "审计写入失败，操作未完成");
         }
