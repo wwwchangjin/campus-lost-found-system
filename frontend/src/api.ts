@@ -8,13 +8,13 @@ export class ApiError extends Error {
 
 let csrf = ''
 export async function request<T>(path: string, method = 'GET', data?: unknown,
-    options: { idempotencyKey?: string } = {}): Promise<T> {
+    options: { idempotencyKey?: string; signal?: AbortSignal } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (method !== 'GET') headers['X-CSRF-TOKEN'] = csrf
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
   if (data) headers['Content-Type'] = 'application/json'
   const response = await fetch(apiPath(path), {
-    method, headers, credentials: 'same-origin', body: JSON.stringify(data),
+    method, headers, signal: options.signal, credentials: 'same-origin', body: JSON.stringify(data),
   })
   const token = response.headers.get('X-CSRF-TOKEN')
   if (token) csrf = token
