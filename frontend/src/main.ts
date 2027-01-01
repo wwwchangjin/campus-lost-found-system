@@ -13,8 +13,11 @@ const session = useSession()
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: Home },
-    { path: '/login', component: Login },
+    { path: '/', component: Home, meta: { public: true } },
+    { path: '/items', component: () => import('./PublicItems.vue'), meta: { public: true } },
+    { path: '/items/:id', component: () => import('./ItemDetail.vue'), meta: { public: true } },
+    { path: '/guidance', component: () => import('./Guidance.vue'), meta: { public: true } },
+    { path: '/login', component: Login, meta: { public: true } },
     { path: '/admin/users', component: () => import('./Users.vue'), meta: { admin: true } },
     { path: '/admin/audit', component: () => import('./Audit.vue'), meta: { admin: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -22,7 +25,7 @@ const router = createRouter({
 })
 router.beforeEach(async to => {
   await session.refresh()
-  if (!session.user && to.path !== '/login') return '/login'
+  if (!session.user && !to.meta.public) return '/login'
   if (session.user && to.path === '/login') return '/'
   if (to.meta.admin && !session.admin) return '/'
 })

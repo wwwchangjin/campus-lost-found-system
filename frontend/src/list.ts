@@ -24,7 +24,11 @@ export function useList<T>(path: string) {
       total.value = result.total
       items.value = result.items
     } catch (e) {
-      if (current === latest) error.value = e instanceof Error ? e.message : '读取失败'
+      if (current === latest) {
+        error.value = e instanceof Error ? e.message : '读取失败'
+        total.value = 0
+        page.value = 1
+      }
     } finally {
       if (current === latest) busy.value = false
     }
