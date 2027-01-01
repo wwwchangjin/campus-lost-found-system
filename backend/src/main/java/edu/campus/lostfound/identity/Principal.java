@@ -6,6 +6,15 @@ import java.util.UUID;
 
 /** Built from current database grants once per request. Scopes must come from server-side records. */
 public record Principal(UUID userId, String displayName, List<String> roles, String authMode) {
+    public Principal {
+        roles = List.copyOf(roles);
+    }
+
+    /** An owner match alone is insufficient after the publisher role has been revoked. */
+    public boolean canMaintainLostPost(UUID publisherId) {
+        return roles.contains("R2") && owns(publisherId);
+    }
+
     public boolean owns(UUID ownerId) {
         return userId.equals(ownerId);
     }
