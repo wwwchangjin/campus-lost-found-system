@@ -22,7 +22,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = "DEV_PASSWORD=synthetic-test-only")
+@SpringBootTest(properties = {"DEV_PASSWORD=synthetic-test-only", "posts.found-auto-publish=false"})
 @ActiveProfiles("local")
 class ApplicationTest {
     static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:17-alpine");
@@ -286,6 +286,10 @@ class ApplicationTest {
                 {"category":"电子产品","foundAt":"2025-01-02T00:00:00Z","foundLocation":"操场",
                  "publicDescription":"白色耳机","privateFeatures":"内侧刻字ABC"}
                 """;
+        mvc.perform(withToken(post(endpoint), new MockHttpSession()).content(input)).andExpect(status().isUnauthorized());
+        mvc.perform(withToken(post(endpoint), signedIn("dev-admin")).content(input)).andExpect(status().isForbidden());
+        mvc.perform(withToken(post(endpoint), student).content(input.replace("操场", " ")))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.errors[0].field").value("foundLocation"));
         for (String text : List.of("内侧刻字ABC", "编号１２３４５６", "设备口令：open", "123-456-789")) {
             mvc.perform(withToken(post(endpoint), student).content(input.replace("白色耳机", text)))
                     .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("SENSITIVE_CONTENT"));
