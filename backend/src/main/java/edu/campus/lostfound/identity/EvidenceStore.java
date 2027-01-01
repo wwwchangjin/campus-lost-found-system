@@ -1,8 +1,12 @@
 package edu.campus.lostfound.identity;
 
 import jakarta.annotation.PreDestroy;
+import java.io.IOException;
 import java.net.URI;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.HexFormat;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -33,6 +37,25 @@ class EvidenceStore {
         try {
             client.putObject(r -> r.bucket(bucket).key(key).contentType(mime), RequestBody.fromBytes(bytes));
         } catch (SdkException ex) {
+            throw Problem.unavailable();
+        }
+    }
+
+    byte[] read(EvidenceAccess.ApprovedFile file) {
+        int expectedSize = file.size();
+        if (client == null || expectedSize < 1 || expectedSize > 10 * 1024 * 1024) throw Problem.unavailable();
+        try (var stream = client.getObject(r -> r.bucket(bucket).key(file.key()))) {
+            if (!Long.valueOf(expectedSize).equals(stream.response().contentLength())) {
+                stream.abort();
+                throw Problem.unavailable();
+            }
+            byte[] bytes = stream.readNBytes(expectedSize + 1);
+            if (bytes.length != expectedSize) throw Problem.unavailable();
+            // A matching prefix does not establish that the restored object is the right one.
+            var digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+            if (!HexFormat.of().formatHex(digest).equals(file.sha256())) throw Problem.unavailable();
+            return bytes;
+        } catch (IOException | SdkException | NoSuchAlgorithmException ex) {
             throw Problem.unavailable();
         }
     }
