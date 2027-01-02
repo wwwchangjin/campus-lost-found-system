@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { ElPagination } from 'element-plus'
 import 'element-plus/es/components/pagination/style/css'
+import { AUDIT_ACTION_LABELS, auditActionLabel } from './audit'
 import { useList } from './list'
 import { labels, type Role } from './session'
 
@@ -9,9 +10,7 @@ interface Entry {
   logId: string; actor: string | null; targetId: string | null; result: string; action: string
   occurredAt: string; detail?: { before?: Role[]; after?: Role[]; reason?: string }
 }
-const actions: Record<string,string> = {
-  ROLE_CHANGED: '角色变更', SYSTEM_LOGIN_LOCKED: '登录锁定', SYSTEM_AUTH_UNAVAILABLE: '身份源不可用',
-}
+const actions = AUDIT_ACTION_LABELS
 const { items, page, size, total, load, busy, error } = useList<Entry>('admin/audit-logs')
 const action = ref('')
 const from = ref('')
@@ -40,7 +39,7 @@ onMounted(() => load(1))
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-else-if="!items.length">{{ busy ? '正在加载…' : '暂无匹配记录' }}</p>
       <article v-for="log in items" :key="log.logId">
-        <strong>{{ actions[log.action] || log.action }}</strong>
+        <strong>{{ auditActionLabel(log.action) }}</strong>
         <span class="pill">{{ log.result === 'SUCCESS' ? '成功' : '失败' }}</span>
         <time>{{ new Date(log.occurredAt).toLocaleString('zh-CN') }}</time>
         <p v-if="log.detail?.reason">{{ names(log.detail.before) }} → {{ names(log.detail.after) }} · {{ log.detail.reason }}</p>
