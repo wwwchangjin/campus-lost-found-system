@@ -98,3 +98,8 @@ Codex 对照 #63 的评审意见、#58 合并提交及 #65 的 API 草稿，更�
 ## M1 接口、追溯与验收准备 · 2027-01-01
 
 王长今负责 [#106](https://github.com/wwwchangjin/campus-lost-found-system/issues/106) 与 [#72](https://github.com/wwwchangjin/campus-lost-found-system/issues/72)。使用 Codex 对照仓库代码、合成样例、PR 状态与主线 CI 汇总，补录本人列表、状态约束和实现追溯，编写[验收记录](../testing/m1-acceptance.md)。自动校验 OpenAPI、端点索引及链接。非作者复核和真实页面联调结果待登记。
+
+
+### 2027-01-02 · M1 集成验收证据更新
+
+Codex 根据 #108、#121、#140、主线 006c2df 的 CI 和合成测试用例，整理[验收记录](../testing/m1-acceptance.md)及[追溯矩阵](../requirements/traceability-matrix-v1.md#m1-coverage)。本地复跑前端单测、构建和 Chrome、Edge 模拟页面用例。未提供真实材料，未代填人工采纳理由。作者自查、非作者复核及采纳理由待实际审核人登记，正式签字另记。
